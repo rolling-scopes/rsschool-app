@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { RegistryController } from './registry.controller';
 import { RegistryService } from './registry.service';
 import { UserNotificationsService } from 'src/users-notifications/users.notifications.service';
@@ -131,14 +131,19 @@ describe('RegistryController', () => {
   });
 
   describe('getRegistrations', () => {
-    it('maps registrations and parses courseId to a number when present', async () => {
+    it('maps registrations for the requested course', async () => {
       mockRegistryService.getRegistrations.mockResolvedValue([mockRegistration]);
 
-      const result = await controller.getRegistrations('mentor', 5 as never);
+      const result = await controller.getRegistrations('mentor', 5);
 
       expect(mockRegistryService.getRegistrations).toHaveBeenCalledWith('mentor', 5);
       expect(result).toHaveLength(1);
       expect(result[0]).toBeInstanceOf(RegistrationDto);
+    });
+
+    it('rejects a zero course ID before fetching registrations', async () => {
+      await expect(controller.getRegistrations('mentor', 0)).rejects.toThrow(BadRequestException);
+      expect(mockRegistryService.getRegistrations).not.toHaveBeenCalled();
     });
 
     it('passes undefined courseId when none is supplied', async () => {

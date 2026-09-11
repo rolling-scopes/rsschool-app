@@ -3,6 +3,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  InternalServerErrorException,
   Param,
   ParseIntPipe,
   Post,
@@ -13,6 +14,7 @@ import {
 import { ApiBody, ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CourseRole, CurrentRequest, DefaultGuard, RequiredRoles, Role, RoleGuard } from '../auth';
 import { CourseGuard } from '../auth/course.guard';
+import { toCourseId, toStudentId } from '../core/types/identifiers';
 import { CourseAccessService } from './course-access.service';
 import { CoursesService } from './courses.service';
 import { CourseDto, LeaveCourseRequestDto, UpdateCourseDto } from './dto';
@@ -54,7 +56,7 @@ export class CoursesController {
   @ApiOkResponse({ type: CourseDto })
   @UseGuards(DefaultGuard, CourseGuard)
   public async getCourse(@Req() _: CurrentRequest, @Param('courseId', ParseIntPipe) courseId: number) {
-    const data = await this.courseService.getById(courseId);
+    const data = await this.courseService.getById(toCourseId(courseId));
     return new CourseDto(data);
   }
 
@@ -69,10 +71,11 @@ export class CoursesController {
     @Param('courseId', ParseIntPipe) courseId: number,
     @Body() update: UpdateCourseDto,
   ) {
-    if (!this.courseAccessService.canAccessCourseAsManager(req.user, courseId)) {
+    const validatedCourseId = toCourseId(courseId);
+    if (!this.courseAccessService.canAccessCourseAsManager(req.user, validatedCourseId)) {
       throw new ForbiddenException('No access to edit course');
     }
-    const data = await this.courseService.update(courseId, update);
+    const data = await this.courseService.update(validatedCourseId, update);
     return new CourseDto(data);
   }
 
@@ -86,9 +89,10 @@ export class CoursesController {
     @Param('courseId', ParseIntPipe) courseId: number,
     @Body() leaveCourseDto: LeaveCourseRequestDto,
   ) {
-    const studentId = req.user.courses[courseId]?.studentId;
+    const validatedCourseId = toCourseId(courseId);
+    const studentId = req.user.courses[validatedCourseId]?.studentId;
     if (studentId) {
-      await this.courseAccessService.leaveAsStudent(courseId, studentId, leaveCourseDto);
+      await this.courseAccessService.leaveAsStudent(validatedCourseId, toStudentId(studentId), leaveCourseDto);
     }
   }
 
@@ -97,9 +101,10 @@ export class CoursesController {
   @UseGuards(DefaultGuard, RoleGuard)
   @RequiredRoles([CourseRole.Student])
   public async rejoinCourse(@Req() req: CurrentRequest, @Param('courseId', ParseIntPipe) courseId: number) {
-    const studentId = req.user.courses[courseId]?.studentId;
+    const validatedCourseId = toCourseId(courseId);
+    const studentId = req.user.courses[validatedCourseId]?.studentId;
     if (studentId) {
-      await this.courseAccessService.rejoinAsStudent(courseId, studentId);
+      await this.courseAccessService.rejoinAsStudent(validatedCourseId, toStudentId(studentId));
     }
   }
 
@@ -109,12 +114,15 @@ export class CoursesController {
   @ApiBody({ type: CreateCourseDto, required: true })
   @UseGuards(DefaultGuard, RoleGuard)
   @RequiredRoles([CourseRole.Manager, Role.Admin])
-  public async copyCourse(@Param('courseId') courseId: number, @Body() body: CreateCourseDto) {
+  public async copyCourse(@Param('courseId', ParseIntPipe) courseId: number, @Body() body: CreateCourseDto) {
+    const sourceCourseId = toCourseId(courseId);
     const created = await this.courseService.create(body);
-    if (created.id) {
-      await this.courseScheduleService.copyFromTo(courseId, created.id);
+    if (!created.id) {
+      throw new InternalServerErrorException('Created course has no ID');
     }
-    const course = await this.courseService.getById(created.id);
+    const createdCourseId = toCourseId(created.id);
+    await this.courseScheduleService.copyFromTo(sourceCourseId, createdCourseId);
+    const course = await this.courseService.getById(createdCourseId);
     return new CourseDto(course);
   }
 }

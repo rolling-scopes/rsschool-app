@@ -1,6 +1,6 @@
 import type { Mocked } from 'vitest';
 import { Readable } from 'stream';
-import { NotFoundException, StreamableFile } from '@nestjs/common';
+import { BadRequestException, NotFoundException, StreamableFile } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CertificatesController } from './certificates.controller';
 import { CertificationsService } from './certificates.service';
@@ -119,12 +119,17 @@ describe('CertificatesController', () => {
 
       expect(studentsService.getById).toHaveBeenCalledWith(42);
       expect(certificatesService.buildNotificationData).toHaveBeenCalledWith(student, dto);
-      expect(certificatesService.saveCertificate).toHaveBeenCalledWith(42, dto);
+      expect(certificatesService.saveCertificate).toHaveBeenCalledWith(dto);
       expect(notificationService.sendEventNotification).toHaveBeenCalledWith({
         data: { course: { id: 3 }, publicId: 'abc' },
         notificationId: 'courseCertificate',
         userId: 7,
       });
+    });
+
+    it('rejects an invalid student ID before loading the student', async () => {
+      await expect(controller.saveCertificate({ studentId: -1 } as never)).rejects.toThrow(BadRequestException);
+      expect(studentsService.getById).not.toHaveBeenCalled();
     });
   });
 

@@ -19,6 +19,7 @@ import { addHours } from 'date-fns';
 import { type Profile } from 'passport';
 import { DefaultGuard, RequiredRoles, Role, RoleGuard } from '.';
 import { ConfigService } from '../config';
+import { toUserId } from '../core/types/identifiers';
 import { AuthService, CurrentRequest } from './auth.service';
 import { AuthConnectionDto } from './dto/auth-connection.dto';
 import { clearAuthCookie, redirect, setAuthCookie, setDevAuthCookie } from './http.helpers';
@@ -86,7 +87,7 @@ export class AuthController {
       const { loginState } = req;
 
       if (loginState?.channelId) {
-        await this.authService.onConnectionComplete(loginState, req.user.id);
+        await this.authService.onConnectionComplete(loginState, toUserId(req.user.id));
         redirect(httpAdapter, res, `/profile/connection-confirmed?connectionType=${loginState.channelId}`);
       } else {
         redirect(httpAdapter, res, this.authService.getRedirectUrl(loginState));
@@ -123,7 +124,8 @@ export class AuthController {
   @ApiOperation({ operationId: 'clearAuthUserSessionCache' })
   @UseGuards(DefaultGuard)
   public async clearAuthUserSessionCache(@Param('userId', ParseIntPipe) userId: number, @Req() req: CurrentRequest) {
-    if (req.user.id !== userId) throw new ForbiddenException();
-    await this.authService.clearAuthUserSessionCache(userId);
+    const validatedUserId = toUserId(userId);
+    if (req.user.id !== validatedUserId) throw new ForbiddenException();
+    await this.authService.clearAuthUserSessionCache(validatedUserId);
   }
 }

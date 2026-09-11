@@ -12,6 +12,7 @@ import { Student } from '@entities/student';
 import { Registry, RegistryStatus } from '@entities/registry';
 import { Mentor } from '@entities/mentor';
 import { Course } from '@entities/course';
+import type { CourseId, UserId } from '../core/types/identifiers';
 import { MentorRegistryTabsMode } from './registry.controller';
 
 @Injectable()
@@ -389,7 +390,7 @@ export class RegistryService {
     return this.registryRepository.save(registryPayload);
   }
 
-  public async getRegistrations(type: string | undefined, courseId: number | undefined) {
+  public async getRegistrations(type: string | undefined, courseId: CourseId | undefined) {
     return this.registryRepository.find({
       skip: 0,
       take: 1000,
@@ -432,7 +433,7 @@ export class RegistryService {
     return { registries: result };
   }
 
-  public async getOwnMentorRegistry(userId: number) {
+  public async getOwnMentorRegistry(userId: UserId) {
     return this.mentorsRegistryRepository.findOne({ where: { userId } });
   }
 }

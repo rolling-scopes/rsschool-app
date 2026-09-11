@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Course } from '@entities/course';
 import { CoursesController } from './courses.controller';
@@ -188,15 +188,18 @@ describe('CoursesController', () => {
       expect(result).toMatchObject({ id: 99 });
     });
 
-    it('skips schedule copy when the created course has no id', async () => {
+    it('rejects an invalid source ID before creating a copy', async () => {
+      await expect(controller.copyCourse(0, {} as never)).rejects.toThrow(BadRequestException);
+      expect(mockCoursesService.create).not.toHaveBeenCalled();
+    });
+
+    it('stops before copying or loading a course when the created course has no ID', async () => {
       const created = { ...mockCourse, id: undefined } as unknown as Course;
       mockCoursesService.create.mockResolvedValue(created);
-      mockCoursesService.getById.mockResolvedValue(mockCourse);
 
-      await controller.copyCourse(42, {} as never);
-
+      await expect(controller.copyCourse(42, {} as never)).rejects.toThrow(InternalServerErrorException);
       expect(mockCourseScheduleService.copyFromTo).not.toHaveBeenCalled();
-      expect(mockCoursesService.getById).toHaveBeenCalledWith(undefined);
+      expect(mockCoursesService.getById).not.toHaveBeenCalled();
     });
   });
 });

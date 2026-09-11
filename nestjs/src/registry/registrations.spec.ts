@@ -6,6 +6,7 @@ import { Registry } from '@entities/registry';
 import { Mentor } from '@entities/mentor';
 import { User } from '@entities/user';
 import { Course } from '@entities/course';
+import { toCourseId } from 'src/core/types/identifiers';
 import { RegistryService } from './registry.service';
 import { UsersService } from 'src/users/users.service';
 import { CoursesService } from 'src/courses/courses.service';
@@ -56,7 +57,7 @@ describe('registrations', () => {
     it('loads first 1000 registrations of requested type and course with user and course relations', async () => {
       registryRepository.find.mockResolvedValue(mockRegistrations);
 
-      const result = await service.getRegistrations(undefined, 5);
+      const result = await service.getRegistrations(undefined, toCourseId(5));
 
       expect(registryRepository.find).toHaveBeenCalledWith({
         skip: 0,

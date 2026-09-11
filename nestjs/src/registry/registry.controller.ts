@@ -10,6 +10,7 @@ import {
   UseGuards,
   Query,
   ParseArrayPipe,
+  ParseIntPipe,
   Post,
 } from '@nestjs/common';
 import { ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
@@ -28,6 +29,7 @@ import { RegistrationDto, UpdateRegistrationsDto, UpdateRegistrationsResponseDto
 import { CoursesService } from 'src/courses/courses.service';
 import { DisciplinesService } from 'src/disciplines/disciplines.service';
 import { CommentMentorRegistryDto } from './dto/comment-mentor-registry.dto';
+import { toCourseId, toUserId } from 'src/core/types/identifiers';
 import { FilterMentorRegistryResponse } from './dto/mentor-registry.dto';
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from './constants';
 import { CourseInfo } from '@entities/session';
@@ -78,8 +80,14 @@ export class RegistryController {
   @ApiQuery({ name: 'courseId', required: false, type: Number })
   @ApiOkResponse({ type: [RegistrationDto] })
   @RequiredRoles([Role.Admin])
-  public async getRegistrations(@Query('type') type?: string, @Query('courseId') courseId?: number) {
-    const registrations = await this.registryService.getRegistrations(type, courseId ? Number(courseId) : undefined);
+  public async getRegistrations(
+    @Query('type') type?: string,
+    @Query('courseId', new ParseIntPipe({ optional: true })) courseId?: number,
+  ) {
+    const registrations = await this.registryService.getRegistrations(
+      type,
+      courseId === undefined ? undefined : toCourseId(courseId),
+    );
     return registrations.map(registry => new RegistrationDto(registry));
   }
 
@@ -96,7 +104,7 @@ export class RegistryController {
   @ApiOperation({ operationId: 'getOwnMentorRegistry' })
   @ApiOkResponse({ type: OwnMentorRegistryDto })
   public async getOwnMentorRegistry(@Req() req: CurrentRequest) {
-    const mentorRegistry = await this.registryService.getOwnMentorRegistry(req.user.id);
+    const mentorRegistry = await this.registryService.getOwnMentorRegistry(toUserId(req.user.id));
     if (mentorRegistry == null) {
       throw new NotFoundException('Mentor registry record not found');
     }

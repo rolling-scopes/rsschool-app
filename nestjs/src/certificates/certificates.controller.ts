@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CourseRole, DefaultGuard, RequiredRoles, Role, RoleGuard } from 'src/auth';
+import { toCourseId, toStudentId } from 'src/core/types/identifiers';
 import { StudentsService } from '../courses/students';
 import { UserNotificationsService } from 'src/users-notifications/users.notifications.service';
 import { CertificationsService } from './certificates.service';
@@ -43,7 +44,11 @@ export class CertificatesController {
     @Param('githubId') githubId: string,
     @Body() dto: CreateStudentCertificateDto,
   ) {
-    const request = await this.certificatesService.buildStudentCertificateRequest(courseId, githubId, dto.templateId);
+    const request = await this.certificatesService.buildStudentCertificateRequest(
+      toCourseId(courseId),
+      githubId,
+      dto.templateId,
+    );
     if (request == null) {
       throw new BadRequestException('No student');
     }
@@ -60,7 +65,10 @@ export class CertificatesController {
     @Param('courseId', ParseIntPipe) courseId: number,
     @Body() dto: CreateCourseCertificatesDto,
   ) {
-    const { requests, shortCircuit } = await this.certificatesService.buildCourseCertificateRequests(courseId, dto);
+    const { requests, shortCircuit } = await this.certificatesService.buildCourseCertificateRequests(
+      toCourseId(courseId),
+      dto,
+    );
     if (!shortCircuit) {
       await this.certificatesService.requestCertificates(requests);
     }
@@ -106,11 +114,12 @@ export class CertificatesController {
   @RequiredRoles([Role.Admin])
   @ApiOperation({ operationId: 'saveCertificate' })
   public async saveCertificate(@Body() dto: SaveCertificateDto) {
-    const student = await this.studentsService.getById(dto.studentId);
+    const studentId = toStudentId(dto.studentId);
+    const student = await this.studentsService.getById(studentId);
 
     const [notificationData] = await Promise.all([
       this.certificatesService.buildNotificationData(student, dto),
-      this.certificatesService.saveCertificate(student.id, dto),
+      this.certificatesService.saveCertificate({ ...dto, studentId }),
     ]);
 
     const { userId, notification } = notificationData;
@@ -127,6 +136,6 @@ export class CertificatesController {
   @RequiredRoles([Role.Admin])
   @ApiOperation({ operationId: 'removeCertificate' })
   public async removeCertificate(@Param('studentId', ParseIntPipe) studentId: number) {
-    await this.certificatesService.removeCertificate(studentId);
+    await this.certificatesService.removeCertificate(toStudentId(studentId));
   }
 }

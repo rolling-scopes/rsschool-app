@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Mocked } from 'vitest';
 import { Repository, In } from 'typeorm';
 import { Course } from '@entities/course';
+import { toCourseId } from 'src/core/types/identifiers';
 import { CoursesService } from './courses.service';
 
 const mockCourse = { id: 42, name: 'RS School' } as Course;
@@ -43,7 +44,7 @@ describe('CoursesService', () => {
     it('fetches one course by id with discipline relation', async () => {
       repository.findOneOrFail.mockResolvedValue(mockCourse);
 
-      const result = await service.getById(42);
+      const result = await service.getById(toCourseId(42));
 
       expect(repository.findOneOrFail).toHaveBeenCalledWith({ where: { id: 42 }, relations: ['discipline'] });
       expect(result).toBe(mockCourse);
@@ -55,7 +56,7 @@ describe('CoursesService', () => {
       const dto = { name: 'New' } as never;
       repository.findOneByOrFail.mockResolvedValue(mockCourse);
 
-      const result = await service.update(42, dto);
+      const result = await service.update(toCourseId(42), dto);
 
       expect(repository.update).toHaveBeenCalledWith(42, dto);
       expect(repository.findOneByOrFail).toHaveBeenCalledWith({ id: 42 });

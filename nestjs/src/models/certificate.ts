@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Student } from './student';
+import type { StudentId } from '../core/types/identifiers';
 
 @Entity()
 export class Certificate {
@@ -22,8 +23,8 @@ export class Certificate {
   @Column()
   publicId: string;
 
-  @Column()
-  studentId: number;
+  @Column({ type: 'integer' })
+  studentId: StudentId;
 
   @OneToOne(() => Student, student => student.certificate)
   @JoinColumn()

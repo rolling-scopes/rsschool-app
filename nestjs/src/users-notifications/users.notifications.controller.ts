@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, NotFoundException, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentRequest, DefaultGuard, RequiredRoles, Role, RoleGuard, AuthService } from 'src/auth';
+import { toUserId } from 'src/core/types/identifiers';
 import { UpdateNotificationUserSettingsDto } from './dto/update-notification-user-settings.dto';
 import { NotificationUserSettingsDto, UserNotificationsDto } from './dto/notification-user-settings.dto';
 import { NotificationConnectionExistsDto } from './dto/notification-connection-exists.dto';
@@ -43,13 +44,11 @@ export class UsersNotificationsController {
   @ApiOperation({ operationId: 'getUserNotificationConnections' })
   @ApiOkResponse({ type: NotificationUserConnectionsDto })
   public async getUserConnections(@Req() req: CurrentRequest) {
-    const {
-      user: { id },
-    } = req;
+    const userId = toUserId(req.user.id);
     const [connections, lastLink, profile] = await Promise.all([
-      this.userNotificationsService.getUserConnections(id),
-      this.authService.getLoginStateByUserId(id),
-      this.usersService.getUserByUserId(id),
+      this.userNotificationsService.getUserConnections(userId),
+      this.authService.getLoginStateByUserId(userId),
+      this.usersService.getUserByUserId(userId),
     ]);
 
     const dtoConnections = Object.fromEntries(
@@ -87,9 +86,7 @@ export class UsersNotificationsController {
   @Post('/confirmation/email')
   @ApiOperation({ operationId: 'sendEmailConfirmationLink' })
   public async sendEmailConfirmation(@Req() req: CurrentRequest) {
-    const { id } = req.user;
-
-    await this.userNotificationsService.sendEmailConfirmation(id);
+    await this.userNotificationsService.sendEmailConfirmation(toUserId(req.user.id));
   }
 
   @Post('/connection/find')

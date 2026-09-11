@@ -15,6 +15,7 @@ import { NotificationData, NotificationsService } from '../notifications/notific
 import { AuthService } from '../auth';
 import { UsersService } from '../users/users.service';
 import { GithubStrategy } from '../auth/strategies/github.strategy';
+import type { UserId } from '../core/types/identifiers';
 
 @Injectable()
 export class UserNotificationsService {
@@ -213,7 +214,7 @@ export class UserNotificationsService {
     });
   }
 
-  public async sendEmailConfirmation(userId: number, checkTimeLimit = true) {
+  public async sendEmailConfirmation(userId: UserId, checkTimeLimit = true) {
     const [user, lastLink, connections] = await Promise.all([
       this.userService.getUserByUserId(userId),
       checkTimeLimit ? this.authService.getLoginStateByUserId(userId) : Promise.resolve(),
