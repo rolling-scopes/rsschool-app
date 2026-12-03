@@ -1,7 +1,8 @@
 import { DataSourceOptions } from 'typeorm';
 import * as path from 'path';
 import { models } from '@entities/index';
-import { migrations } from './migrations';
+// Old builds can leave a migrations.js file that shadows the migrations folder.
+import { migrations } from './migrations/index';
 
 const config: DataSourceOptions = {
   type: 'postgres',
