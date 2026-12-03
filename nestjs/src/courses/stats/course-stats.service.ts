@@ -182,7 +182,7 @@ export class CourseStatsService {
       { key: 'exceptionalAchievement', minScore: 0.9, maxScore: 1.0 },
     ];
 
-    const query = await resultRepository
+    const query = resultRepository
       .createQueryBuilder('result')
       .select('COUNT(CASE WHEN result.score > 0 THEN 1 END)', 'totalAchievement')
       .addSelect(`COUNT(CASE WHEN result.score = ${courseTask.maxScore} THEN 1 END)`, 'perfectScores');

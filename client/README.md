@@ -118,11 +118,9 @@ For a timing comparison, use the same worker count and coverage options before a
 npm run test:ci --workspace client -- --maxWorkers=4
 ```
 
-## Enforcement (Planned)
+## Lint rules
 
-- ESLint boundary rules to prevent cross-module imports.
-- ESLint rule to ban styled-jsx usage (error level).
-- Lint rule for page thinness.
+Oxlint warns when shared code imports a feature or when one feature imports another. It reports an error for styled-jsx imports and JSX attributes named `jsx`. A lint rule for thin page wrappers is planned.
 
 ## Example Page Wrapper
 

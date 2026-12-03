@@ -75,7 +75,8 @@
     ```command-line
     npm test
     npm run lint
-    npm run pretty
+    npm run compile
+    npm run format
     ```
 
 13. Commit your changes using a descriptive commit message that follows our [Commit Message Conventions](#git-commit-messages)
@@ -91,6 +92,12 @@
     ```
 
 15. Create a pull request. We support "feature branch" deployments. If you want to deploy your pull request, please add `deploy` label during creation.
+
+## Type checking and linting
+
+The app uses TypeScript 7. Run `npm run compile` to check both workspaces with `tsrs`. Run `npm run lint` for Oxlint and its type-aware rules. Next.js uses TypeScript 7 during its build. NestJS uses `tsrs` to build the API and rewrites path aliases for Node.js.
+
+The Nest CLI watch mode and `ts-node` scripts still use the TypeScript 6 JavaScript API. Keep that dependency scoped to the NestJS workspace.
 
 ## API client generation
 

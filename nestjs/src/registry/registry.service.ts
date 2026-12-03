@@ -238,7 +238,7 @@ export class RegistryService {
   public async sendInvitationsToMentors(data: InviteMentorsDto) {
     const { text, disciplines, isMentor } = data;
 
-    const query = await this.studentRepository
+    const query = this.studentRepository
       .createQueryBuilder('student')
       .innerJoin('student.course', 'course')
       .innerJoin('course.discipline', 'discipline')

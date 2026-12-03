@@ -24,7 +24,7 @@ npm run dev
 npm run build
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+### Lint with Oxlint
 
 ```sh
 npm run lint

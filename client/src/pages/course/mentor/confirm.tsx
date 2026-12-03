@@ -64,11 +64,12 @@ function Page() {
   useAsync(async () => {
     try {
       setLoading(true);
-      const courseAlias = (router.query?.course as string).toLowerCase();
-      if (courseAlias == null) {
+      const courseParam = router.query.course;
+      if (typeof courseParam !== 'string') {
         setIsPreferredCourse(false);
         return;
       }
+      const courseAlias = courseParam.toLowerCase();
       const courses = await new CoursesService().getCourses();
       const course = courses.find(c => c.alias.toLowerCase() === courseAlias) ?? null;
       setCourse(course);

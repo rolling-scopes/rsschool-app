@@ -50,7 +50,7 @@ export class CourseStudentsController {
     }
     const [score, mentor] = await Promise.all([
       this.courseStudentService.getStudentScore(student?.id),
-      student?.mentorId ? await this.courseStudentService.getMentorWithContacts(student.mentorId) : null,
+      student.mentorId ? this.courseStudentService.getMentorWithContacts(student.mentorId) : null,
     ]);
 
     return new StudentSummaryDto({

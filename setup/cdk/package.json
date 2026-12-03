@@ -5,6 +5,13 @@
     "aws-cdk": "2.1109.0",
     "aws-cdk-lib": "2.241.0",
     "constructs": "^10",
-    "tsx": "^4.19.2"
+    "tsx": "^4.23.15"
+  },
+  "scripts": {
+    "compile": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
   }
 }

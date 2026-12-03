@@ -3,7 +3,9 @@
   "ignorePaths": ["/tools/bumblebee/**"],
   "dependencyDashboard": true,
   "dependencyDashboardApproval": true,
-  "lockFileMaintenance": { "enabled": true },
+  "lockFileMaintenance": {
+    "enabled": true
+  },
   "labels": ["renovate"],
   "transitiveRemediation": true,
   "platform": "github",
@@ -22,8 +24,8 @@
       "groupName": "actions"
     },
     {
-      "matchPackagePatterns": ["^eslint"],
-      "groupName": "eslint"
+      "matchPackageNames": ["oxlint", "tsrs"],
+      "groupName": "oxlint"
     }
   ]
 }

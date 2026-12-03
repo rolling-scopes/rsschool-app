@@ -158,7 +158,7 @@ function Page() {
       if (queryTaskId && courseTasks.length) {
         await handleTaskChange(queryTaskId);
         if (queryGithubId) {
-          await handleStudentChange(queryGithubId as string);
+          handleStudentChange(queryGithubId as string);
         }
       }
     }
