@@ -2,6 +2,7 @@
 // reach into the DOM by class — direct node access is intentional and unavoidable here.
 /* eslint-disable testing-library/no-node-access */
 import { render, screen, waitFor } from '@testing-library/react';
+import { message } from 'antd';
 import { ReactNode, useContext } from 'react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { StepContextProvider, StepContext } from './StepContext';
@@ -13,9 +14,8 @@ import { InterviewFeedbackDto, ProfileCourseDto } from '@client/api';
 
 // Brittle-widget stub: antd v6 `Form.useWatch` on a `Form.List` field returns the
 // internal watch-store object (not the array) on first paint in jsdom, which crashes
-// QuestionList's `formQuestions?.some(...)` on the Theory/Practice steps. Everything
-// else in antd stays real; we only repair useWatch by reading the live field value
-// from the form instance (preserving the value/onChange contract).
+// QuestionList's `formQuestions?.some(...)` on the Theory/Practice steps. Read the
+// live value from the form instance to preserve the value/onChange contract.
 vi.mock('antd', async () => {
   const actual = (await vi.importActual('antd')) as typeof import('antd');
   const RealForm = actual.Form;
@@ -37,7 +37,8 @@ vi.mock('antd', async () => {
     Object.getOwnPropertyDescriptors(RealForm),
   ) as typeof RealForm;
   (Form as { useWatch: typeof useWatch }).useWatch = useWatch;
-  return { ...actual, Form };
+  // The global error toast owns a timer that can outlive jsdom.
+  return { ...actual, Form, message: { ...actual.message, error: vi.fn() } };
 });
 
 // The only network boundary: CoursesInterviewsApi.createInterviewFeedback.
@@ -235,7 +236,8 @@ describe('<StepContextProvider /> (multi-step feedback container)', () => {
     await answerIntroductionAsConducted(user);
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    await waitFor(() => expect(createInterviewFeedback).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith('An unexpected error occurred. Please try later.'));
+    expect(createInterviewFeedback).toHaveBeenCalledTimes(1);
     // Did NOT advance — still on Introduction because saveFeedback rejected.
     expect(await screen.findByRole('heading', { level: 3, name: 'Introduction' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3, name: 'Theory' })).not.toBeInTheDocument();
