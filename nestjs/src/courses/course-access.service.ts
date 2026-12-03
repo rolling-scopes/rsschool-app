@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, FindOptionsWhere, In, Repository } from 'typeorm';
 import { AuthUser, CourseRole, Role } from '../auth';
+import type { CourseId, StudentId } from '../core/types/identifiers';
 import { ExpelledStatsService } from './expelled-stats.service';
 import { LeaveCourseRequestDto } from './dto';
 import { Course, Student } from '@entities/index';
@@ -62,8 +63,8 @@ export class CourseAccessService {
   }
 
   public async leaveAsStudent(
-    courseId: number,
-    studentId: number,
+    courseId: CourseId,
+    studentId: StudentId,
     leaveCourseDto: LeaveCourseRequestDto,
   ): Promise<void> {
     const [student, course] = await Promise.all([
@@ -89,7 +90,7 @@ export class CourseAccessService {
     );
   }
 
-  public async rejoinAsStudent(courseId: number, studentId: number): Promise<void> {
+  public async rejoinAsStudent(courseId: CourseId, studentId: StudentId): Promise<void> {
     const [student, course] = await Promise.all([
       this.studentRepository.findOneByOrFail({ id: studentId }),
       this.courseRepository.findOneByOrFail({ id: courseId }),

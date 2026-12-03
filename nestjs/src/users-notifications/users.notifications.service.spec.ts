@@ -8,6 +8,7 @@ import { NotificationUserConnection } from '@entities/notificationUserConnection
 import { NotificationChannelSettings } from '@entities/notificationChannelSettings';
 import { User } from '@entities/user';
 import { IsNull } from 'typeorm';
+import { toUserId } from 'src/core/types/identifiers';
 import { UserNotificationsService } from './users.notifications.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AuthService } from '../auth';
@@ -319,6 +320,7 @@ describe('UserNotificationsService', () => {
   });
 
   describe('sendEmailConfirmation', () => {
+    const userId = toUserId(7);
     const mockUser = { id: 7, contactsEmail: 'a@b.com' } as Partial<User> as User;
 
     it('returns early when the user has no contacts email', async () => {
@@ -326,7 +328,7 @@ describe('UserNotificationsService', () => {
       authService.getLoginStateByUserId.mockResolvedValue(null);
       connectionRepository.find.mockResolvedValue([]);
 
-      await service.sendEmailConfirmation(7);
+      await service.sendEmailConfirmation(userId);
 
       expect(githubService.getAuthorizeUrl).not.toHaveBeenCalled();
       expect(notificationsService.sendMessage).not.toHaveBeenCalled();
@@ -337,7 +339,7 @@ describe('UserNotificationsService', () => {
       authService.getLoginStateByUserId.mockResolvedValue(null);
       connectionRepository.find.mockResolvedValue([{ channelId: 'email', enabled: true }]);
 
-      await service.sendEmailConfirmation(7);
+      await service.sendEmailConfirmation(userId);
 
       expect(notificationsService.sendMessage).not.toHaveBeenCalled();
     });
@@ -347,7 +349,7 @@ describe('UserNotificationsService', () => {
       authService.getLoginStateByUserId.mockResolvedValue({ createdDate: new Date() as never });
       connectionRepository.find.mockResolvedValue([]);
 
-      await expect(service.sendEmailConfirmation(7)).rejects.toThrow(BadRequestException);
+      await expect(service.sendEmailConfirmation(userId)).rejects.toThrow(BadRequestException);
       expect(notificationsService.sendMessage).not.toHaveBeenCalled();
     });
 
@@ -360,7 +362,7 @@ describe('UserNotificationsService', () => {
       connectionRepository.find.mockResolvedValue([{ channelId: 'email', enabled: false }]);
       githubService.getAuthorizeUrl.mockResolvedValue('https://auth.example/confirm');
 
-      await service.sendEmailConfirmation(7);
+      await service.sendEmailConfirmation(userId);
 
       expect(githubService.getAuthorizeUrl).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -382,7 +384,7 @@ describe('UserNotificationsService', () => {
       connectionRepository.find.mockResolvedValue([]);
       githubService.getAuthorizeUrl.mockResolvedValue('https://auth.example/confirm');
 
-      await service.sendEmailConfirmation(7, false);
+      await service.sendEmailConfirmation(userId, false);
 
       expect(authService.getLoginStateByUserId).not.toHaveBeenCalled();
       expect(notificationsService.sendMessage).toHaveBeenCalled();

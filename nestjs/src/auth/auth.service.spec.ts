@@ -2,6 +2,7 @@ import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from '../users/users.service';
 import { CourseTasksService } from '../courses';
+import { toUserId } from 'src/core/types/identifiers';
 import { AuthService } from './auth.service';
 import { JwtService } from '../core/jwt/jwt.service';
 import { ConfigService } from '../config';
@@ -504,7 +505,7 @@ describe('AuthService', () => {
       const state = { id: 'abc', userId: 5 } as LoginState;
       loginStateRepository.findOne.mockResolvedValue(state);
 
-      const result = service.getLoginStateByUserId(5);
+      const result = service.getLoginStateByUserId(toUserId(5));
 
       expect(loginStateRepository.findOne).toHaveBeenCalledWith({
         where: {
@@ -589,14 +590,14 @@ describe('AuthService', () => {
 
   describe('onConnectionComplete', () => {
     it('should do nothing when channelId is missing', async () => {
-      await service.onConnectionComplete({ externalId: 'ext-1' }, 1);
+      await service.onConnectionComplete({ externalId: 'ext-1' }, toUserId(1));
 
       expect(notificationUserConnectionRepository.save).not.toHaveBeenCalled();
       expect(httpService.post).not.toHaveBeenCalled();
     });
 
     it('should do nothing when externalId is missing', async () => {
-      await service.onConnectionComplete({ channelId: 'telegram' }, 1);
+      await service.onConnectionComplete({ channelId: 'telegram' }, toUserId(1));
 
       expect(notificationUserConnectionRepository.save).not.toHaveBeenCalled();
       expect(httpService.post).not.toHaveBeenCalled();
@@ -606,7 +607,7 @@ describe('AuthService', () => {
       notificationUserConnectionRepository.save.mockResolvedValue({} as NotificationUserConnection);
       httpService.post.mockReturnValue(of({}) as never);
 
-      await service.onConnectionComplete({ channelId: 'telegram', externalId: 'ext-1' }, 42);
+      await service.onConnectionComplete({ channelId: 'telegram', externalId: 'ext-1' }, toUserId(42));
 
       expect(notificationUserConnectionRepository.save).toHaveBeenCalledWith({
         channelId: 'telegram',
@@ -624,7 +625,7 @@ describe('AuthService', () => {
     it('should save the connection but skip the AWS call for non-telegram channels', async () => {
       notificationUserConnectionRepository.save.mockResolvedValue({} as NotificationUserConnection);
 
-      await service.onConnectionComplete({ channelId: 'discord' as never, externalId: 'ext-2' }, 9);
+      await service.onConnectionComplete({ channelId: 'discord' as never, externalId: 'ext-2' }, toUserId(9));
 
       expect(notificationUserConnectionRepository.save).toHaveBeenCalledWith({
         channelId: 'discord',
@@ -684,7 +685,7 @@ describe('AuthService', () => {
     it('should delete the cached auth-user entry for the given user id', async () => {
       cacheManager.del.mockResolvedValue(true as never);
 
-      await service.clearAuthUserSessionCache(123);
+      await service.clearAuthUserSessionCache(toUserId(123));
 
       expect(cacheManager.del).toHaveBeenCalledWith('auth-user-123');
     });

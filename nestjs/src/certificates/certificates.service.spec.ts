@@ -9,6 +9,7 @@ import { Student } from '@entities/student';
 import { Course } from '@entities/course';
 import { User } from '@entities/user';
 import { ConfigService } from 'src/config';
+import { toCourseId, toStudentId } from 'src/core/types/identifiers';
 import { CertificationsService } from './certificates.service';
 import { CertificateMetadataDto } from './dto/certificate-metadata.dto';
 
@@ -29,6 +30,7 @@ vi.mock('@aws-sdk/client-s3', () => ({
 }));
 
 describe('CertificationsService', () => {
+  const courseId = toCourseId(5);
   let service: CertificationsService;
 
   const certificateRepository = {
@@ -141,12 +143,12 @@ describe('CertificationsService', () => {
   });
 
   describe('saveCertificate', () => {
-    const data = { publicId: 'abc', studentId: 42, s3Bucket: 'b', s3Key: 'k', issueDate: '2026-01-01' };
+    const data = { publicId: 'abc', studentId: toStudentId(42), s3Bucket: 'b', s3Key: 'k', issueDate: '2026-01-01' };
 
     it('updates the existing certificate found by publicId', async () => {
       certificateRepository.findOne.mockResolvedValueOnce({ id: 1 });
 
-      await service.saveCertificate(42, data);
+      await service.saveCertificate(data);
 
       expect(certificateRepository.update).toHaveBeenCalledWith(1, data);
       expect(certificateRepository.save).not.toHaveBeenCalled();
@@ -156,7 +158,7 @@ describe('CertificationsService', () => {
       certificateRepository.findOne.mockResolvedValueOnce(null); // by publicId
       certificateRepository.findOne.mockResolvedValueOnce({ id: 2 }); // by studentId
 
-      await service.saveCertificate(42, data);
+      await service.saveCertificate(data);
 
       expect(certificateRepository.findOne).toHaveBeenNthCalledWith(2, { where: { studentId: 42 } });
       expect(certificateRepository.update).toHaveBeenCalledWith(2, data);
@@ -167,7 +169,7 @@ describe('CertificationsService', () => {
       certificateRepository.findOne.mockResolvedValueOnce(null); // by publicId
       certificateRepository.findOne.mockResolvedValueOnce(null); // by studentId
 
-      await service.saveCertificate(42, data);
+      await service.saveCertificate(data);
 
       expect(certificateRepository.update).not.toHaveBeenCalled();
       expect(certificateRepository.save).toHaveBeenCalledWith(data);
@@ -196,7 +198,7 @@ describe('CertificationsService', () => {
       const certificate = { id: 1, s3Key: 'folder/file.pdf' };
       certificateRepository.findOneOrFail.mockResolvedValue(certificate);
 
-      await service.removeCertificate(99);
+      await service.removeCertificate(toStudentId(99));
 
       expect(certificateRepository.findOneOrFail).toHaveBeenCalledWith({ where: { studentId: 99 } });
       expect(mockDelete).toHaveBeenCalledWith('https://aws.example.com/certificate/folder/file.pdf');
@@ -233,7 +235,7 @@ describe('CertificationsService', () => {
     it('returns null when no matching student is found', async () => {
       studentRepository.findOne.mockResolvedValue(null);
 
-      const result = await service.buildStudentCertificateRequest(5, 'john');
+      const result = await service.buildStudentCertificateRequest(courseId, 'john');
 
       expect(result).toBeNull();
     });
@@ -241,7 +243,7 @@ describe('CertificationsService', () => {
     it('uses the discipline name as the primary skill when present', async () => {
       studentRepository.findOne.mockResolvedValue(student);
 
-      const result = await service.buildStudentCertificateRequest(5, 'john', 'bootcamp_13_weeks');
+      const result = await service.buildStudentCertificateRequest(courseId, 'john', 'bootcamp_13_weeks');
 
       expect(result).toMatchObject({
         courseId: 5,
@@ -259,7 +261,7 @@ describe('CertificationsService', () => {
       const noDiscipline = { ...student, course: { ...student.course, discipline: undefined } };
       studentRepository.findOne.mockResolvedValue(noDiscipline);
 
-      const result = await service.buildStudentCertificateRequest(5, 'john', 'hacked');
+      const result = await service.buildStudentCertificateRequest(courseId, 'john', 'hacked');
 
       expect(result?.coursePrimarySkill).toBe('JavaScript');
       // unknown template id falls back to default
@@ -296,7 +298,7 @@ describe('CertificationsService', () => {
         'findStudentIdsByCriteria',
       ).mockResolvedValue([]);
 
-      const result = await service.buildCourseCertificateRequests(5, { criteria: { minTotalScore: 100 } });
+      const result = await service.buildCourseCertificateRequests(courseId, { criteria: { minTotalScore: 100 } });
 
       expect(result).toEqual({ requests: [], shortCircuit: true });
     });
@@ -309,7 +311,7 @@ describe('CertificationsService', () => {
       const qb = makeQb([student]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 
-      const result = await service.buildCourseCertificateRequests(5, { criteria: { minTotalScore: 100 } });
+      const result = await service.buildCourseCertificateRequests(courseId, { criteria: { minTotalScore: 100 } });
 
       expect(qb.where).toHaveBeenCalledWith('student."id" IN (:...ids)', { ids: [42] });
       expect(result.shortCircuit).toBe(false);
@@ -331,7 +333,7 @@ describe('CertificationsService', () => {
       const qb = makeQb([noDiscipline]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 
-      const result = await service.buildCourseCertificateRequests(5, { criteria: {} });
+      const result = await service.buildCourseCertificateRequests(courseId, { criteria: {} });
 
       expect(result.requests[0]!.coursePrimarySkill).toBe('JavaScript');
     });
@@ -344,7 +346,7 @@ describe('CertificationsService', () => {
       const qb = makeQb([]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 
-      const result = await service.buildCourseCertificateRequests(5, { criteria: {} });
+      const result = await service.buildCourseCertificateRequests(courseId, { criteria: {} });
 
       expect(qb.leftJoinAndSelect).toHaveBeenCalledWith('student.certificate', 'certificate');
       expect(qb.where).toHaveBeenCalledWith(
@@ -362,7 +364,7 @@ describe('CertificationsService', () => {
       const qb = makeQb([]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 
-      const result = await service.buildCourseCertificateRequests(5, {});
+      const result = await service.buildCourseCertificateRequests(courseId, {});
 
       expect(result).toEqual({ requests: [], shortCircuit: false });
     });
@@ -405,7 +407,7 @@ describe('CertificationsService', () => {
       };
       studentRepository.createQueryBuilder.mockReturnValueOnce(selectionQb).mockReturnValueOnce(materializeQb);
 
-      const result = await service.buildCourseCertificateRequests(5, {
+      const result = await service.buildCourseCertificateRequests(courseId, {
         criteria: { courseTaskIds: [10, 20], minScore: 50, minTotalScore: 80 },
       });
 
@@ -433,7 +435,7 @@ describe('CertificationsService', () => {
       };
       studentRepository.createQueryBuilder.mockReturnValueOnce(selectionQb).mockReturnValueOnce(materializeQb);
 
-      const result = await service.buildCourseCertificateRequests(5, {
+      const result = await service.buildCourseCertificateRequests(courseId, {
         criteria: { minTotalScore: 80 },
       });
 
@@ -462,7 +464,7 @@ describe('CertificationsService', () => {
 
       // No minScore and no minTotalScore => task/interview join uses the `: 1` fallback
       // and the minTotalScore andWhere clause is skipped.
-      const result = await service.buildCourseCertificateRequests(5, {
+      const result = await service.buildCourseCertificateRequests(courseId, {
         criteria: { courseTaskIds: [10] },
       });
 
@@ -492,7 +494,7 @@ describe('CertificationsService', () => {
       };
       studentRepository.createQueryBuilder.mockReturnValueOnce(selectionQb).mockReturnValueOnce(materializeQb);
 
-      const result = await service.buildCourseCertificateRequests(5, {
+      const result = await service.buildCourseCertificateRequests(courseId, {
         criteria: {
           taskCriteria: [
             { courseTaskId: 10, minScore: 8 },

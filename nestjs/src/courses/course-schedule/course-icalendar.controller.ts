@@ -1,6 +1,7 @@
 import { Controller, Get, Header, Param, ParseIntPipe, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtService } from 'src/core/jwt/jwt.service';
+import { toCourseId } from 'src/core/types/identifiers';
 import { CourseGuard, CurrentRequest, DefaultGuard } from '../../auth';
 import { CoursesService } from '../courses.service';
 import { CourseICalendarService } from './course-icalendar.service';
@@ -40,11 +41,12 @@ export class CourseICalendarController {
     @Param('token') token: string,
     @Query('timezone') timezone: string,
   ): Promise<string> {
+    const validatedCourseId = toCourseId(courseId);
     const payload = this.jwtService.validateToken<{ githubId: string; courseId: number }>(token);
-    await this.courseICalendarService.validateUserCourse(courseId, payload);
+    await this.courseICalendarService.validateUserCourse(validatedCourseId, payload);
     const [data, course] = await Promise.all([
-      this.courseScheduleService.getAll(courseId),
-      this.coursesService.getById(courseId),
+      this.courseScheduleService.getAll(validatedCourseId),
+      this.coursesService.getById(validatedCourseId),
     ]);
     const result = await this.courseICalendarService.getICalendar(data, course.name, timezone || 'Europe/Minsk');
     return result;

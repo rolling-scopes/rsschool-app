@@ -7,6 +7,7 @@ import { Registry } from '@entities/registry';
 import { Mentor } from '@entities/mentor';
 import { User } from '@entities/user';
 import { Course } from '@entities/course';
+import { toUserId } from 'src/core/types/identifiers';
 import { RegistryService } from './registry.service';
 import { MentorRegistryTabsMode } from './registry.controller';
 import { UsersService } from 'src/users/users.service';
@@ -183,7 +184,7 @@ describe('RegistryService (uncovered methods)', () => {
       const registry = { id: 7, userId: 11 };
       mentorsRegistryRepository.findOne.mockResolvedValue(registry);
 
-      const result = await service.getOwnMentorRegistry(11);
+      const result = await service.getOwnMentorRegistry(toUserId(11));
 
       expect(mentorsRegistryRepository.findOne).toHaveBeenCalledWith({ where: { userId: 11 } });
       expect(result).toBe(registry);
@@ -192,7 +193,7 @@ describe('RegistryService (uncovered methods)', () => {
     it('returns null when no registry exists', async () => {
       mentorsRegistryRepository.findOne.mockResolvedValue(null);
 
-      const result = await service.getOwnMentorRegistry(99);
+      const result = await service.getOwnMentorRegistry(toUserId(99));
 
       expect(result).toBeNull();
     });

@@ -15,6 +15,7 @@ import { omitBy, isUndefined } from 'lodash';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { nanoid } from 'nanoid';
 import { Certificate } from '@entities/certificate';
+import { toStudentId, toUserId } from '../core/types/identifiers';
 
 @Injectable()
 export class ProfileService {
@@ -249,7 +250,7 @@ export class ProfileService {
       });
       const shouldSendEmailConfirmation = !connection || connection.externalId !== newEmail;
       if (shouldSendEmailConfirmation) {
-        await this.userNotificationsService.sendEmailConfirmation(userId, false);
+        await this.userNotificationsService.sendEmailConfirmation(toUserId(userId), false);
       }
 
       const isConfirmed = connection?.enabled && connection?.externalId === newEmail ? true : false;
@@ -334,7 +335,7 @@ export class ProfileService {
     await this.resumeRepository.delete({ userId: user.id });
 
     for (const student of user.students ?? []) {
-      await this.certificateRepository.delete({ studentId: student.id });
+      await this.certificateRepository.delete({ studentId: toStudentId(student.id) });
     }
   }
 }

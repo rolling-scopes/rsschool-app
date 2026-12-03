@@ -4,6 +4,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Between, In } from 'typeorm';
 import { Course, Student } from '@entities/index';
 import { AuthUser, CourseRole, Role } from '../auth';
+import { toCourseId, toStudentId } from 'src/core/types/identifiers';
 import { CourseAccessService } from './course-access.service';
 import { ExpelledStatsService } from './expelled-stats.service';
 import { LeaveCourseRequestDto } from './dto';
@@ -23,15 +24,18 @@ function makeUser(partial: Partial<AuthUser>): AuthUser {
   } as Partial<AuthUser> as AuthUser;
 }
 
+const studentId = toStudentId(101);
+const courseId = toCourseId(77);
+
 const mockStudent = {
-  id: 101,
+  id: studentId,
   userId: 5005,
   isExpelled: false,
   expellingReason: '',
 } as Partial<Student> as Student;
 
 const mockCourse = {
-  id: 77,
+  id: courseId,
   completed: false,
 } as Partial<Course> as Course;
 
@@ -276,7 +280,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await service.leaveAsStudent(77, 101, mockLeaveDto);
+      await service.leaveAsStudent(courseId, studentId, mockLeaveDto);
 
       expect(studentRepository.findOneByOrFail).toHaveBeenCalledWith({ id: 101 });
       expect(courseRepository.findOneByOrFail).toHaveBeenCalledWith({ id: 77 });
@@ -296,7 +300,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await service.leaveAsStudent(77, 101, { reasonForLeaving: ['x'] } as LeaveCourseRequestDto);
+      await service.leaveAsStudent(courseId, studentId, { reasonForLeaving: ['x'] } as LeaveCourseRequestDto);
 
       expect(studentRepository.update).toHaveBeenCalledWith(
         101,
@@ -308,7 +312,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse, completed: true });
 
-      await expect(service.leaveAsStudent(77, 101, mockLeaveDto)).rejects.toThrow(
+      await expect(service.leaveAsStudent(courseId, studentId, mockLeaveDto)).rejects.toThrow(
         new BadRequestException('Course is already completed'),
       );
       expect(studentRepository.update).not.toHaveBeenCalled();
@@ -319,7 +323,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent, isExpelled: true });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await expect(service.leaveAsStudent(77, 101, mockLeaveDto)).rejects.toThrow(
+      await expect(service.leaveAsStudent(courseId, studentId, mockLeaveDto)).rejects.toThrow(
         new BadRequestException('Student is not active'),
       );
       expect(studentRepository.update).not.toHaveBeenCalled();
@@ -331,7 +335,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockRejectedValue(err);
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await expect(service.leaveAsStudent(77, 101, mockLeaveDto)).rejects.toThrow(err);
+      await expect(service.leaveAsStudent(courseId, studentId, mockLeaveDto)).rejects.toThrow(err);
     });
   });
 
@@ -347,7 +351,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await service.rejoinAsStudent(77, 101);
+      await service.rejoinAsStudent(courseId, studentId);
 
       expect(studentRepository.findOneByOrFail).toHaveBeenCalledWith({ id: 101 });
       expect(courseRepository.findOneByOrFail).toHaveBeenCalledWith({ id: 77 });
@@ -362,7 +366,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse, completed: true });
 
-      await expect(service.rejoinAsStudent(77, 101)).rejects.toThrow(
+      await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Course is already completed'),
       );
       expect(studentRepository.update).not.toHaveBeenCalled();
@@ -372,7 +376,9 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent, isExpelled: false });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await expect(service.rejoinAsStudent(77, 101)).rejects.toThrow(new BadRequestException('Student is active'));
+      await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
+        new BadRequestException('Student is active'),
+      );
       expect(studentRepository.update).not.toHaveBeenCalled();
     });
 
@@ -383,7 +389,7 @@ describe('CourseAccessService', () => {
       });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await expect(service.rejoinAsStudent(77, 101)).rejects.toThrow(
+      await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Student is not expelled by self'),
       );
       expect(studentRepository.update).not.toHaveBeenCalled();
@@ -396,7 +402,7 @@ describe('CourseAccessService', () => {
       });
       courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
 
-      await expect(service.rejoinAsStudent(77, 101)).rejects.toThrow(
+      await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Student is not expelled by self'),
       );
       expect(studentRepository.update).not.toHaveBeenCalled();
@@ -407,7 +413,7 @@ describe('CourseAccessService', () => {
       studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent });
       courseRepository.findOneByOrFail.mockRejectedValue(err);
 
-      await expect(service.rejoinAsStudent(77, 101)).rejects.toThrow(err);
+      await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(err);
     });
   });
 });
