@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { Session } from '@client/components/withSession';
 import ProfilePage from '@client/pages/profile';
 import { render } from '@testing-library/react';
@@ -42,11 +43,11 @@ const session = {
 
 SessionApi.prototype.getSession = vi.fn().mockResolvedValue({ data: session });
 
-const router = {
+const router = fromPartial<NextRouter>({
   query: {
     githubId: 'petrov',
   },
-} as unknown as NextRouter;
+});
 
 describe('ProfilePage', () => {
   describe('Should render correctly', () => {

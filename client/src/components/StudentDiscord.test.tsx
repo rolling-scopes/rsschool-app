@@ -3,7 +3,11 @@ import { StudentDiscord } from './StudentDiscord';
 
 // Stub CopyToClipboardButton (uses useMessage + react-use clipboard side effects).
 vi.mock('@client/shared/components/CopyToClipboardButton', () => ({
-  default: ({ value }: { value: string }) => <button data-testid="copy">{value}</button>,
+  default: ({ value }: { value: string }) => (
+    <button type="button" data-testid="copy">
+      {value}
+    </button>
+  ),
 }));
 
 describe('StudentDiscord', () => {

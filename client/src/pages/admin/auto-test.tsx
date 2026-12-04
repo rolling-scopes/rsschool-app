@@ -45,7 +45,7 @@ function Page() {
     </AdminPageLayout>
   );
 }
-export default function () {
+export default function AdminAutoTestRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager]}>
       <Page />

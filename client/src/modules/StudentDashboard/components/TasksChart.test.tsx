@@ -4,19 +4,34 @@ import { TasksChart } from './TasksChart';
 
 // Brittle chart widget: stub @ant-design/plots Pie. Capture the config so we can drive
 // the onEvent handler (element:click) and assert on derived legend/tooltip/label config.
-const lastConfig: { current: Record<string, unknown> | null } = { current: null };
-
+type ChartProps = {
+  onEvent: (chart: unknown, event: { type: string; data?: { data: { status: string; value: number } } }) => void;
+  data: { status: string; value: number }[];
+  angleField: string;
+  colorField: string;
+  theme: string;
+  legend: { color: { itemLabelText: (d: string | { label: string }) => string } };
+  tooltip: { items: ((d: { status: string; value: number }) => { name: string; value: number })[] };
+};
+const renderPie = vi.hoisted(() => vi.fn<(props: ChartProps) => void>());
 vi.mock('@ant-design/plots', () => ({
-  Pie: (config: Record<string, unknown>) => {
-    lastConfig.current = config;
-    const onEvent = config.onEvent as (chart: unknown, event: unknown) => void;
+  Pie: (config: ChartProps) => {
+    renderPie(config);
+    const { onEvent } = config;
     return (
       <div data-testid="pie">
-        <button onClick={() => onEvent({}, { type: 'element:click', data: { data: { status: 'done', value: 3 } } })}>
+        <button
+          type="button"
+          onClick={() => onEvent({}, { type: 'element:click', data: { data: { status: 'done', value: 3 } } })}
+        >
           fire-click
         </button>
-        <button onClick={() => onEvent({}, { type: 'element:mouseover', data: undefined })}>fire-noop</button>
-        <button onClick={() => onEvent({}, { type: 'element:click', data: undefined })}>fire-empty</button>
+        <button type="button" onClick={() => onEvent({}, { type: 'element:mouseover', data: undefined })}>
+          fire-noop
+        </button>
+        <button type="button" onClick={() => onEvent({}, { type: 'element:click', data: undefined })}>
+          fire-empty
+        </button>
       </div>
     );
   },
@@ -30,7 +45,6 @@ const data = [
 
 describe('<TasksChart />', () => {
   beforeEach(() => {
-    lastConfig.current = null;
     vi.clearAllMocks();
   });
 
@@ -39,11 +53,12 @@ describe('<TasksChart />', () => {
     render(<TasksChart data={data} onItemSelected={onItemSelected} />);
 
     expect(screen.getByTestId('pie')).toBeInTheDocument();
-    expect(lastConfig.current?.data).toEqual(data);
-    expect(lastConfig.current?.angleField).toBe('value');
-    expect(lastConfig.current?.colorField).toBe('status');
+    const config = renderPie.mock.lastCall![0];
+    expect(config.data).toEqual(data);
+    expect(config.angleField).toBe('value');
+    expect(config.colorField).toBe('status');
     // theme comes from the (mocked) useTheme hook → 'light'
-    expect(lastConfig.current?.theme).toBe('light');
+    expect(config.theme).toBe('light');
 
     fireEvent.click(screen.getByText('fire-click'));
     expect(onItemSelected).toHaveBeenCalledWith({ status: 'done', value: 3 });
@@ -52,7 +67,7 @@ describe('<TasksChart />', () => {
     fireEvent.click(screen.getByText('fire-empty'));
     expect(onItemSelected).toHaveBeenCalledTimes(1);
 
-    const legend = lastConfig.current?.legend as { color: { itemLabelText: (d: unknown) => string } };
+    const { legend } = config;
     // string datum
     expect(legend.color.itemLabelText('done')).toBe('Done');
     // object datum
@@ -60,9 +75,7 @@ describe('<TasksChart />', () => {
     // empty datum
     expect(legend.color.itemLabelText('')).toBe('');
 
-    const tooltip = lastConfig.current?.tooltip as {
-      items: ((d: { status: string; value: number }) => { name: string; value: number })[];
-    };
+    const { tooltip } = config;
     expect(tooltip.items[0]({ status: 'done', value: 3 })).toEqual({ name: 'Done', value: 3 });
   });
 });

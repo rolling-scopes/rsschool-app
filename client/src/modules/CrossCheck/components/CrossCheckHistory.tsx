@@ -1,4 +1,3 @@
-import { Dispatch, SetStateAction } from 'react';
 import { ClockCircleOutlined, EditFilled, EditOutlined } from '@ant-design/icons';
 import { Button, Col, Row, Spin, Tag, Timeline, Typography } from 'antd';
 import { useSolutionReviewSettings } from '@client/modules/CrossCheck/hooks';
@@ -20,7 +19,7 @@ type Props = {
   state: CrossCheckHistoryState;
   sessionGithubId: string;
   maxScore: number | undefined;
-  setHistoricalCommentSelected: Dispatch<SetStateAction<string>>;
+  setHistoricalCommentSelected: (comment: string) => void;
 };
 
 export function CrossCheckHistory(props: Props) {

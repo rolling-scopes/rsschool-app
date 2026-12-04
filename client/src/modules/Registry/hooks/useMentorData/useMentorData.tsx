@@ -1,3 +1,4 @@
+import { getLanguageCodes } from '@client/components/SelectLanguages';
 import { Form, message } from 'antd';
 import { useState, useCallback } from 'react';
 import { useAsync } from 'react-use';
@@ -11,7 +12,7 @@ import {
 import { Location } from '@common/models';
 import { CdnService } from '@client/services/cdn';
 import { Course } from '@client/services/models';
-import { UserFull, UserService } from '@client/services/user';
+import { UserService } from '@client/services/user';
 import { GeneralSection, MentorshipSection, DoneSection } from '@client/modules/Registry/components';
 import { ERROR_MESSAGES } from '@client/modules/Registry/constants';
 
@@ -44,8 +45,8 @@ export function useMentorData(courseAlias?: string | string[]) {
     setCourses(activeCourses);
     setDisciplines(disciplinesData.data);
     setLocation({
-      countryName: profile.countryName,
-      cityName: profile.cityName,
+      countryName: profile.countryName ?? '',
+      cityName: profile.cityName ?? '',
     });
     setResume(getInitialValues(profile, preselectedCourseIds));
     setLoading(false);
@@ -159,7 +160,7 @@ function getInitialValues(
     contactsNotes,
     contactsPhone,
     aboutMyself,
-  }: UserFull,
+  }: Awaited<ReturnType<UserService['getMyProfile']>>,
   preselectedCourseIds: number[],
 ) {
   const location =
@@ -184,7 +185,7 @@ function getInitialValues(
     location,
     preferedCourses: preselectedCourseIds,
     technicalMentoring: [],
-    languagesMentoring: languages ?? [],
+    languagesMentoring: getLanguageCodes(languages ?? []),
     preferedStudentsLocation:
       MentorOptionsDtoPreferedStudentsLocationEnum.Any as MentorOptionsDtoPreferedStudentsLocationEnum,
     maxStudentsLimit: 2,

@@ -47,10 +47,6 @@ describe('CourseTasksService', () => {
     service = module.get(CourseTasksService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getAll', () => {
     it('queries non-disabled tasks for a course with default options (no status, no cache, no checker)', async () => {
       courseTaskRepository.find.mockResolvedValue([{ id: 1 }]);

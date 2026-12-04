@@ -1,8 +1,9 @@
+import type { MentorRegistryDto } from '@client/api';
 import { Col, Modal, Spin, Typography } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 
 interface MentorRegistryModalProps {
-  modalData: any;
+  modalData: { record: Pick<MentorRegistryDto, 'githubId'> };
   modalLoading?: boolean;
   onCancel: () => void;
   cancelMentor: (githubId: string) => Promise<void>;
@@ -25,7 +26,7 @@ export const MentorRegistryDeleteModal = (props: MentorRegistryModalProps) => {
           <ExclamationCircleOutlined style={{ fontSize: '32px', color: '#faad14', marginRight: 16 }} />
           <Col>
             <Typography.Title level={5}>Are you sure to delete this Mentor apply?</Typography.Title>
-            <Col>If you delete mentor's apply you can't restore it.</Col>
+            <Col>If you delete mentor&apos;s apply you can&apos;t restore it.</Col>
           </Col>
         </div>
       </Spin>

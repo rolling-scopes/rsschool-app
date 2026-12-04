@@ -79,19 +79,18 @@ export class MentorRegistryService {
   }
 
   public async sendCommentMentorRegistry(githubId: string, comment: string) {
-    await this.registryApi.commentMentorRegistry(githubId, { comment: comment });
+    await this.registryApi.commentMentorRegistry(githubId, { comment });
   }
 
   public async getMentor(): Promise<MentorResponse | null> {
     try {
       const response = await this.registryApi.getOwnMentorRegistry();
       return response.data as MentorResponse;
-    } catch (e) {
-      if (e instanceof AxiosError && e.response?.status === 404) {
-        console.info('Mentor is not found in the mentor registry.');
+    } catch (error) {
+      if (error instanceof AxiosError && error.response?.status === 404) {
         return null;
       }
-      throw e;
+      throw error;
     }
   }
 

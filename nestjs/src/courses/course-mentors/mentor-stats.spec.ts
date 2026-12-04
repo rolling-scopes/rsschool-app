@@ -8,7 +8,7 @@ import { CourseMentorsService } from './course-mentors.service';
 // Builds a fluent query-builder mock. Every method in `chain` returns the builder;
 // the keys of `terminals` map terminal method names to (async) resolved values, and
 // getQuery/getParameters are provided so sub-queries can be embedded.
-function makeQb(terminals: Record<string, unknown> = {}, options: { query?: string; params?: object } = {}) {
+function makeQb<Terminals extends object>(terminals?: Terminals, options: { query?: string; params?: object } = {}) {
   const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   const chainMethods = [
     'select',
@@ -28,10 +28,47 @@ function makeQb(terminals: Record<string, unknown> = {}, options: { query?: stri
   }
   qb.getQuery = vi.fn(() => options.query ?? 'SUBQUERY');
   qb.getParameters = vi.fn(() => options.params ?? {});
-  for (const [method, value] of Object.entries(terminals)) {
+  for (const [method, value] of Object.entries(terminals ?? {})) {
     qb[method] = vi.fn(async () => value);
   }
   return qb;
+}
+
+function buildMentor<Overrides extends object>(overrides?: Overrides) {
+  return {
+    id: 7,
+    isExpelled: false,
+    maxStudentsLimit: 5,
+    studentsPreference: 'any',
+    user: {
+      githubId: 'john-doe',
+      firstName: 'John',
+      lastName: 'Doe',
+      cityName: 'Minsk',
+      countryName: 'Belarus',
+      contactsEmail: 'john@mail.com',
+      contactsEpamEmail: 'john@epam.com',
+    },
+    students: [
+      { id: 1, isExpelled: false, isFailed: false },
+      { id: 2, isExpelled: true, isFailed: false },
+      { id: 3, isExpelled: false, isFailed: true },
+    ],
+    stageInterviews: [
+      { id: 10, isCompleted: true },
+      { id: 11, isCompleted: false },
+    ],
+    taskChecker: [
+      { id: 20, courseTask: { type: 'interview' } },
+      { id: 21, courseTask: { type: 'codewars' } },
+    ],
+    interviewResults: [{ id: 30 }],
+    ...overrides,
+  };
+}
+
+function createDataSource() {
+  return { createQueryBuilder: vi.fn() };
 }
 
 describe('CourseMentorsService stats & search', () => {
@@ -39,10 +76,11 @@ describe('CourseMentorsService stats & search', () => {
   let mentorsRepository: Mocked<Repository<Mentor>>;
   let courseTaskRepository: Mocked<Repository<CourseTask>>;
   let taskResultRepository: Mocked<Repository<TaskResult>>;
-  let dataSource: { createQueryBuilder: ReturnType<typeof vi.fn> };
+
+  let dataSource: ReturnType<typeof createDataSource>;
 
   beforeEach(async () => {
-    dataSource = { createQueryBuilder: vi.fn() };
+    dataSource = createDataSource();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CourseMentorsService,
@@ -59,60 +97,30 @@ describe('CourseMentorsService stats & search', () => {
     taskResultRepository = module.get(getRepositoryToken(TaskResult));
   });
 
+  function setup(opts: {
+    tasks: { id: number }[];
+    tasksCount: number;
+    mentors: unknown[];
+    checkedCount: { id: number; value: string }[];
+    lastChecked: { id: number; value: Date | null }[];
+  }) {
+    courseTaskRepository.createQueryBuilder.mockReturnValue(
+      makeQb({ getManyAndCount: [opts.tasks, opts.tasksCount] }) as never,
+    );
+    mentorsRepository.createQueryBuilder.mockReturnValue(makeQb({ getMany: opts.mentors }) as never);
+    taskResultRepository.createQueryBuilder.mockReturnValue(makeQb() as never);
+    // first dataSource query = checked counts, second = last checked dates
+    dataSource.createQueryBuilder
+      .mockReturnValueOnce(makeQb({ getRawMany: opts.checkedCount }))
+      .mockReturnValueOnce(makeQb({ getRawMany: opts.lastChecked }));
+  }
+
   describe('getMentorsWithStats', () => {
     // Wires up the four collaborating queries used by getMentorsWithStats:
     //  - courseTaskRepository -> getManyAndCount (mentor-checker task ids + total task count)
     //  - mentorsRepository    -> getMany (mentor records with relations)
     //  - taskResultRepository -> sub-query builder (embedded twice)
     //  - dataSource           -> getRawMany (checked count, then last checked dates)
-    const setup = (opts: {
-      tasks: { id: number }[];
-      tasksCount: number;
-      mentors: unknown[];
-      checkedCount: { id: number; value: string }[];
-      lastChecked: { id: number; value: Date | null }[];
-    }) => {
-      courseTaskRepository.createQueryBuilder.mockReturnValue(
-        makeQb({ getManyAndCount: [opts.tasks, opts.tasksCount] }) as never,
-      );
-      mentorsRepository.createQueryBuilder.mockReturnValue(makeQb({ getMany: opts.mentors }) as never);
-      taskResultRepository.createQueryBuilder.mockReturnValue(makeQb() as never);
-      // first dataSource query = checked counts, second = last checked dates
-      dataSource.createQueryBuilder
-        .mockReturnValueOnce(makeQb({ getRawMany: opts.checkedCount }))
-        .mockReturnValueOnce(makeQb({ getRawMany: opts.lastChecked }));
-    };
-
-    const buildMentor = (overrides: Record<string, unknown> = {}) => ({
-      id: 7,
-      isExpelled: false,
-      maxStudentsLimit: 5,
-      studentsPreference: 'any',
-      user: {
-        githubId: 'john-doe',
-        firstName: 'John',
-        lastName: 'Doe',
-        cityName: 'Minsk',
-        countryName: 'Belarus',
-        contactsEmail: 'john@mail.com',
-        contactsEpamEmail: 'john@epam.com',
-      },
-      students: [
-        { id: 1, isExpelled: false, isFailed: false },
-        { id: 2, isExpelled: true, isFailed: false },
-        { id: 3, isExpelled: false, isFailed: true },
-      ],
-      stageInterviews: [
-        { id: 10, isCompleted: true },
-        { id: 11, isCompleted: false },
-      ],
-      taskChecker: [
-        { id: 20, courseTask: { type: 'interview' } },
-        { id: 21, courseTask: { type: 'codewars' } },
-      ],
-      interviewResults: [{ id: 30 }],
-      ...overrides,
-    });
 
     it('filters mentor-checker tasks: not interview, end date passed, not disabled', async () => {
       setup({
@@ -242,13 +250,13 @@ describe('CourseMentorsService stats & search', () => {
     });
   });
 
-  describe('searchMentors', () => {
-    const setupSearch = (rows: unknown[]) => {
-      const qb = makeQb({ getMany: rows });
-      mentorsRepository.createQueryBuilder.mockReturnValue(qb as never);
-      return qb;
-    };
+  function setupSearch(rows: unknown[]) {
+    const qb = makeQb({ getMany: rows });
+    mentorsRepository.createQueryBuilder.mockReturnValue(qb as never);
+    return qb;
+  }
 
+  describe('searchMentors', () => {
     it('builds an ILIKE search across githubId / first / last / full name, scoped to non-expelled mentors, limit 20', async () => {
       const qb = setupSearch([{ id: 1, user: { id: 11, githubId: 'john-doe', firstName: 'John', lastName: 'Doe' } }]);
 

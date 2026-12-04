@@ -1,4 +1,4 @@
-export const DEFAULT_COURSE_ICONS: Record<string, { active: string; archived: string; label: string }> = {
+export const DEFAULT_COURSE_ICONS = {
   javascript: {
     active: '/static/svg/disciplines/javascript.svg',
     archived: '/static/svg/disciplines/javascript-archived.svg',
@@ -39,4 +39,10 @@ export const DEFAULT_COURSE_ICONS: Record<string, { active: string; archived: st
     archived: '/static/svg/disciplines/nodejs-aws-archived.svg',
     label: 'Nodejs In AWS',
   },
-};
+} satisfies Record<string, { active: string; archived: string; label: string }>;
+
+export function getCourseIcon(id: string) {
+  return Object.hasOwn(DEFAULT_COURSE_ICONS, id)
+    ? DEFAULT_COURSE_ICONS[id as keyof typeof DEFAULT_COURSE_ICONS]
+    : undefined;
+}

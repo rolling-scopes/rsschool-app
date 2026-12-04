@@ -23,8 +23,8 @@ vi.mock('@client/modules/Opportunities/components/EditViewCv', () => ({
     consent: boolean;
     editMode: boolean;
     data: ResumeDto | null;
-    onRemoveConsent: () => Promise<unknown>;
-    onCreateConsent: () => Promise<unknown>;
+    onRemoveConsent: () => Promise<void>;
+    onCreateConsent: () => Promise<void>;
     onUpdateResume: () => void;
   }) => (
     <div

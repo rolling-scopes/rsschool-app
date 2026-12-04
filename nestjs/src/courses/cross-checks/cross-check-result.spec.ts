@@ -35,9 +35,9 @@ const solution = { id: 51, studentId: 31, comments: solutionComments };
 const checkerUser = { id: 102, firstName: ' Kate ', lastName: 'Checker', discord: { id: '1', username: 'kate' } };
 
 describe('CourseCrossCheckService.getResult', () => {
-  const mockResultQb: any = { where: vi.fn(), andWhere: vi.fn(), getOne: vi.fn() };
-  const mockSolutionQb: any = { where: vi.fn(), andWhere: vi.fn(), getOne: vi.fn() };
-  const mockStudentQb: any = { innerJoin: vi.fn(), addSelect: vi.fn(), where: vi.fn(), getMany: vi.fn() };
+  const mockResultQb = { where: vi.fn(), andWhere: vi.fn(), getOne: vi.fn() };
+  const mockSolutionQb = { where: vi.fn(), andWhere: vi.fn(), getOne: vi.fn() };
+  const mockStudentQb = { innerJoin: vi.fn(), addSelect: vi.fn(), where: vi.fn(), getMany: vi.fn() };
   const mockUserFindOne = vi.fn();
 
   function createService() {
@@ -56,8 +56,10 @@ describe('CourseCrossCheckService.getResult', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     for (const qb of [mockResultQb, mockSolutionQb, mockStudentQb]) {
-      for (const key of Object.keys(qb)) {
-        if (!['getOne', 'getMany'].includes(key)) qb[key].mockReturnValue(qb);
+      for (const [key, method] of Object.entries(qb)) {
+        if (!['getOne', 'getMany'].includes(key)) {
+          method.mockReturnValue(qb);
+        }
       }
     }
     mockResultQb.getOne.mockResolvedValue(reviewResult);
@@ -115,7 +117,7 @@ describe('CourseCrossCheckService.getResult', () => {
 describe('CourseCrossCheckService.getTaskSolutionChecker', () => {
   it('queries the task solution checker by student, checker and course task', async () => {
     const calls: Record<string, unknown[][]> = {};
-    const qb: any = {};
+    const qb: Record<string, ReturnType<typeof vi.fn>> = {};
     for (const method of ['where', 'andWhere']) {
       qb[method] = vi.fn((...args: unknown[]) => {
         (calls[method] ??= []).push(args);

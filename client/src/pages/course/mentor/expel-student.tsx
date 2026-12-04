@@ -66,8 +66,10 @@ function Page() {
       ? await courseService.selfSetSelfStudy(githubId, comment)
       : await courseService.setSelfStudy(githubId, comment);
 
-  const handleSubmit = async (values: any) => {
-    if (!values.githubId || loading) return;
+  const handleSubmit = async (values: { githubId: string; comment: string }) => {
+    if (!values.githubId || loading) {
+      return;
+    }
     try {
       setLoading(true);
       switch (action) {
@@ -96,11 +98,7 @@ function Page() {
 
   const noData = !students.length;
 
-  const actionMessages: {
-    [key in ActionOnStudent]: {
-      [key: string]: string;
-    };
-  } = {
+  const actionMessages = {
     expel: {
       description: 'Selected student will be expelled from this course',
       reasonPhrase: 'Reason for expelling:',
@@ -117,6 +115,10 @@ function Page() {
       reasonPhrase: 'Reason for unassigning:',
       success: 'The student has been unassigned',
     },
+  } satisfies {
+    [key in ActionOnStudent]: {
+      [key: string]: string;
+    };
   };
 
   return (
@@ -153,7 +155,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function CourseMentorExpelStudentRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Mentor, CourseRole.Manager]}>
       <Page />

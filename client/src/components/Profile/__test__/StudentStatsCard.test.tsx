@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import axios from 'axios';
@@ -13,10 +14,12 @@ const { rejoinCourse } = vi.hoisted(() => ({
 }));
 
 // Mock only the API boundary: the generated CoursesApi used for rejoinCourse.
+function MockCoursesApi() {
+  return { rejoinCourse };
+}
+
 vi.mock('@client/api', () => ({
-  CoursesApi: function CoursesApi() {
-    return { rejoinCourse };
-  },
+  CoursesApi: MockCoursesApi,
 }));
 
 const reload = vi.fn();
@@ -24,7 +27,7 @@ const originalLocation = window.location;
 
 beforeAll(() => {
   Object.defineProperty(window, 'location', {
-    value: { ...window.location, reload },
+    value: { reload },
     writable: true,
     configurable: true,
   });
@@ -156,10 +159,10 @@ describe('StudentStatsCard', () => {
     { maxScore: 100, scoreWeight: 1, name: 'T2', descriptionUri: '', githubPrUri: '', score: null, comment: '' },
   ];
 
-  const baseCourse = {
+  const baseCourse: Partial<StudentStats> = {
     courseId: 7,
     courseName: 'rs-active',
-    locationName: null,
+    locationName: '',
     courseFullName: 'RS Active',
     isExpelled: false,
     expellingReason: '',
@@ -167,12 +170,12 @@ describe('StudentStatsCard', () => {
     totalScore: 100,
     rank: null,
     certificateId: null,
-    mentor: { githubId: null as string | null, name: '' },
+    mentor: { githubId: '', name: '' },
     tasks,
   };
 
   const makeData = (overrides: Partial<typeof baseCourse> = {}): StudentStats[] =>
-    [{ ...baseCourse, ...overrides }] as unknown as StudentStats[];
+    fromPartial<StudentStats[]>([{ ...baseCourse, ...overrides }]);
 
   it('cancels the leave confirmation modal (hideExpelConfirmationModal)', async () => {
     const user = setupUser();

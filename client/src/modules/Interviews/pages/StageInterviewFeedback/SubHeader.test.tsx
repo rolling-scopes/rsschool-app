@@ -3,11 +3,12 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useRouter } from 'next/router';
+
 import { SubHeader } from './SubHeader';
 
 // next/router is aliased to the shared mock by vitest config.
-const back = (useRouter() as unknown as { back: ReturnType<typeof vi.fn> }).back;
+const back = vi.hoisted(() => vi.fn());
+vi.mock('next/router', () => ({ useRouter: () => ({ back }) }));
 
 describe('<SubHeader />', () => {
   beforeEach(() => vi.clearAllMocks());

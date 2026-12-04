@@ -13,9 +13,11 @@ const { createEvent, updateEvent } = vi.hoisted(() => ({
   createEvent: vi.fn(),
   updateEvent: vi.fn(),
 }));
+function MockEventsApi() {}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
-  function MockEventsApi() {}
+
   MockEventsApi.prototype.createEvent = createEvent;
   MockEventsApi.prototype.updateEvent = updateEvent;
   return { ...actual, EventsApi: MockEventsApi };
@@ -25,9 +27,11 @@ const { createCourseEvent, updateCourseEvent } = vi.hoisted(() => ({
   createCourseEvent: vi.fn(),
   updateCourseEvent: vi.fn(),
 }));
+function MockCourseService() {}
+
 vi.mock('@client/services/course', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/services/course')>();
-  function MockCourseService() {}
+
   MockCourseService.prototype.createCourseEvent = createCourseEvent;
   MockCourseService.prototype.updateCourseEvent = updateCourseEvent;
   return { ...actual, CourseService: MockCourseService };
@@ -39,8 +43,8 @@ const baseValues = {
   descriptionUrl: 'https://example.com',
   description: 'desc',
   disciplineId: 11,
-  dateTime: '2024-01-01T10:00:00.000Z',
-  endTime: '2024-01-01T12:00:00.000Z',
+  dateTime: dayjs('2024-01-01T10:00:00.000Z'),
+  endTime: dayjs('2024-01-01T12:00:00.000Z'),
   place: 'Room 1',
   timeZone: 'UTC',
   special: ['a', 'b'],
@@ -158,7 +162,7 @@ describe('formState.getInitialValues', () => {
       special: 'a,b',
       dateTime: '2024-01-01T10:00:00.000Z',
       endTime: '2024-01-01T12:00:00.000Z',
-    } as unknown as Partial<CourseEvent>;
+    } as Partial<CourseEvent>;
 
     const values = getInitialValues(modalData);
 
@@ -185,7 +189,7 @@ describe('formState.getInitialValues', () => {
   it('uses event.disciplineId when no nested discipline object exists', () => {
     const values = getInitialValues({
       event: { disciplineId: 77 },
-    } as unknown as Partial<CourseEvent>);
+    } as Partial<CourseEvent>);
 
     expect(values.disciplineId).toBe(77);
   });

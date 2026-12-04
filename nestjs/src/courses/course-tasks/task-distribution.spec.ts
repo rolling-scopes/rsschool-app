@@ -50,8 +50,12 @@ describe('CourseTasksService.createTaskDistribution', () => {
           provide: DataSource,
           useValue: {
             getRepository: (entity: unknown) => {
-              if (entity === Mentor) return { createQueryBuilder: () => qb };
-              if (entity === TaskChecker) return checkerRepository;
+              if (entity === Mentor) {
+                return { createQueryBuilder: () => qb };
+              }
+              if (entity === TaskChecker) {
+                return checkerRepository;
+              }
               throw new Error('unexpected repo');
             },
           },

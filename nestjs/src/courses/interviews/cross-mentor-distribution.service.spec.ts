@@ -8,6 +8,10 @@ vi.mock('../../utils', () => ({
   shuffleRec: <T>(arr: T[]): T[] => [...arr],
 }));
 
+function studentIds(mentor: CrossMentor | undefined) {
+  return (mentor?.students ?? []).map(s => s.id);
+}
+
 describe('CrossMentorDistributionService', () => {
   let service: CrossMentorDistributionService;
 
@@ -19,7 +23,6 @@ describe('CrossMentorDistributionService', () => {
   });
 
   // Convenience: collect ids of students assigned to a mentor in the result.
-  const studentIds = (mentor: CrossMentor | undefined) => (mentor?.students ?? []).map(s => s.id);
 
   describe('distribute (greedy path - no registeredStudentsIds)', () => {
     it('returns mentors untouched and no unassigned students when there are no students to redistribute', () => {
@@ -52,7 +55,7 @@ describe('CrossMentorDistributionService', () => {
       expect(m1).not.toContain(10);
       expect(m2).not.toContain(20);
       // every student is placed somewhere; none left unassigned
-      const placed = [...m1, ...m2].sort();
+      const placed = [...m1, ...m2].sort((a, b) => a - b);
       expect(placed).toEqual([10, 20]);
       expect(result.unassignedStudents).toEqual([]);
     });
@@ -77,7 +80,7 @@ describe('CrossMentorDistributionService', () => {
       expect(m1).not.toContain(11);
       // student 20 cannot return to mentor 2
       expect(m2).not.toContain(20);
-      const placed = [...m1, ...m2].sort();
+      const placed = [...m1, ...m2].sort((a, b) => a - b);
       expect(placed).toEqual([11, 20]);
     });
 
@@ -129,7 +132,7 @@ describe('CrossMentorDistributionService', () => {
 
       // 99 is registered but pool already fills capacity, so it should not be force-added.
       const placed = [...studentIds(result.mentors[0]), ...studentIds(result.mentors[1])];
-      expect(placed.sort()).toEqual([10, 20]);
+      expect(placed.sort((a, b) => a - b)).toEqual([10, 20]);
     });
 
     it('force-adds registered unowned students when pool < capacity (round-robin path)', () => {
@@ -189,8 +192,8 @@ describe('CrossMentorDistributionService', () => {
 
       // Reproduce the exact degenerate queue mechanics in isolation with a guard so the
       // test itself terminates, proving the loop body cycles without progress.
-      const initialMap: Record<number, number[]> = { 1: [10, 11] };
-      const filteredMentors = [{ id: 1 }];
+      const initialMap = { 1: [10, 11] };
+      const filteredMentors = [{ id: 1 }] as const;
       const mentorsQueue = [0, 0]; // built then reversed by the algorithm for maxValue=2
       let mentorIdx: number | undefined = mentorsQueue.pop();
       let iterations = 0;
@@ -203,7 +206,9 @@ describe('CrossMentorDistributionService', () => {
           continue;
         }
         const wasAssigned = initialMap[mentor.id]?.includes(studentId);
-        if (!wasAssigned) break;
+        if (!wasAssigned) {
+          break;
+        }
         const next = mentorsQueue.pop();
         mentorsQueue.unshift(mentorIdx);
         mentorIdx = next;
@@ -243,7 +248,7 @@ describe('CrossMentorDistributionService', () => {
 
       // Both students belong to mentor 1, so none can be placed back -> all unassigned.
       expect(studentIds(result.mentors[0])).toEqual([]);
-      expect(result.unassignedStudents.map(s => s.id).sort()).toEqual([10, 20]);
+      expect(result.unassignedStudents.map(s => s.id).sort((a, b) => a - b)).toEqual([10, 20]);
     });
   });
 });

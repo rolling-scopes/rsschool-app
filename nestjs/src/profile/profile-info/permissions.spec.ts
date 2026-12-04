@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { CourseRole, IUserSession } from '@entities/session';
 // Mirrored from server/src/routes/profile/__test__/permissions.test.ts to prove business-logic equivalence
 import { getPermissions, defineRole, getProfilePermissionsSettings, getFullName } from './permissions';
@@ -27,9 +28,6 @@ const mockSession = {
 } as IUserSession;
 
 describe('getPermissions', () => {
-  it('Should be an instance of Function', () => {
-    expect(getPermissions).toBeInstanceOf(Function);
-  });
   describe('Should return permissions object with all keys equal "false"', () => {
     it('if "isProfileOwner" is "false" and no "role" and "permissions" have passed', () => {
       expect(
@@ -315,10 +313,6 @@ describe('getPermissions', () => {
 });
 
 describe('defineRole', () => {
-  it('Should be an instance of Function', () => {
-    expect(defineRole).toBeInstanceOf(Function);
-  });
-
   describe('Should return user role', () => {
     it('"student", if user is a student', () => {
       expect(
@@ -422,9 +416,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: [{ courseId: 1 }],
           studentCourses: null,
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Manager] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursemanager');
@@ -435,9 +429,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: [{ courseId: 1 }],
           studentCourses: null,
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Supervisor] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursesupervisor');
@@ -448,9 +442,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: null,
           studentCourses: [{ courseId: 1 }],
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Manager] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursemanager');
@@ -462,9 +456,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: null,
           studentCourses: [{ courseId: 1 }],
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Supervisor] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursemanager');
@@ -513,10 +507,6 @@ describe('defineRole', () => {
 });
 
 describe('getProfilePermissionsSettings', () => {
-  it('Should be an instance of Function', () => {
-    expect(defineRole).toBeInstanceOf(Function);
-  });
-
   it('Should not mutate param "permissions"', () => {
     const permissions = {
       isProfileVisible: { all: true },
@@ -554,10 +544,6 @@ describe('getProfilePermissionsSettings', () => {
 });
 
 describe('getFullName', () => {
-  it('Should be an instance of Function', () => {
-    expect(getFullName).toBeInstanceOf(Function);
-  });
-
   it('joins first and last name with a space', () => {
     expect(getFullName('John', 'Doe', 'githubId')).toBe('John Doe');
   });

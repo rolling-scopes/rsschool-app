@@ -12,7 +12,7 @@ const mockValues = {
   contactsNotes: 'notes',
 };
 
-type Values = typeof mockValues | Record<string, unknown>;
+type Values = Partial<typeof mockValues>;
 
 const renderContactInfo = (values: Values = mockValues) =>
   render(

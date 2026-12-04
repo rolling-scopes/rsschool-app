@@ -10,10 +10,10 @@ type GuardUser = {
   courses: Record<number, { studentId?: number; roles: CourseRole[] }>;
 };
 
-const createContext = (user: Partial<GuardUser>, params: Record<string, unknown> = {}): ExecutionContext =>
+const createContext = (user: Partial<GuardUser>, params: Record<string, string | number> = {}): ExecutionContext =>
   ({
     getArgs: () => [{ user, params }],
-  }) as unknown as ExecutionContext;
+  }) as ExecutionContext;
 
 describe('TeamLeadOrCourseManagerGuard', () => {
   let guard: TeamLeadOrCourseManagerGuard;
@@ -34,10 +34,6 @@ describe('TeamLeadOrCourseManagerGuard', () => {
 
     guard = module.get<TeamLeadOrCourseManagerGuard>(TeamLeadOrCourseManagerGuard);
     teamService = module.get(TeamService);
-  });
-
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
   });
 
   describe('courseId validation', () => {

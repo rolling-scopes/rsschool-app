@@ -49,7 +49,7 @@ export const ActionButtons = ({ onRemoveConsent, switchView, url, isExpired }: P
 
     modal.confirm({
       icon: null,
-      title: title,
+      title,
       content: confirmationModalContent,
       centered: true,
       mask: { closable: true },
@@ -57,7 +57,7 @@ export const ActionButtons = ({ onRemoveConsent, switchView, url, isExpired }: P
       okButtonProps: { danger: true },
       onOk: () => onRemoveConsent && onRemoveConsent(),
     });
-  }, [onRemoveConsent]);
+  }, [onRemoveConsent, modal]);
 
   return (
     <>

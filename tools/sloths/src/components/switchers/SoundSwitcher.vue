@@ -32,7 +32,7 @@ import useThemeProp from '../../stores/theme';
 export default defineComponent({
   name: 'ThemeSwitcher',
 
-  data(): { currSound: string; sounds: string[] } {
+  data() {
     return {
       currSound: '',
       sounds: ['on', 'off'],

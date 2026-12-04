@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import isEqual from 'lodash/isEqual';
 import { Typography, Tooltip } from 'antd';
 import { Comment } from '@client/components/Comment';
@@ -6,7 +6,7 @@ import FullscreenOutlined from '@ant-design/icons/FullscreenOutlined';
 import MessageOutlined from '@ant-design/icons/MessageOutlined';
 import CommonCard from './CommonCard';
 import PublicFeedbackModal from './PublicFeedbackModal';
-import heroesBadges from '../../configs/heroes-badges';
+import { getHeroBadge } from '../../configs/heroes-badges';
 import { PublicFeedback } from '@common/models/profile';
 import { GithubAvatar } from '@client/shared/components/GithubAvatar';
 import dayjs from 'dayjs';
@@ -103,7 +103,7 @@ class PublicFeedbackCard extends React.Component<Props, State> {
                     <>
                       {badgeId ? (
                         <Text strong style={{ fontSize: 12 }}>
-                          {heroesBadges[badgeId]?.name ?? ''}
+                          {getHeroBadge(badgeId)?.name ?? ''}
                         </Text>
                       ) : (
                         ''

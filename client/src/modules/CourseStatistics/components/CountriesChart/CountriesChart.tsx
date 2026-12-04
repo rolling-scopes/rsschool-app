@@ -32,7 +32,7 @@ function CountriesChart({ data, activeCount, xAxisTitle, color = Colors.Blue }: 
         value: `${datum.count} (${percentage}%)`,
       };
     },
-    [activeCount],
+    [activeCount, xAxisTitle],
   );
 
   const config: BarConfig = useMemo(
@@ -50,7 +50,7 @@ function CountriesChart({ data, activeCount, xAxisTitle, color = Colors.Blue }: 
       color,
       theme,
     }),
-    [data, tooltipFormatter, color, theme],
+    [data, tooltipFormatter, color, theme, xAxisTitle],
   );
 
   if (!data.length) {

@@ -1,3 +1,5 @@
+import { fromPartial } from '@total-typescript/shoehorn';
+import { Logger } from '@nestjs/common';
 import { InsertEvent, RemoveEvent, UpdateEvent } from 'typeorm';
 import { History } from '@entities/history';
 import { BaseSubscriber } from './base-subscriber';
@@ -24,7 +26,7 @@ describe('BaseSubscriber', () => {
   beforeEach(() => {
     subscriber = new BaseSubscriber();
     manager = buildManager();
-    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -34,11 +36,11 @@ describe('BaseSubscriber', () => {
   describe('afterInsert', () => {
     it('saves an insert History record from the inserted entity', async () => {
       const entity = { id: 7, name: 'Demo' };
-      const event = {
+      const event = fromPartial<InsertEvent<{ id: number }>>({
         manager,
         metadata: buildMetadata(),
         entity,
-      } as unknown as InsertEvent<{ id: number }>;
+      });
 
       await subscriber.afterInsert!(event);
 
@@ -58,11 +60,11 @@ describe('BaseSubscriber', () => {
 
   describe('beforeUpdate', () => {
     it('warns and returns when there is no entity', async () => {
-      const event = {
+      const event = fromPartial<UpdateEvent<{ id: number }>>({
         manager,
         metadata: buildMetadata(),
         entity: undefined,
-      } as unknown as UpdateEvent<{ id: number }>;
+      });
 
       await subscriber.beforeUpdate!(event);
 
@@ -72,11 +74,11 @@ describe('BaseSubscriber', () => {
     });
 
     it('warns and returns when the entity has no id', async () => {
-      const event = {
+      const event = fromPartial<UpdateEvent<{ id: number }>>({
         manager,
         metadata: buildMetadata(),
         entity: { name: 'no id' },
-      } as unknown as UpdateEvent<{ id: number }>;
+      });
 
       await subscriber.beforeUpdate!(event);
 
@@ -87,11 +89,11 @@ describe('BaseSubscriber', () => {
 
     it('returns without saving when the previous record is not found', async () => {
       manager.findOneBy.mockResolvedValue(null);
-      const event = {
+      const event = fromPartial<UpdateEvent<{ id: number }>>({
         manager,
         metadata: buildMetadata(),
         entity: { id: 3 },
-      } as unknown as UpdateEvent<{ id: number }>;
+      });
 
       await subscriber.beforeUpdate!(event);
 
@@ -103,11 +105,11 @@ describe('BaseSubscriber', () => {
       const old = { id: 3, name: 'old' };
       const entity = { id: 3, name: 'new' };
       manager.findOneBy.mockResolvedValue(old);
-      const event = {
+      const event = fromPartial<UpdateEvent<{ id: number }>>({
         manager,
         metadata: buildMetadata(),
         entity,
-      } as unknown as UpdateEvent<{ id: number }>;
+      });
 
       await subscriber.beforeUpdate!(event);
 
@@ -127,12 +129,12 @@ describe('BaseSubscriber', () => {
 
   describe('beforeRemove', () => {
     it('returns silently when there is no entity', async () => {
-      const event = {
+      const event = fromPartial<RemoveEvent<{ id?: number; name?: string }>>({
         manager,
         metadata: buildMetadata(),
         entity: undefined,
         entityId: 9,
-      } as unknown as RemoveEvent<{ id: number }>;
+      });
 
       await subscriber.beforeRemove!(event);
 
@@ -142,12 +144,12 @@ describe('BaseSubscriber', () => {
     });
 
     it('warns and returns when neither entity.id nor event.entityId is set', async () => {
-      const event = {
+      const event = fromPartial<RemoveEvent<{ id?: number; name?: string }>>({
         manager,
         metadata: buildMetadata(),
         entity: { name: 'no id' },
         entityId: undefined,
-      } as unknown as RemoveEvent<{ id: number }>;
+      });
 
       await subscriber.beforeRemove!(event);
 
@@ -160,12 +162,12 @@ describe('BaseSubscriber', () => {
       const old = { id: 5, name: 'old' };
       const entity = { id: 5, name: 'removed' };
       manager.findOneBy.mockResolvedValue(old);
-      const event = {
+      const event = fromPartial<RemoveEvent<{ id?: number; name?: string }>>({
         manager,
         metadata: buildMetadata(),
         entity,
         entityId: 99,
-      } as unknown as RemoveEvent<{ id: number }>;
+      });
 
       await subscriber.beforeRemove!(event);
 
@@ -188,12 +190,12 @@ describe('BaseSubscriber', () => {
       const old = { id: 12 };
       manager.findOneBy.mockResolvedValue(old);
       const entity = { name: 'removed' };
-      const event = {
+      const event = fromPartial<RemoveEvent<{ id?: number; name?: string }>>({
         manager,
         metadata: buildMetadata(),
         entity,
         entityId: 12,
-      } as unknown as RemoveEvent<{ id: number }>;
+      });
 
       await subscriber.beforeRemove!(event);
 
@@ -208,12 +210,12 @@ describe('BaseSubscriber', () => {
     it('saves with undefined entityId when the previous record is not found', async () => {
       manager.findOneBy.mockResolvedValue(null);
       const entity = { id: 8 };
-      const event = {
+      const event = fromPartial<RemoveEvent<{ id?: number; name?: string }>>({
         manager,
         metadata: buildMetadata(),
         entity,
         entityId: 8,
-      } as unknown as RemoveEvent<{ id: number }>;
+      });
 
       await subscriber.beforeRemove!(event);
 

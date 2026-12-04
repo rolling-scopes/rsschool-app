@@ -94,13 +94,10 @@ describe('MentorRegistryService', () => {
       const error = new AxiosError('Not found');
       error.response = { status: 404 } as never;
       getOwnMentorRegistry.mockRejectedValueOnce(error);
-      const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
 
       const result = await new MentorRegistryService().getMentor();
 
       expect(result).toBeNull();
-      expect(infoSpy).toHaveBeenCalled();
-      infoSpy.mockRestore();
     });
 
     it('rethrows AxiosError with a non-404 status', async () => {

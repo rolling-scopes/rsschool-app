@@ -1,10 +1,10 @@
 import { NextRouter } from 'next/router';
-import { ParsedUrlQuery } from 'querystring';
+import { ParsedUrlQuery } from 'node:querystring';
 import { useCallback } from 'react';
 import { CourseService } from '@client/services/course';
 import { getQueryParams } from '@client/shared/utils/queryParams-utils';
 import { IPaginationInfo } from '@client/shared/utils/pagination';
-import { ScoreOrder, ScoreTableFilters } from './types';
+import { ScoreTableSort, ScoreTableFilters } from './types';
 
 export function useScorePaging(router: NextRouter, courseService: CourseService, activeOnly: boolean) {
   const { githubId, name, ['mentor.githubId']: mentor, cityName, ...currentQuery } = router.query;
@@ -17,20 +17,20 @@ export function useScorePaging(router: NextRouter, courseService: CourseService,
   );
 
   const getCourseScore = useCallback(
-    async (pagination: IPaginationInfo, filters: ScoreTableFilters, scoreOrder: ScoreOrder) => {
+    async (pagination: IPaginationInfo, filters: Omit<ScoreTableFilters, 'activeOnly'>, sort: ScoreTableSort) => {
       const { cityName, ['mentor.githubId']: mentor, githubId, name } = filters;
       const newQueryParams = getQueryParams({ cityName, ['mentor.githubId']: mentor, githubId, name }, currentQuery);
       setQueryParams(newQueryParams);
-      const field = scoreOrder.column?.sorter || 'rank';
+      const field = sort.columnKey === 'mentor.githubId' ? 'mentor' : (sort.columnKey ?? 'rank');
       const courseScore = await courseService.getCourseScore(
         pagination,
         { ...filters, activeOnly },
-        { field, order: scoreOrder.order },
+        { field, order: sort.order ?? 'ascend' },
       );
       return { content: courseScore.content, pagination: courseScore.pagination };
     },
-    [currentQuery, activeOnly],
+    [currentQuery, activeOnly, setQueryParams, courseService],
   );
 
-  return [getCourseScore];
+  return [getCourseScore] as const;
 }

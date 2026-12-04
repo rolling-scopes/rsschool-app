@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -53,6 +54,15 @@ const stageInterviewRepository = {
 const dataSource = {
   getRepository: vi.fn(() => stageInterviewRepository),
 };
+
+function baseDto(overrides = {}) {
+  return {
+    criteria: {},
+    options: {},
+    expellingReason: 'mass expel',
+    ...overrides,
+  };
+}
 
 describe('CourseStudentsService', () => {
   let service: CourseStudentsService;
@@ -732,7 +742,7 @@ describe('CourseStudentsService', () => {
 
       expect(result).toEqual({
         totalScore: 50,
-        rank: 999999,
+        rank: 999_999,
         results: [
           { courseTaskId: 1, score: 10 },
           { courseTaskId: 3, score: 7 },
@@ -932,13 +942,6 @@ describe('CourseStudentsService', () => {
   });
 
   describe('expelStudents', () => {
-    const baseDto = (overrides = {}) => ({
-      criteria: {},
-      options: {},
-      expellingReason: 'mass expel',
-      ...overrides,
-    });
-
     it('expels students with the simplest criteria and removes the mentor by default', async () => {
       const students = [
         { id: 1, mentorId: 11 },
@@ -1072,7 +1075,7 @@ describe('convertToMentorBasic', () => {
         { id: 2, isExpelled: true, isFailed: false },
         { id: 3, isExpelled: false, isFailed: true },
       ],
-    } as never as Mentor;
+    } as Mentor;
 
     expect(convertToMentorBasic(mentor)).toEqual({
       isActive: true,
@@ -1086,12 +1089,12 @@ describe('convertToMentorBasic', () => {
   });
 
   it('returns an empty students list and fallback locations when students are undefined', () => {
-    const mentor = {
+    const mentor = fromPartial<Mentor>({
       id: 9,
       isExpelled: true,
       user: { firstName: 'M', lastName: 'N', githubId: 'm-n', cityName: null, countryName: null },
       students: undefined,
-    } as never as Mentor;
+    });
 
     expect(convertToMentorBasic(mentor)).toEqual({
       isActive: false,

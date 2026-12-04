@@ -26,10 +26,6 @@ describe('ScheduleController', () => {
     notificationService = module.get(UserNotificationsService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('notifyScheduleChanges', () => {
     it('fetches recipients for the requested window and sends a notification per recipient', async () => {
       const courses = [{ course: { id: 1 }, changes: [] }];

@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { EXPEL_ALERT_MESSAGE, ExpelCriteriaModal, FormValues, hasValidCriteria } from './ExpelCriteriaModal';
 import { setupUser } from '@client/__tests__/setupUser';
-import * as ReactUse from 'react-use';
+import { useAsync } from 'react-use';
+
+vi.mock('react-use', { spy: true });
 
 const props = {
   courseId: 1,
@@ -17,7 +19,7 @@ const renderExpelCriteriaModal = () => {
 describe('ExpelCriteriaModal', () => {
   beforeAll(() => {
     // mock CoursesTasksApi call
-    vi.spyOn(ReactUse, 'useAsync').mockReturnValue({
+    vi.mocked(useAsync).mockReturnValue({
       value: [
         {
           name: 'course 1',

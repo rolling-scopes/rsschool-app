@@ -123,7 +123,7 @@ export default defineComponent({
 
   computed: {
     guesses(): number {
-      return this.result.filter(el => el).length;
+      return this.result.filter(Boolean).length;
     },
 
     allGuesses(): boolean {
@@ -217,7 +217,9 @@ export default defineComponent({
     },
 
     getClassStepResult(i: number) {
-      if (i >= this.step) return '';
+      if (i >= this.step) {
+        return '';
+      }
       return this.result[i] ? 'is-guess' : 'is-not-guess';
     },
 

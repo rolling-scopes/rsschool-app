@@ -27,7 +27,7 @@ const buildStudent = (id: number, githubId: string) => ({
   },
 });
 
-const buildTeam = (overrides: Record<string, unknown> = {}) => ({
+const buildTeam = <Overrides extends object>(overrides?: Overrides) => ({
   id: 21,
   name: 'Team A',
   chatLink: null,

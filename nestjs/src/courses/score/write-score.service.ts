@@ -60,7 +60,7 @@ export class WriteScoreService {
 
     let previousScore: TaskResult | undefined;
     if (current.comment !== comment || current.score !== score) {
-      previousScore = { ...current };
+      previousScore = Object.assign(new TaskResult(), current);
       current.historicalScores.push(this.createHistoricalRecord(data));
     }
 
@@ -99,6 +99,6 @@ export class WriteScoreService {
   }
 
   private trimComment(comment: string): string {
-    return comment.substring(0, 8 * 1024);
+    return comment.slice(0, 8 * 1024);
   }
 }

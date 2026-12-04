@@ -87,7 +87,7 @@ describe('interview pair management', () => {
   });
 
   it('forbids a plain mentor before the interview start date', async () => {
-    repos.courseTask.findOne.mockResolvedValue({ studentStartDate: new Date(Date.now() + 86400000) });
+    repos.courseTask.findOne.mockResolvedValue({ studentStartDate: new Date(Date.now() + 86_400_000) });
 
     await expect(
       controller.addInterviewPair({ user: plainMentor } as never, 5, 7, 'mentor-x', 'john-doe'),

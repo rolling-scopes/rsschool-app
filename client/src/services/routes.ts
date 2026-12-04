@@ -1,4 +1,4 @@
-import type { UrlObject } from 'url';
+import type { UrlObject } from 'node:url';
 
 export const getStudentFeedbackRoute = (course: string, studentId: number): UrlObject => {
   return {

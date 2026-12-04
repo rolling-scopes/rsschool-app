@@ -37,11 +37,13 @@ const { getCrossCheckPairs, getCourseTasksDetails } = vi.hoisted(() => ({
   getCourseTasksDetails: vi.fn(),
 }));
 
+function MockCoursesTasksApi() {
+  return { getCrossCheckPairs };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCrossCheckPairs };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 vi.mock('@client/services/course', () => ({

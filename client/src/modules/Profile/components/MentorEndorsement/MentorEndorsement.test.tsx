@@ -7,11 +7,13 @@ import { MentorEndorsement } from './MentorEndorsement';
 // only when the modal is open.
 const { getEndorsement } = vi.hoisted(() => ({ getEndorsement: vi.fn() }));
 
+function MockProfileApi() {
+  return { getEndorsement };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  ProfileApi: function ProfileApi() {
-    return { getEndorsement };
-  },
+  ProfileApi: MockProfileApi,
 }));
 
 function makeProps(overrides: Partial<Parameters<typeof MentorEndorsement>[0]> = {}) {

@@ -79,8 +79,8 @@ export class AuthService {
     if (result != null && (result.githubId !== username || !result.provider)) {
       await this.userService.saveUser({
         id: result.id,
-        provider: provider,
-        providerUserId: providerUserId,
+        provider,
+        providerUserId,
         githubId: username,
       });
     }

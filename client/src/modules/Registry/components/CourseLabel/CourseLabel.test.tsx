@@ -14,7 +14,7 @@ const baseCourse = {
   personalMentoringEndDate: '2024-06-01',
   discipline: { id: 10, name: 'JavaScript' },
   completed: false,
-} as unknown as CourseDto;
+} as CourseDto;
 
 describe('CourseLabel', () => {
   test('renders student and mentor labels with optional data', () => {

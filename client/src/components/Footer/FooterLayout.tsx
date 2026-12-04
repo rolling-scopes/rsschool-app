@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { Col, Layout, Row } from 'antd';
 import { Feedback } from './Feedback';
 import { Help } from './Help';

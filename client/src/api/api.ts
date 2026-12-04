@@ -2356,7 +2356,7 @@ export interface CreateCourseEventDto {
      * @type {string}
      * @memberof CreateCourseEventDto
      */
-    'place'?: string;
+    'place'?: string | null;
     /**
      * 
      * @type {Organizer}
@@ -3348,10 +3348,10 @@ export interface CrossCheckPairDto {
     'url': string;
     /**
      * 
-     * @type {string}
+     * @type {number | string}
      * @memberof CrossCheckPairDto
      */
-    'reviewedDate': string;
+    'reviewedDate'?: number | string;
     /**
      * 
      * @type {string}
@@ -4763,6 +4763,32 @@ export interface InterviewPairDto {
     'student': PersonDto;
 }
 /**
+ * Result of assigning an interviewer to a student
+ * @export
+ * @interface InterviewPairResult
+ */
+export interface InterviewPairResult {
+    /**
+     * ID of the assigned pair, when available
+     * @type {number}
+     * @memberof InterviewPairResult
+     */
+    'id'?: number;
+}
+/**
+ * Registration for the requested interview
+ * @export
+ * @interface InterviewRegistration
+ */
+export interface InterviewRegistration {
+    /**
+     * Registration ID
+     * @type {number}
+     * @memberof InterviewRegistration
+     */
+    'id': number;
+}
+/**
  * 
  * @export
  * @enum {string}
@@ -5314,7 +5340,7 @@ export interface MentorReviewDto {
      * @type {number}
      * @memberof MentorReviewDto
      */
-    'score': number;
+    'score'?: number;
     /**
      * Task max score
      * @type {number}
@@ -7515,6 +7541,25 @@ export interface StudentsDto {
     'name': string;
 }
 /**
+ * A page of students who have no team
+ * @export
+ * @interface StudentsWithoutTeamDto
+ */
+export interface StudentsWithoutTeamDto {
+    /**
+     * Students on this page
+     * @type {Array<TeamDistributionStudentDto>}
+     * @memberof StudentsWithoutTeamDto
+     */
+    'content': Array<TeamDistributionStudentDto>;
+    /**
+     * Page size and totals
+     * @type {PaginationMetaDto}
+     * @memberof StudentsWithoutTeamDto
+     */
+    'pagination': PaginationMetaDto;
+}
+/**
  * 
  * @export
  * @interface TaskCriteriaDto
@@ -8389,7 +8434,7 @@ export interface UpdateCourseEventDto {
      * @type {string}
      * @memberof UpdateCourseEventDto
      */
-    'place'?: string;
+    'place'?: string | null;
     /**
      * 
      * @type {Organizer}
@@ -15209,7 +15254,7 @@ export const CoursesInterviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async addInterviewPair(courseId: number, courseTaskId: number, interviewerGithubId: string, studentGithubId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async addInterviewPair(courseId: number, courseTaskId: number, interviewerGithubId: string, studentGithubId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InterviewPairResult>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.addInterviewPair(courseId, courseTaskId, interviewerGithubId, studentGithubId, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -15349,7 +15394,7 @@ export const CoursesInterviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getInterviewRegistration(courseId: number, interviewId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getInterviewRegistration(courseId: number, interviewId: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InterviewRegistration>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getInterviewRegistration(courseId, interviewId, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -15360,7 +15405,7 @@ export const CoursesInterviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getInterviewerStudents(courseId: number, courseTaskId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getInterviewerStudents(courseId: number, courseTaskId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<object>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getInterviewerStudents(courseId, courseTaskId, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -15382,7 +15427,7 @@ export const CoursesInterviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getMentorInterviews(courseId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getMentorInterviews(courseId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<object>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getMentorInterviews(courseId, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -15422,7 +15467,7 @@ export const CoursesInterviewsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getStudentInterviews(courseId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async getStudentInterviews(courseId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<object>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getStudentInterviews(courseId, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -15468,7 +15513,7 @@ export const CoursesInterviewsApiFactory = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        addInterviewPair(courseId: number, courseTaskId: number, interviewerGithubId: string, studentGithubId: string, options?: any): AxiosPromise<void> {
+        addInterviewPair(courseId: number, courseTaskId: number, interviewerGithubId: string, studentGithubId: string, options?: any): AxiosPromise<InterviewPairResult> {
             return localVarFp.addInterviewPair(courseId, courseTaskId, interviewerGithubId, studentGithubId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -15596,7 +15641,7 @@ export const CoursesInterviewsApiFactory = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getInterviewRegistration(courseId: number, interviewId: string, options?: any): AxiosPromise<void> {
+        getInterviewRegistration(courseId: number, interviewId: string, options?: any): AxiosPromise<InterviewRegistration> {
             return localVarFp.getInterviewRegistration(courseId, interviewId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -15606,7 +15651,7 @@ export const CoursesInterviewsApiFactory = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getInterviewerStudents(courseId: number, courseTaskId: number, options?: any): AxiosPromise<void> {
+        getInterviewerStudents(courseId: number, courseTaskId: number, options?: any): AxiosPromise<Array<object>> {
             return localVarFp.getInterviewerStudents(courseId, courseTaskId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -15626,7 +15671,7 @@ export const CoursesInterviewsApiFactory = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getMentorInterviews(courseId: number, options?: any): AxiosPromise<void> {
+        getMentorInterviews(courseId: number, options?: any): AxiosPromise<Array<object>> {
             return localVarFp.getMentorInterviews(courseId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -15662,7 +15707,7 @@ export const CoursesInterviewsApiFactory = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getStudentInterviews(courseId: number, options?: any): AxiosPromise<void> {
+        getStudentInterviews(courseId: number, options?: any): AxiosPromise<Array<object>> {
             return localVarFp.getStudentInterviews(courseId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -24640,7 +24685,7 @@ export const StudentsApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateStudent(courseId: number, githubId: string, updateStudentDto: UpdateStudentDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+        async updateStudent(courseId: number, githubId: string, updateStudentDto: UpdateStudentDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.updateStudent(courseId, githubId, updateStudentDto, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -24771,7 +24816,7 @@ export const StudentsApiFactory = function (configuration?: Configuration, baseP
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateStudent(courseId: number, githubId: string, updateStudentDto: UpdateStudentDto, options?: any): AxiosPromise<void> {
+        updateStudent(courseId: number, githubId: string, updateStudentDto: UpdateStudentDto, options?: any): AxiosPromise<object> {
             return localVarFp.updateStudent(courseId, githubId, updateStudentDto, options).then((request) => request(axios, basePath));
         },
         /**
@@ -27373,7 +27418,7 @@ export const TeamDistributionApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getStudentsWithoutTeam(courseId: number, id: number, pageSize: number, current: number, search: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TeamDistributionStudentDto>>> {
+        async getStudentsWithoutTeam(courseId: number, id: number, pageSize: number, current: number, search: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StudentsWithoutTeamDto>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getStudentsWithoutTeam(courseId, id, pageSize, current, search, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
@@ -27504,7 +27549,7 @@ export const TeamDistributionApiFactory = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getStudentsWithoutTeam(courseId: number, id: number, pageSize: number, current: number, search: string, options?: any): AxiosPromise<Array<TeamDistributionStudentDto>> {
+        getStudentsWithoutTeam(courseId: number, id: number, pageSize: number, current: number, search: string, options?: any): AxiosPromise<StudentsWithoutTeamDto> {
             return localVarFp.getStudentsWithoutTeam(courseId, id, pageSize, current, search, options).then((request) => request(axios, basePath));
         },
         /**

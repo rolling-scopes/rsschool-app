@@ -182,7 +182,7 @@ export class CourseStatsService {
       { key: 'exceptionalAchievement', minScore: 0.9, maxScore: 1.0 },
     ];
 
-    const query = await resultRepository
+    const query = resultRepository
       .createQueryBuilder('result')
       .select('COUNT(CASE WHEN result.score > 0 THEN 1 END)', 'totalAchievement')
       .addSelect(`COUNT(CASE WHEN result.score = ${courseTask.maxScore} THEN 1 END)`, 'perfectScores');
@@ -208,10 +208,7 @@ export class CourseStatsService {
   }
 
   private mergeCountries(data: CountriesStatsDto[]): CountriesStatsDto {
-    const countries = data
-      .map(item => item.countries)
-      .flat()
-      .filter(el => !!el.countryName);
+    const countries = data.flatMap(item => item.countries).filter(el => !!el.countryName);
 
     const count = countries.reduce<Record<string, number>>((acc, el) => {
       const country = el.countryName;

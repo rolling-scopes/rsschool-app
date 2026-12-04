@@ -11,12 +11,12 @@ type GuardUser = {
   courses: Record<number, { studentId?: number; roles: CourseRole[] }>;
 };
 
-const createContext = (user: Partial<GuardUser>, params: Record<string, unknown> = {}): ExecutionContext =>
+const createContext = (user: Partial<GuardUser>, params: Record<string, string | number> = {}): ExecutionContext =>
   ({
     switchToHttp: () => ({
       getRequest: () => ({ user, params }),
     }),
-  }) as unknown as ExecutionContext;
+  }) as ExecutionContext;
 
 describe('FeedbackGuard', () => {
   let guard: FeedbackGuard;
@@ -45,10 +45,6 @@ describe('FeedbackGuard', () => {
     guard = module.get<FeedbackGuard>(FeedbackGuard);
     courseCrossCheckService = module.get(CourseCrossCheckService);
     courseTasksService = module.get(CourseTasksService);
-  });
-
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
   });
 
   describe('student vs manager authorization', () => {

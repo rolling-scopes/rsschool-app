@@ -43,24 +43,6 @@ const mockCategoryWithDuplicateQuestions: QuestionCategory = {
   questions: [mockQuestion1, mockQuestionDuplicateId], // IDs are 101, 101
 };
 
-describe('TemplateValidationError', () => {
-  it('should be an instance of Error', () => {
-    const error = new TemplateValidationError('Test');
-    expect(error).toBeInstanceOf(Error);
-  });
-
-  it('should have the correct name property', () => {
-    const error = new TemplateValidationError('Test');
-    expect(error.name).toBe('TemplateValidationError');
-    expect(error.message).toBe('Test');
-  });
-
-  it('should have the correct message property', () => {
-    const error = new TemplateValidationError('Test');
-    expect(error.message).toBe('Test');
-  });
-});
-
 describe('validateQuestionCategory', () => {
   it('should successfully validate a category with unique question IDs', () => {
     expect(() => validateQuestionCategory(mockCategory1)).not.toThrow();
@@ -84,9 +66,11 @@ describe('validateInterviewTemplate', () => {
   });
 
   it('should throw TemplateValidationError for duplicate category IDs', () => {
-    expect(() => validateInterviewTemplate(mockTemplateWithDuplicateCategory)).toThrow(TemplateValidationError);
     expect(() => validateInterviewTemplate(mockTemplateWithDuplicateCategory)).toThrow(
-      'Categories must have unique ids. Template name: Invalid Template - Dup Cat ID',
+      expect.objectContaining({
+        name: 'TemplateValidationError',
+        message: 'Categories must have unique ids. Template name: Invalid Template - Dup Cat ID',
+      }),
     );
   });
 

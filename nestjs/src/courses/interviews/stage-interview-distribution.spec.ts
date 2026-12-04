@@ -51,6 +51,14 @@ const buildInterview = (data: Partial<InterviewInfo> = {}): InterviewInfo =>
     ...data,
   }) as InterviewInfo;
 
+function student(id: number, totalScore: number) {
+  return { id, githubId: `s${id}`, totalScore } as never;
+}
+
+function mentor(id: number, capacity: number, lowGrade = false) {
+  return { id, capacity, lowGrade, githubId: `m${id}`, cityName: null, countryName: 'BY' } as never;
+}
+
 describe('stage-interview-distribution', () => {
   describe('createInterviews', () => {
     it('returns an empty distribution when there are no mentors and no students', () => {
@@ -110,7 +118,7 @@ describe('stage-interview-distribution', () => {
       // maxStudentsLimit 6 (>= MIN_INTERVIEW_COUNT) -> capacity 6 -> maxCapacity 6+2 = 8,
       // so all three students fit.
       expect(result).toHaveLength(3);
-      expect(result.map(p => p.student.id).sort()).toEqual([1, 2, 3]);
+      expect(result.map(p => p.student.id).sort((a, b) => a - b)).toEqual([1, 2, 3]);
     });
 
     it('prefers a city mentor for a same-city student over a country mentor', () => {
@@ -254,10 +262,6 @@ describe('stage-interview-distribution', () => {
   });
 
   describe('distributeStudentsRandomly', () => {
-    const mentor = (id: number, capacity: number, lowGrade = false) =>
-      ({ id, capacity, lowGrade, githubId: `m${id}`, cityName: null, countryName: 'BY' }) as never;
-    const student = (id: number, totalScore: number) => ({ id, githubId: `s${id}`, totalScore }) as never;
-
     it('returns no pairs when there are no students', () => {
       expect(distributeStudentsRandomly([mentor(1, 3)], [])).toEqual([]);
     });
@@ -284,7 +288,7 @@ describe('stage-interview-distribution', () => {
       const result = distributeStudentsRandomly([mentor(1, 1), mentor(2, 1)], [student(1, 50), student(2, 60)]);
 
       expect(result).toHaveLength(2);
-      expect(result.map(p => p.mentor.id).sort()).toEqual([1, 2]);
+      expect(result.map(p => p.mentor.id).sort((a, b) => a - b)).toEqual([1, 2]);
     });
 
     it('a lowGrade mentor selects the lowest-scoring student', () => {

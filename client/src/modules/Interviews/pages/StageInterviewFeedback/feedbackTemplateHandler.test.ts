@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { InterviewFeedbackValues } from '@common/models/interview';
 import {
   getFeedbackFromTemplate,
@@ -122,7 +123,7 @@ describe('isInterviewCanceled', () => {
 
 describe('getUpdatedFeedback', () => {
   test('should mark active index as completed and return new feedback', () => {
-    const feedback = {
+    const feedback = fromPartial<Feedback>({
       version: 1,
       isCompleted: false,
       steps: [
@@ -131,7 +132,7 @@ describe('getUpdatedFeedback', () => {
         { id: FeedbackStepId.Practice, isCompleted: false, items: [] },
         { id: FeedbackStepId.Decision, isCompleted: false, items: [] },
       ],
-    } as unknown as Feedback;
+    });
     const newValues: InterviewFeedbackValues = { questions: [{ id: '1', title: 'test', value: 3 }] };
     const activeStepIndex = 1;
 
@@ -180,8 +181,8 @@ describe('getUpdatedFeedback', () => {
   });
 
   test('should mark all steps as completed if interview is completed', () => {
-    const feedback = {
-      version: '1.0',
+    const feedback = fromPartial<Feedback>({
+      version: 1,
       isCompleted: false,
       steps: [
         { id: FeedbackStepId.Introduction, isCompleted: true, items: [], values: { interviewResult: 'completed' } },
@@ -189,7 +190,7 @@ describe('getUpdatedFeedback', () => {
         { id: FeedbackStepId.Practice, isCompleted: true, items: [], values: { questions: [{ value: 4 }] } },
         { id: FeedbackStepId.Decision, isCompleted: false, items: [] },
       ],
-    } as unknown as Feedback;
+    });
     const newValues = { decision: Decision.Yes, isGoodCandidate: ['true'], finalScore: 8 };
     const activeStepIndex = 3;
     const interviewMaxScore = 10;

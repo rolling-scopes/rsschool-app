@@ -36,7 +36,7 @@ describe('<SessionProvider />', () => {
     render(<SessionProvider>{mockChildren}</SessionProvider>);
 
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
-    const fetcher = vi.mocked(useRequest).mock.calls[0][0] as () => Promise<unknown>;
+    const fetcher = vi.mocked(useRequest).mock.calls[0][0];
     await expect(fetcher()).resolves.toEqual(mockSession);
     expect(getSession).toHaveBeenCalledTimes(1);
   });

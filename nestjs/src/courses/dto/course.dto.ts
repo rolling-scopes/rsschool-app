@@ -29,7 +29,7 @@ export class CourseDto {
     this.minStudentsPerMentor = course.minStudentsPerMentor;
     this.certificateThreshold = course.certificateThreshold;
     this.wearecommunityUrl = course.wearecommunityUrl;
-    this.certificateDisciplines = course.certificateDisciplines?.map(id => Number(id)) ?? null;
+    this.certificateDisciplines = course.certificateDisciplines?.map(Number) ?? null;
   }
 
   @ApiProperty()

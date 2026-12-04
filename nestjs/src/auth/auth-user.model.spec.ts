@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { CourseTask } from '@entities/courseTask';
 import { CourseUser } from '@entities/courseUser';
 import { CourseRole } from '@entities/session';
@@ -129,13 +130,13 @@ describe('AuthUser', () => {
 
   describe('taskOwner aggregation', () => {
     it('adds the taskOwner role from courseTasks', () => {
-      const user = new AuthUser({ courseUsers: [] } as unknown as AuthDetails, [{ courseId: 4 } as CourseTask]);
+      const user = new AuthUser(fromPartial<AuthDetails>({ courseUsers: [] }), [{ courseId: 4 } as CourseTask]);
 
       expect(user.courses[4]?.roles).toStrictEqual([CourseRole.TaskOwner]);
     });
 
     it('deduplicates the taskOwner role across multiple tasks of the same course', () => {
-      const user = new AuthUser({ courseUsers: [] } as unknown as AuthDetails, [
+      const user = new AuthUser(fromPartial<AuthDetails>({ courseUsers: [] }), [
         { courseId: 4 } as CourseTask,
         { courseId: 4 } as CourseTask,
       ]);

@@ -9,7 +9,9 @@ async function finishTooltipTransition() {
 
 describe('NoConsentView', () => {
   afterEach(() => {
-    if (vi.isFakeTimers()) vi.clearAllTimers();
+    if (vi.isFakeTimers()) {
+      vi.clearAllTimers();
+    }
     vi.useRealTimers();
   });
   it('should render 403 correctly', () => {

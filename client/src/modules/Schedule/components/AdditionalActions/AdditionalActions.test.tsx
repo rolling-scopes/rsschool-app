@@ -92,7 +92,9 @@ describe('AdditionalActions', () => {
     const realCreate = document.createElement.bind(document);
     const createSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
       const el = realCreate(tag) as HTMLElement;
-      if (tag === 'a') (el as HTMLAnchorElement).click = clickSpy;
+      if (tag === 'a') {
+        (el as HTMLAnchorElement).click = clickSpy;
+      }
       return el;
     });
 
@@ -116,7 +118,7 @@ describe('AdditionalActions', () => {
 
     const items = await screen.findAllByRole('menuitem');
     // Click the last (unknown) item → handleMenuItemClick hits the default no-op branch.
-    fireEvent.click(items[items.length - 1]);
+    fireEvent.click(items.at(-1));
 
     // No action handler fires for the unknown key.
     expect(onCopyFromCourse).not.toHaveBeenCalled();

@@ -35,18 +35,30 @@ const buildCourse = (overrides: Partial<Course> = {}): Course =>
     wearecommunityUrl: null,
     discipline: { id: 2, name: 'JS' },
     ...overrides,
-  }) as Partial<Course> as Course;
+  }) as Course;
+
+type ListenerConfig = {
+  awsClient: { region: string; credentials: { accessKeyId: string; secretAccessKey: string } };
+  buckets: { cdn: string };
+  env: 'prod' | 'staging' | 'local';
+  auth: { github: { integrationSiteToken: string } };
+};
+
+function createConfig(): ListenerConfig {
+  return {
+    awsClient: { region: 'eu-central-1', credentials: { accessKeyId: 'x', secretAccessKey: 'y' } },
+    buckets: { cdn: 'cdn.rs.school' },
+    env: 'prod',
+    auth: { github: { integrationSiteToken: 'token-123' } },
+  };
+}
 
 describe('CourseListener', () => {
   let listener: CourseListener;
   const repository = { find: vi.fn() };
   const httpService = { post: vi.fn() };
-  let config: {
-    awsClient: { region: string; credentials: { accessKeyId: string; secretAccessKey: string } };
-    buckets: { cdn: string };
-    env: 'prod' | 'staging' | 'local';
-    auth: { github: { integrationSiteToken: string } };
-  };
+
+  let config: ReturnType<typeof createConfig>;
 
   const buildListener = async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -62,12 +74,7 @@ describe('CourseListener', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    config = {
-      awsClient: { region: 'eu-central-1', credentials: { accessKeyId: 'x', secretAccessKey: 'y' } },
-      buckets: { cdn: 'cdn.rs.school' },
-      env: 'prod',
-      auth: { github: { integrationSiteToken: 'token-123' } },
-    };
+    config = createConfig();
     listener = await buildListener();
   });
 
@@ -161,7 +168,7 @@ describe('CourseListener', () => {
     it('warns and does not POST when there is no integration site token', async () => {
       config.auth.github.integrationSiteToken = '';
       listener = await buildListener();
-      const warnSpy = vi.spyOn((listener as unknown as { logger: { warn: () => void } }).logger, 'warn');
+      const warnSpy = vi.spyOn(listener['logger'], 'warn');
       repository.find.mockResolvedValue([buildCourse()]);
       mockGetObject.mockResolvedValue({ Body: { transformToString: () => Promise.resolve('stale') } });
       mockPutObject.mockResolvedValue({});
@@ -177,7 +184,7 @@ describe('CourseListener', () => {
       mockGetObject.mockResolvedValue({ Body: { transformToString: () => Promise.resolve('stale') } });
       mockPutObject.mockResolvedValue({});
       httpService.post.mockReturnValue(throwError(() => new Error('dispatch failed')));
-      const errorSpy = vi.spyOn((listener as unknown as { logger: { error: () => void } }).logger, 'error');
+      const errorSpy = vi.spyOn(listener['logger'], 'error');
 
       await listener.handleCoursesChange();
 

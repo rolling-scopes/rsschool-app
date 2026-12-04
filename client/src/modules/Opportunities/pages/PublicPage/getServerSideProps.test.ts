@@ -6,12 +6,12 @@ const { getPublicResume } = vi.hoisted(() => ({ getPublicResume: vi.fn() }));
 
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  OpportunitiesApi: function OpportunitiesApi() {
-    return { getPublicResume };
+  OpportunitiesApi: class {
+    getPublicResume = getPublicResume;
   },
 }));
 
-const ctx = (uuid?: string) => ({ params: uuid ? { uuid } : undefined }) as unknown as GetServerSidePropsContext;
+const ctx = (uuid?: string) => ({ params: uuid ? { uuid } : undefined }) as GetServerSidePropsContext;
 
 async function loadModule() {
   vi.resetModules();
@@ -38,7 +38,7 @@ describe('getServerSideProps (public resume)', () => {
   });
 
   it('redirects to home when the resume cannot be loaded', async () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     getPublicResume.mockRejectedValue(new Error('not found'));
     const { getServerSideProps } = await loadModule();
 

@@ -27,12 +27,10 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
 
   const textStyle = { fontSize: '12px' };
 
-  useEffectOnce(() => {
-    if (expirationState === ExpirationState.Expired && !publicMode) showRenewModal();
-  });
-
   const showRenewModal = useCallback(() => {
-    if (publicMode) return;
+    if (publicMode) {
+      return;
+    }
 
     const title =
       expirationState === ExpirationState.NotExpired
@@ -45,8 +43,8 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
         <Paragraph>You need to renew your resume to make it visible to other users again.</Paragraph>
       ) : (
         <Paragraph>
-          If you won't renew your CV until this date, it will get archived and will not be visible to other users of RS
-          App.
+          If you won&apos;t renew your CV until this date, it will get archived and will not be visible to other users
+          of RS App.
         </Paragraph>
       );
     const icon =
@@ -78,9 +76,15 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
         });
       },
     });
-  }, [expirationDate, expirationState]);
+  }, [expirationDate, expirationState, publicMode, notification, modal]);
 
-  const PublicButton = () => (
+  useEffectOnce(() => {
+    if (expirationState === ExpirationState.Expired && !publicMode) {
+      showRenewModal();
+    }
+  });
+
+  const publicButton = (
     <Button
       size="small"
       onClick={showRenewModal}
@@ -90,7 +94,7 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
     </Button>
   );
 
-  const ArchivedButton = () => (
+  const archivedButton = (
     <Button
       size="small"
       onClick={showRenewModal}
@@ -105,7 +109,7 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
       <Text style={{ ...textStyle, color: '#FF4D4F' }}>
         Expired on {expirationDate} <QuestionCircleOutlined />
       </Text>{' '}
-      <ArchivedButton />
+      {archivedButton}
     </>
   );
 
@@ -114,7 +118,7 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
       <Text style={{ ...textStyle, color: '#FAAD14' }}>
         Expires on {expirationDate} <QuestionCircleOutlined />
       </Text>{' '}
-      <PublicButton />
+      {publicButton}
     </>
   );
 
@@ -123,7 +127,7 @@ export const ExpirationTooltip = ({ expirationDate, expirationState, publicMode 
       <Text style={{ ...textStyle, color: '#FFFFFF' }}>
         Expires on {expirationDate} <QuestionCircleOutlined />
       </Text>{' '}
-      <PublicButton />
+      {publicButton}
     </>
   );
 

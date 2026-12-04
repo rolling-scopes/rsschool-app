@@ -47,7 +47,7 @@ export class TeamService {
     const notDistributedStudentIds = team.students
       .filter(student => !studentIds?.includes(student.id))
       .map(student => student.id);
-    const distributedStudentIds = studentIds?.filter(id => !team.students.find(el => el.id === id));
+    const distributedStudentIds = studentIds?.filter(id => !team.students.some(el => el.id === id));
 
     const studentsNeedingUpdate = await this.teamDistributionStudentService.findByStudentIds(
       [...notDistributedStudentIds, ...distributedStudentIds],
@@ -56,10 +56,10 @@ export class TeamService {
 
     const notDistributedStudents = studentsNeedingUpdate
       .filter(student => notDistributedStudentIds.includes(student.studentId))
-      .map(student => ({ ...student, distributed: false }));
+      .map(student => Object.assign(new TeamDistributionStudent(), student, { distributed: false }));
     const distributedStudents = studentsNeedingUpdate
       .filter(student => distributedStudentIds.includes(student.studentId))
-      .map(student => ({ ...student, distributed: true, active: true }));
+      .map(student => Object.assign(new TeamDistributionStudent(), student, { distributed: true, active: true }));
 
     await this.teamDistributionStudentService.saveTeamDistributionStudents([
       ...notDistributedStudents,
@@ -134,7 +134,7 @@ export class TeamService {
       students = res.students;
       teamLeadId = res.teamLeadId;
     }
-    const data = { ...team, ...dto, students, teamLeadId };
+    const data = Object.assign(new Team(), team, dto, { students, teamLeadId });
     return this.repository.save(data);
   }
 
@@ -143,7 +143,7 @@ export class TeamService {
   }
 
   public async updatePassword(id: number, password: string) {
-    return this.repository.update(id, { password: password });
+    return this.repository.update(id, { password });
   }
 
   public async findAllByDistributionId(distributionId: number) {

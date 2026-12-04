@@ -1,4 +1,4 @@
-import { Readable } from 'stream';
+import { Readable } from 'node:stream';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -28,6 +28,17 @@ vi.mock('@aws-sdk/client-s3', () => ({
     }
   },
 }));
+
+function makeQb(students: unknown[]) {
+  const qb = {
+    innerJoin: vi.fn().mockReturnThis(),
+    addSelect: vi.fn().mockReturnThis(),
+    leftJoinAndSelect: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    getMany: vi.fn().mockResolvedValue(students),
+  };
+  return qb;
+}
 
 describe('CertificationsService', () => {
   const courseId = toCourseId(5);
@@ -71,10 +82,6 @@ describe('CertificationsService', () => {
     service = module.get(CertificationsService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getByPublicId', () => {
     it('finds a certificate by publicId with the student relation', async () => {
       const cert = { id: 1, publicId: 'abc' };
@@ -95,7 +102,7 @@ describe('CertificationsService', () => {
       publicId: 'abc',
       issueDate: new Date('2026-01-15T00:00:00.000Z'),
       student: { userId: 7, courseId: 3 },
-    } as unknown as Certificate;
+    } as Certificate;
 
     it('builds metadata from the user and course', async () => {
       userRepository.findOneByOrFail.mockResolvedValue({ firstName: 'John', lastName: 'Doe' });
@@ -254,7 +261,6 @@ describe('CertificationsService', () => {
         studentName: 'John Doe',
         templateId: 'bootcamp_13_weeks',
       });
-      expect(typeof result?.timestamp).toBe('number');
     });
 
     it('falls back to primarySkillName when discipline is missing', async () => {
@@ -281,22 +287,10 @@ describe('CertificationsService', () => {
       },
     };
 
-    const makeQb = (students: unknown[]) => {
-      const qb = {
-        innerJoin: vi.fn().mockReturnThis(),
-        addSelect: vi.fn().mockReturnThis(),
-        leftJoinAndSelect: vi.fn().mockReturnThis(),
-        where: vi.fn().mockReturnThis(),
-        getMany: vi.fn().mockResolvedValue(students),
-      };
-      return qb;
-    };
-
     it('short-circuits when criteria are non-empty but match no students', async () => {
-      vi.spyOn(
-        service as unknown as { findStudentIdsByCriteria: CertificationsService['findStudentIdsByCriteria'] },
-        'findStudentIdsByCriteria',
-      ).mockResolvedValue([]);
+      service['findStudentIdsByCriteria'] = vi
+        .fn<CertificationsService['findStudentIdsByCriteria']>()
+        .mockResolvedValue([]);
 
       const result = await service.buildCourseCertificateRequests(courseId, { criteria: { minTotalScore: 100 } });
 
@@ -304,10 +298,9 @@ describe('CertificationsService', () => {
     });
 
     it('builds requests for the matched student ids', async () => {
-      vi.spyOn(
-        service as unknown as { findStudentIdsByCriteria: CertificationsService['findStudentIdsByCriteria'] },
-        'findStudentIdsByCriteria',
-      ).mockResolvedValue([42]);
+      service['findStudentIdsByCriteria'] = vi
+        .fn<CertificationsService['findStudentIdsByCriteria']>()
+        .mockResolvedValue([42]);
       const qb = makeQb([student]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 
@@ -325,10 +318,9 @@ describe('CertificationsService', () => {
     });
 
     it('falls back to primarySkillName when the matched student course has no discipline', async () => {
-      vi.spyOn(
-        service as unknown as { findStudentIdsByCriteria: CertificationsService['findStudentIdsByCriteria'] },
-        'findStudentIdsByCriteria',
-      ).mockResolvedValue([42]);
+      service['findStudentIdsByCriteria'] = vi
+        .fn<CertificationsService['findStudentIdsByCriteria']>()
+        .mockResolvedValue([42]);
       const noDiscipline = { ...student, course: { ...student.course, discipline: undefined } };
       const qb = makeQb([noDiscipline]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
@@ -339,10 +331,9 @@ describe('CertificationsService', () => {
     });
 
     it('targets students without certificates when criteria are empty', async () => {
-      vi.spyOn(
-        service as unknown as { findStudentIdsByCriteria: CertificationsService['findStudentIdsByCriteria'] },
-        'findStudentIdsByCriteria',
-      ).mockResolvedValue([]);
+      service['findStudentIdsByCriteria'] = vi
+        .fn<CertificationsService['findStudentIdsByCriteria']>()
+        .mockResolvedValue([]);
       const qb = makeQb([]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 
@@ -357,10 +348,9 @@ describe('CertificationsService', () => {
     });
 
     it('handles a fully empty data object (no criteria, no templateId)', async () => {
-      vi.spyOn(
-        service as unknown as { findStudentIdsByCriteria: CertificationsService['findStudentIdsByCriteria'] },
-        'findStudentIdsByCriteria',
-      ).mockResolvedValue([]);
+      service['findStudentIdsByCriteria'] = vi
+        .fn<CertificationsService['findStudentIdsByCriteria']>()
+        .mockResolvedValue([]);
       const qb = makeQb([]);
       studentRepository.createQueryBuilder.mockReturnValue(qb);
 

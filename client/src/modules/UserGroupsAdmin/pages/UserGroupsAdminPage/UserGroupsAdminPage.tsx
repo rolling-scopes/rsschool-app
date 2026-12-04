@@ -14,6 +14,13 @@ enum ModalAction {
   create = 'create',
 }
 
+function getInitialValues(modalData: Partial<UserGroupDto>) {
+  return {
+    ...modalData,
+    users: modalData.users?.map(user => user.id) ?? [],
+  };
+}
+
 export function UserGroupsAdminPage() {
   const { courses } = useActiveCourseContext();
   const { data, loading, loadUsers, createUserGroup, updateUserGroup, deleteUserGroup } = useUserGroups();
@@ -60,13 +67,6 @@ export function UserGroupsAdminPage() {
     },
     [modalAction, modalData, modalLoading, createUserGroup, updateUserGroup],
   );
-
-  function getInitialValues(modalData: Partial<UserGroupDto>) {
-    return {
-      ...modalData,
-      users: modalData.users?.map(user => user.id) ?? [],
-    };
-  }
 
   return (
     <AdminPageLayout title="Manage User Groups" loading={loading} courses={courses}>

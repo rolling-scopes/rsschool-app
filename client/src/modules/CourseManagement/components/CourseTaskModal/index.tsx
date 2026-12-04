@@ -8,7 +8,7 @@ import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import utc from 'dayjs/plugin/utc';
 import times from 'lodash/times';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAsync } from 'react-use';
 import { CourseTaskDetails } from '@client/services/course';
 import { UserService } from '@client/services/user';
@@ -27,30 +27,31 @@ type Props = {
 const userService = new UserService();
 const taskApi = new TasksApi();
 
+function isInvalidCrossCheckDuration(startDate: string, endDate: string) {
+  const MIN_CROSSCHECK_DAYS_COUNT = 3;
+  const MIN_CROSSCHECK_DURATION = MIN_CROSSCHECK_DAYS_COUNT * 24;
+  return dayjs.duration(dayjs(endDate).diff(dayjs(startDate))).asHours() < MIN_CROSSCHECK_DURATION;
+}
+
+async function loadUsers(searchText: string) {
+  return userService.searchUser(searchText);
+}
+
 export function CourseTaskModal(props: Props) {
   const { data } = props;
-  const [changes, setChanges] = useState({} as Record<string, any>);
+  const [edited, setEdited] = useState<{
+    data: typeof data;
+    checker?: CourseTaskValues['checker'];
+    type?: CourseTaskValues['type'];
+  } | null>(null);
+  const changes = edited?.data === data ? edited : data;
   const [form] = Form.useForm();
   const [isInvalidCrossCheckEndDate, setIsInvalidCrossCheckEndDate] = useState<boolean>(false);
 
   const { loading, value: tasksResponse } = useAsync(() => taskApi.getTasks(), []);
-  const tasks = tasksResponse?.data ?? [];
+  const tasks = tasksResponse?.data;
 
-  useEffect(() => {
-    setChanges(data ? { ...data, changes } : {});
-  }, [data]);
-
-  const loadUsers = async (searchText: string) => {
-    return userService.searchUser(searchText);
-  };
-
-  const isInvalidCrossCheckDuration = (startDate: string, endDate: string) => {
-    const MIN_CROSSCHECK_DAYS_COUNT = 3;
-    const MIN_CROSSCHECK_DURATION = MIN_CROSSCHECK_DAYS_COUNT * 24;
-    return dayjs.duration(dayjs(endDate).diff(dayjs(startDate))).asHours() < MIN_CROSSCHECK_DURATION;
-  };
-
-  const handleModalSubmit = async (values: any) => {
+  const handleModalSubmit = async (values: CourseTaskValues) => {
     const record = createRecord(values);
     if (
       record.checker === 'crossCheck' &&
@@ -64,11 +65,11 @@ export function CourseTaskModal(props: Props) {
   };
 
   const handleModalCancel = () => {
-    setChanges({});
+    setEdited(null);
     props.onCancel();
   };
 
-  const findTaskById = useCallback((id: number) => tasks.find(t => t.id === id), [tasks]);
+  const findTaskById = useCallback((id: number) => tasks?.find(t => t.id === id), [tasks]);
 
   const filterOption = useCallback(
     (input: string, option?: { value: number }): boolean => {
@@ -78,7 +79,7 @@ export function CourseTaskModal(props: Props) {
       const task = findTaskById(option.value);
       return task?.name.toLowerCase().includes(input.toLowerCase()) ?? false;
     },
-    [tasks],
+    [findTaskById],
   );
 
   const onTaskChange = (taskId: number) => {
@@ -97,14 +98,14 @@ export function CourseTaskModal(props: Props) {
       getInitialValues={getInitialValues}
       data={data}
       form={form}
-      onChange={values => setChanges({ checker: values.checker, type: values.type })}
+      onChange={values => setEdited({ data, checker: values.checker, type: values.type })}
       title="Course Task"
       submit={handleModalSubmit}
       cancel={handleModalCancel}
     >
       <Form.Item name="taskId" label="Task" rules={[{ required: true, message: 'Please select a task' }]}>
         <Select filterOption={filterOption} showSearch placeholder="Please select a task" onChange={onTaskChange}>
-          {tasks.map((task: TaskDto) => (
+          {tasks?.map((task: TaskDto) => (
             <Option key={task.id} value={task.id}>
               {task.name} {tagsRenderer(task.tags)}
             </Option>
@@ -166,7 +167,7 @@ export function CourseTaskModal(props: Props) {
         </Col>
       </Row>
 
-      {changes.type === CourseTaskDtoTypeEnum.StageInterview || changes.type === CourseTaskDtoTypeEnum.Interview ? (
+      {changes?.type === CourseTaskDtoTypeEnum.StageInterview || changes?.type === CourseTaskDtoTypeEnum.Interview ? (
         <Row gutter={24}>
           <Col>
             <Form.Item
@@ -247,7 +248,14 @@ export function CourseTaskModal(props: Props) {
   );
 }
 
-function createRecord(values: any): CreateCourseTaskDto {
+type CourseTaskValues = Omit<CreateCourseTaskDto, 'crossCheckEndDate'> & {
+  range: [dayjs.Dayjs, dayjs.Dayjs];
+  crossCheckEndDate?: dayjs.Dayjs | null;
+  registrationStartDate?: string;
+  taskOwner?: { id: number };
+};
+
+function createRecord(values: CourseTaskValues): CreateCourseTaskDto {
   const [startDate, endDate] = values.range as [dayjs.Dayjs, dayjs.Dayjs];
   const crossCheckEndDate = values.crossCheckEndDate as dayjs.Dayjs | null;
 

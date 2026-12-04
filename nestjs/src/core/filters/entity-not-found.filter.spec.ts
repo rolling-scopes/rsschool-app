@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { ArgumentsHost, NotFoundException } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { EntityNotFoundError } from 'typeorm';
@@ -10,18 +11,14 @@ const mockHost = {
     getResponse: () => mockResponse,
     getRequest: () => ({}),
   }),
-} as unknown as ArgumentsHost;
+} as ArgumentsHost;
 
 describe('EntityNotFoundFilter', () => {
   let filter: EntityNotFoundFilter;
   const reply = vi.fn();
 
   beforeEach(() => {
-    filter = new EntityNotFoundFilter({ httpAdapter: { reply } } as unknown as HttpAdapterHost);
-  });
-
-  it('should be defined', () => {
-    expect(filter).toBeDefined();
+    filter = new EntityNotFoundFilter(fromPartial<HttpAdapterHost>({ httpAdapter: { reply } }));
   });
 
   describe('catch', () => {

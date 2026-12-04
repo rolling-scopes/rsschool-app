@@ -3,12 +3,14 @@ import { CdnService } from './cdn';
 
 vi.mock('@client/api');
 
+function makeClient() {
+  return {
+    post: vi.fn(),
+  };
+}
+
 describe('CdnService', () => {
   const getCourses = vi.mocked(CoursesApi.prototype.getCourses);
-
-  const makeClient = () => ({
-    post: vi.fn(),
-  });
 
   beforeEach(() => {
     vi.clearAllMocks();

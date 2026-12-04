@@ -1,20 +1,20 @@
 import { Modal } from 'antd';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CertificateTemplatePicker } from './CertificateTemplatePicker';
 
 type Props = {
   open: boolean;
   studentName?: string;
   onCancel: () => void;
-  onSubmit: (templateId: string) => void | Promise<unknown>;
+  onSubmit: (templateId: string) => void;
 };
 
-export function IssueCertificateModal({ open, studentName, onCancel, onSubmit }: Props) {
-  const [templateId, setTemplateId] = useState<string | undefined>(undefined);
+export function IssueCertificateModal(props: Props) {
+  return <CertificateForm key={String(props.open)} {...props} />;
+}
 
-  useEffect(() => {
-    if (!open) setTemplateId(undefined);
-  }, [open]);
+function CertificateForm({ open, studentName, onCancel, onSubmit }: Props) {
+  const [templateId, setTemplateId] = useState<string | undefined>(undefined);
 
   return (
     <Modal

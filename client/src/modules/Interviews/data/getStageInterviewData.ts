@@ -8,7 +8,7 @@ import {
   TaskDtoTypeEnum,
 } from '@client/api';
 import { getTasksTotalScore } from '@client/domain/course';
-import { ParsedUrlQuery } from 'querystring';
+import { ParsedUrlQuery } from 'node:querystring';
 import type { CourseOnlyPageProps } from '@client/services/models';
 
 export type StageFeedbackProps = CourseOnlyPageProps & {

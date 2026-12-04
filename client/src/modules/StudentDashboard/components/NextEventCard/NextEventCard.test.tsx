@@ -20,7 +20,7 @@ describe('NextEventCard', () => {
 });
 
 function generateAvailableTasks(count = 3): CourseScheduleItemDto[] {
-  return new Array(count).fill({}).map((_, idx) => ({
+  return Array.from({ length: count }, () => ({})).map((_, idx) => ({
     id: idx,
     type: CourseScheduleItemDtoTypeEnum.CourseTask,
     name: `Available Task ${idx}`,

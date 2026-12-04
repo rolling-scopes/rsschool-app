@@ -9,7 +9,8 @@ export type HeroesFormData = {
 
 export type IGratitudeGetResponse = GratitudeItemDto;
 
-export type IGratitudeGetRequest = HeroesFormData & Partial<IPaginationInfo>;
+export type IGratitudeGetRequest = HeroesFormData &
+  Omit<Partial<IPaginationInfo>, 'pageSize' | 'current'> & { pageSize?: string | number; current?: string | number };
 
 const gratitudesApi = new GratitudesApi();
 

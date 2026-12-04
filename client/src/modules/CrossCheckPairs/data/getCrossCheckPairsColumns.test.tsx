@@ -42,7 +42,7 @@ describe('getCrossCheckPairsColumns', () => {
   });
 
   it('renders "(Empty)" when the score is missing', () => {
-    renderTable([makePair({ score: undefined as unknown as number })]);
+    renderTable([makePair({ score: undefined })]);
 
     expect(screen.getByText('(Empty)')).toBeInTheDocument();
   });
@@ -71,7 +71,7 @@ describe('getCrossCheckPairsColumns', () => {
     // NOTE: the component checks `!record.historicalScores` (truthiness of the
     // array reference), so an empty array still ENABLES the button — only a
     // null/undefined value disables it.
-    renderTable([makePair({ historicalScores: undefined as unknown as CrossCheckPairDto['historicalScores'] })]);
+    renderTable([makePair({ historicalScores: undefined })]);
 
     expect(getCommentButton()).toBeDisabled();
   });

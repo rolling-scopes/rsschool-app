@@ -30,7 +30,7 @@ const editGroup = {
   name: 'Admins',
   users: [{ id: 1, githubId: 'gh1', name: 'User One' }],
   roles: ['manager'],
-} as unknown as UserGroupDto;
+} as UserGroupDto;
 
 function makeProps(overrides: Partial<Parameters<typeof UserGroupsModal>[0]> = {}) {
   return {

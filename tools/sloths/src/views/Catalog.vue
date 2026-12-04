@@ -182,7 +182,9 @@ export default defineComponent({
 
         if (!this.sloths.length && page !== 1) {
           const pagination = this.$refs.pagination as PaginationListElement;
-          if (pagination) pagination.goTop();
+          if (pagination) {
+            pagination.goTop();
+          }
         }
 
         this.setChecked();
@@ -202,7 +204,9 @@ export default defineComponent({
       try {
         const res = service.getTags();
 
-        if (!res) throw new Error(this.$t('catalog.tagsNotFound'));
+        if (!res) {
+          throw new Error(this.$t('catalog.tagsNotFound'));
+        }
 
         this.tags = res.slice();
       } catch (error) {
@@ -214,7 +218,9 @@ export default defineComponent({
 
     checkSlothInfoView(sloth: Sloth) {
       let slothIndex = this.sloths.indexOf(sloth);
-      if (slothIndex !== -1) this.sloths[slothIndex].checked = !this.sloths[slothIndex].checked;
+      if (slothIndex !== -1) {
+        this.sloths[slothIndex].checked = !this.sloths[slothIndex].checked;
+      }
 
       slothIndex = this.checked.findIndex(el => el.id === sloth.id);
       if (slothIndex !== -1) {
@@ -238,12 +244,16 @@ export default defineComponent({
       try {
         const res = await service.getById(sloth.id);
 
-        if (!res) throw new Error(`${this.$t('catalog.idNotFound')} (${sloth.id})`);
+        if (!res) {
+          throw new Error(`${this.$t('catalog.idNotFound')} (${sloth.id})`);
+        }
 
         const dataSloth = res;
         const slothIndex = this.sloths.findIndex(el => el.id === sloth.id);
 
-        if (slothIndex !== -1) this.sloths[slothIndex] = dataSloth;
+        if (slothIndex !== -1) {
+          this.sloths[slothIndex] = dataSloth;
+        }
 
         setSlothInfo(dataSloth);
         this.showSlothInfo();
@@ -263,13 +273,17 @@ export default defineComponent({
     },
 
     downloadFiles() {
-      if (this.checked.length) this.isDownloadShow = true;
+      if (this.checked.length) {
+        this.isDownloadShow = true;
+      }
     },
 
     async approveDownload() {
       const forDownload = this.checked.filter(el => el.checked).map(el => el.id);
 
-      if (!forDownload.length) return;
+      if (!forDownload.length) {
+        return;
+      }
 
       // download
       await this.downloadZip(forDownload);
@@ -283,8 +297,10 @@ export default defineComponent({
 
       ids.forEach(id => {
         const blobPromise = fetch(`${CDN_STICKERS_URL}/${id}/image.svg`).then(r => {
-          if (r.status === 200) return r.blob();
-          return Promise.reject(new Error(r.statusText));
+          if (r.status === 200) {
+            return r.blob();
+          }
+          throw new Error(r.statusText);
         });
         zip.file(`${id}.svg`, blobPromise);
       });
@@ -292,7 +308,7 @@ export default defineComponent({
       zip
         .generateAsync({ type: 'blob' })
         .then(blob => saveAs(blob, zipFilename))
-        .catch(e => errorHandler(e));
+        .catch(error => errorHandler(error));
     },
 
     closeModal() {
@@ -344,7 +360,9 @@ export default defineComponent({
       const { checked } = settings;
       checked?.forEach((id: string) => {
         const found = this.sloths.find(el => el.id === id);
-        if (found) found.checked = true;
+        if (found) {
+          found.checked = true;
+        }
       });
     },
   },

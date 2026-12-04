@@ -29,10 +29,6 @@ describe('CloudApiService', () => {
     service = module.get(CloudApiService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('logErrors', () => {
     it('posts errors to the /errors endpoint with the api key header', async () => {
       const errors = [{ message: 'boom' }];

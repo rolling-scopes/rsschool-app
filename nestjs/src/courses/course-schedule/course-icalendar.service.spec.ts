@@ -54,7 +54,7 @@ describe('CourseICalendarService', () => {
 
       const result = await service.validateUserCourse(11, {
         githubId: 'john-doe',
-        courseId: '11' as unknown as number,
+        courseId: '11',
       });
 
       expect(result).toBe(true);
@@ -112,7 +112,7 @@ describe('CourseICalendarService', () => {
     it('defaults the end date to one hour after the start when endDate is missing', async () => {
       const item = makeItem({
         startDate: new Date('2022-03-22T09:00:00.000Z'),
-        endDate: undefined as unknown as Date,
+        endDate: undefined,
       });
 
       const ics = await service.getICalendar([item], 'UTC', 'UTC');
@@ -161,7 +161,7 @@ describe('CourseICalendarService', () => {
       // In practice PersonDto.getName never returns '' (it yields '(Empty)'), so this
       // path is unreachable from real callers; we still pin the current behaviour.
       const item = makeItem({
-        organizer: { id: 9, name: '' as unknown as string, githubId: 'jane' },
+        organizer: { id: 9, name: '' as string, githubId: 'jane' },
       });
 
       await expect(service.getICalendar([item], 'RS Course', 'UTC')).rejects.toThrow('`organizer.name` is empty');

@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -7,13 +8,13 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
 // Module-scope fixtures
-const mockUser = {
+const mockUser = Object.assign(new User(), {
   id: 1,
   githubId: 'john-doe',
   firstName: 'John',
   lastName: 'Doe',
   primaryEmail: 'john@example.com',
-} as Partial<User> as User;
+});
 
 type QueryBuilderMock = {
   where: ReturnType<typeof vi.fn>;
@@ -271,7 +272,7 @@ describe('UsersController.searchUsers', () => {
   const hirerReq = { user: { isAdmin: false, isHirer: true } } as never;
   const plainReq = { user: { isAdmin: false, isHirer: false } } as never;
 
-  const fullUser = {
+  const fullUser = fromPartial<User>({
     id: 1,
     githubId: 'john-doe',
     firstName: 'John',
@@ -283,7 +284,7 @@ describe('UsersController.searchUsers', () => {
     contactsEmail: 'john@contact.com',
     students: [],
     mentors: [],
-  } as Partial<User> as User;
+  });
 
   beforeEach(async () => {
     mockSearchUsers.mockReset();

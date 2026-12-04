@@ -84,7 +84,7 @@ const expectedAssignments = [
 describe('CourseCrossCheckService.getTaskSolutionAssignments', () => {
   it('queries assignments with solution, student and primary user fields', async () => {
     const calls: Record<string, unknown[][]> = {};
-    const qb: any = {};
+    const qb: Record<string, ReturnType<typeof vi.fn>> = {};
     for (const method of ['innerJoinAndSelect', 'innerJoin', 'addSelect', 'where', 'andWhere']) {
       qb[method] = vi.fn((...args: unknown[]) => {
         (calls[method] ??= []).push(args);

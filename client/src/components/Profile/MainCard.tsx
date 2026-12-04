@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useState } from 'react';
+import { ChangeEvent, useState } from 'react';
 import { Card, Typography, Input, Row, Col, Button } from 'antd';
 import { GithubFilled, EnvironmentFilled, EditOutlined } from '@ant-design/icons';
 import isEqual from 'lodash/isEqual';
@@ -22,7 +22,6 @@ type Props = {
 const MainCard = ({ data, isAdmin, isEditingModeEnabled, updateProfile }: Props) => {
   const { githubId, name, location, publicCvUrl } = data;
   const [isProfileSettingsVisible, setIsProfileSettingsVisible] = useState(false);
-  const [isSaveDisabled, setIsSaveDisabled] = useState(true);
   const [displayName, setDisplayName] = useState(name);
   const [displayLocation, setDisplayLocation] = useState(location);
   const [nameInputValue, setNameInputValue] = useState(displayName);
@@ -75,13 +74,9 @@ const MainCard = ({ data, isAdmin, isEditingModeEnabled, updateProfile }: Props)
     hideProfileSettings();
   };
 
-  useEffect(() => {
-    const isNameChanged = displayName !== nameInputValue && nameInputValue?.trim();
-    const isLocationChanged = !isEqual(displayLocation, locationSelectValue);
-    const readyToUpdate = isNameChanged || isLocationChanged;
-
-    setIsSaveDisabled(!readyToUpdate);
-  }, [nameInputValue, locationSelectValue, displayName, displayLocation]);
+  const isNameChanged = displayName !== nameInputValue && nameInputValue?.trim();
+  const isLocationChanged = !isEqual(displayLocation, locationSelectValue);
+  const isSaveDisabled = !isNameChanged && !isLocationChanged;
 
   return (
     <>
@@ -122,7 +117,7 @@ const MainCard = ({ data, isAdmin, isEditingModeEnabled, updateProfile }: Props)
         </Paragraph>
         {publicCvUrl ? (
           <Paragraph style={{ textAlign: 'center', marginTop: 20 }}>
-            <a target="_blank" href={publicCvUrl}>
+            <a target="_blank" href={publicCvUrl} rel="noreferrer">
               Public CV
             </a>
           </Paragraph>

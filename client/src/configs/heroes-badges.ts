@@ -1,4 +1,4 @@
-const heroesBadges: Record<string, { name: string; pictureId: number; url: string }> = {
+const heroesBadges = {
   Congratulations: {
     name: 'Congratulations',
     pictureId: 23,
@@ -79,6 +79,10 @@ const heroesBadges: Record<string, { name: string; pictureId: number; url: strin
     pictureId: 41,
     url: 'Thanks.svg',
   },
-};
+} satisfies Record<string, { name: string; pictureId: number; url: string }>;
 
 export default heroesBadges;
+
+export function getHeroBadge(id: string) {
+  return Object.hasOwn(heroesBadges, id) ? heroesBadges[id as keyof typeof heroesBadges] : undefined;
+}

@@ -6,20 +6,20 @@ vi.mock('@client/api');
 
 const ok = (data: unknown = undefined) => ({ data }) as never;
 
+function setHash(hash: string) {
+  Object.defineProperty(window, 'location', {
+    value: { hash },
+    writable: true,
+    configurable: true,
+  });
+}
+
 describe('UserService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   describe('getDiscordIds', () => {
-    const setHash = (hash: string) => {
-      Object.defineProperty(window, 'location', {
-        value: { ...window.location, hash },
-        writable: true,
-        configurable: true,
-      });
-    };
-
     afterEach(() => {
       setHash('');
       vi.unstubAllGlobals();

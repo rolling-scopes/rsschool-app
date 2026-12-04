@@ -104,7 +104,7 @@ const expectedExportRows = [
 
 function createFakeQueryBuilder(content: unknown[]) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of ['innerJoin', 'addSelect', 'leftJoin', 'where', 'andWhere', 'orderBy']) {
     qb[method] = vi.fn((...args: unknown[]) => {
       (calls[method] ??= []).push(args);
@@ -115,27 +115,27 @@ function createFakeQueryBuilder(content: unknown[]) {
   return { qb, calls };
 }
 
+function setup(content: unknown[]) {
+  const { qb, calls } = createFakeQueryBuilder(content);
+  const mockGetAll = vi.fn().mockResolvedValue(fixtureCourses);
+  const service = new RegistryService(
+    { createQueryBuilder: vi.fn(() => qb) } as never, // mentorsRegistryRepository
+    {} as never, // studentRepository
+    {} as never, // registryRepository
+    {} as never, // mentorRepository
+    {} as never, // userRepository
+    {} as never, // courseRepository
+    {} as never, // usersService
+    { getAll: mockGetAll } as never, // coursesService
+    {} as never, // notificationsService
+  );
+  return { service, calls, mockGetAll };
+}
+
 describe('RegistryService.getMentorRegistriesForExport', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
-
-  function setup(content: unknown[]) {
-    const { qb, calls } = createFakeQueryBuilder(content);
-    const mockGetAll = vi.fn().mockResolvedValue(fixtureCourses);
-    const service = new RegistryService(
-      { createQueryBuilder: vi.fn(() => qb) } as never, // mentorsRegistryRepository
-      {} as never, // studentRepository
-      {} as never, // registryRepository
-      {} as never, // mentorRepository
-      {} as never, // userRepository
-      {} as never, // courseRepository
-      {} as never, // usersService
-      { getAll: mockGetAll } as never, // coursesService
-      {} as never, // notificationsService
-    );
-    return { service, calls, mockGetAll };
-  }
 
   it('builds the prepared mentor registries query filtered by canceled = false', async () => {
     const { service, calls } = setup([]);

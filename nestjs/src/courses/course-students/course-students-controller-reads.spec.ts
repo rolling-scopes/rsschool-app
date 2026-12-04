@@ -63,7 +63,7 @@ describe('CourseStudentsController read/list/csv/expel routes', () => {
 
       expect(service.getMentorWithContacts).not.toHaveBeenCalled();
       // falls back to DTO defaults when score is missing
-      expect(result).toMatchObject({ totalScore: 0, rank: 999999, isActive: false, mentor: null });
+      expect(result).toMatchObject({ totalScore: 0, rank: 999_999, isActive: false, mentor: null });
     });
   });
 

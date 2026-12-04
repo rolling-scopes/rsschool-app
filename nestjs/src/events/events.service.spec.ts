@@ -7,7 +7,7 @@ import { EventsService } from './events.service';
 import { CreateEventDto, UpdateEventDto } from './dto';
 
 const mockId = 1;
-const mockEvent = { id: mockId, name: 'Event 1' } as Partial<Event> as Event;
+const mockEvent = Object.assign(new Event(), { id: mockId, name: 'Event 1' });
 const mockFindResponse = [mockEvent, mockEvent];
 
 describe('EventsService', () => {

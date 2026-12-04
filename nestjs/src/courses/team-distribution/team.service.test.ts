@@ -58,7 +58,6 @@ describe('TeamService', () => {
   let service: TeamService;
   let repository: Mocked<Repository<Team>>;
   let teamDistributionStudentService: Mocked<TeamDistributionStudentService>;
-  let dataSource: Mocked<DataSource>;
   let queryRunner: ReturnType<typeof buildQueryRunner>;
   let qb: ReturnType<typeof buildQueryBuilder>;
 
@@ -101,7 +100,6 @@ describe('TeamService', () => {
     service = module.get<TeamService>(TeamService);
     repository = module.get(getRepositoryToken(Team));
     teamDistributionStudentService = module.get(TeamDistributionStudentService);
-    dataSource = module.get(DataSource);
   });
 
   afterEach(() => {
@@ -255,9 +253,8 @@ describe('TeamService', () => {
       });
       teamDistributionStudentService.getStudentsForTeamByManager.mockResolvedValueOnce([]);
 
-      await expect(service.editTeamSquad(team, null as unknown as number[], 7, 9)).rejects.toThrow(
-        'distributedStudentIds is not iterable',
-      );
+      // @ts-expect-error Exercise a malformed roster from the API
+      await expect(service.editTeamSquad(team, null, 7, 9)).rejects.toThrow('distributedStudentIds is not iterable');
 
       // The first collaborator was still called with the guarded empty list before the throw.
       expect(teamDistributionStudentService.getStudentsForTeamByManager).toHaveBeenCalledWith([], 7, 9, 1);
@@ -557,10 +554,5 @@ describe('TeamService', () => {
 
       expect(result).toEqual([]);
     });
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-    expect(dataSource.createQueryRunner).toBeDefined();
   });
 });

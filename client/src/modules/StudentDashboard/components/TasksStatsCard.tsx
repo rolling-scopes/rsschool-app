@@ -1,7 +1,7 @@
 import { CourseScheduleItemDto, CourseScheduleItemDtoStatusEnum } from '@client/api';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { getQueryString } from '@client/shared/utils/queryParams-utils';
 import CommonCard from './CommonDashboardCard';
 import { TasksStatsModal } from './TasksStatsModal';
@@ -16,18 +16,20 @@ type Props = {
 };
 
 export function TasksStatsCard(props: Props) {
-  const [selectedStatus, setSelectedStatus] = useState<CourseScheduleItemDtoStatusEnum | null>(null);
+  const [dismissed, setDismissed] = useState<string | null>(null);
 
   const { courseName, tasksByStatus } = props;
 
   const router = useRouter();
-  const queryStatType = router.query.statType ? (router.query.statType as string) : null;
+  const queryStatType = typeof router.query.statType === 'string' ? router.query.statType : null;
 
-  useEffect(() => {
-    if (queryStatType) {
-      showTasksStatsModal(queryStatType);
-    }
-  }, [queryStatType]);
+  if (dismissed !== null && dismissed !== queryStatType) {
+    setDismissed(null);
+  }
+
+  const selectedStatus = Object.values(CourseScheduleItemDtoStatusEnum).find(
+    status => status === queryStatType && status !== dismissed,
+  );
 
   function updateUrl(statType?: string) {
     const query = { ...router.query };
@@ -40,15 +42,8 @@ export function TasksStatsCard(props: Props) {
     router.replace(url);
   }
 
-  const showTasksStatsModal = useCallback((name: string) => {
-    const status = name as CourseScheduleItemDtoStatusEnum;
-    if (!Object.values(CourseScheduleItemDtoStatusEnum).includes(status)) return;
-
-    setSelectedStatus(status);
-  }, []);
-
   const hideTasksStatsModal = () => {
-    setSelectedStatus(null);
+    setDismissed(queryStatType);
     updateUrl();
   };
 
@@ -76,7 +71,13 @@ export function TasksStatsCard(props: Props) {
         title="Tasks Statistics"
         content={
           <div style={{ height: '220px' }}>
-            <TasksChart data={chartData} onItemSelected={data => updateUrl(data.status)} />
+            <TasksChart
+              data={chartData}
+              onItemSelected={data => {
+                setDismissed(null);
+                updateUrl(data.status);
+              }}
+            />
           </div>
         }
       />

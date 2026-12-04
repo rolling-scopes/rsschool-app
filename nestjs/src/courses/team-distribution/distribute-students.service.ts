@@ -58,8 +58,8 @@ export class DistributeStudentsService {
       courseId,
     );
     await this.modifyTeams(
-      teams.map(t => ({ ...t, students: [] })),
-      teamDistributionStudents.map(el => ({ ...el, distributed: false })),
+      teams.map(t => Object.assign(new Team(), t, { students: [] })),
+      teamDistributionStudents.map(el => Object.assign(new TeamDistributionStudent(), el, { distributed: false })),
       true,
     );
   }
@@ -85,25 +85,23 @@ export class DistributeStudentsService {
     }
     await this.modifyTeams(
       teams,
-      distributedStudents.map(el => ({ ...el, distributed: true })),
+      distributedStudents.map(el => Object.assign(new TeamDistributionStudent(), el, { distributed: true })),
     );
   }
 
   private async createInitialTeams(teamsCount: number, teamDistributionId: number) {
     const teams: Pick<Team, 'name' | 'students' | 'description' | 'password' | 'teamDistributionId'>[] =
       await Promise.all(
-        Array(teamsCount)
-          .fill({})
-          .map(async (_, index) => {
-            const password = await this.teamService.generatePassword();
-            return {
-              name: `Random team #${index + 1}`,
-              students: [],
-              description: 'This team was created by random distribution.',
-              password,
-              teamDistributionId,
-            };
-          }),
+        Array.from({ length: teamsCount }, () => ({})).map(async (_, index) => {
+          const password = await this.teamService.generatePassword();
+          return {
+            name: `Random team #${index + 1}`,
+            students: [],
+            description: 'This team was created by random distribution.',
+            password,
+            teamDistributionId,
+          };
+        }),
       );
     return teams;
   }
@@ -153,7 +151,9 @@ This helps balance the distribution of talent among the teams, allowing each tea
 
     // Save teams and teamDistributionStudent
     const updatedTeams = teams.map(t => ({ ...t, teamLeadId: t.students.sort((a, b) => a.rank - b.rank)[0]?.id }));
-    const distributedStudents = teamDistributionStudents.map(s => ({ ...s, distributed: true }));
+    const distributedStudents = teamDistributionStudents.map(s =>
+      Object.assign(new TeamDistributionStudent(), s, { distributed: true }),
+    );
     await this.modifyTeams(updatedTeams, distributedStudents);
   }
 

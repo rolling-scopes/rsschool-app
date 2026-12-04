@@ -42,9 +42,7 @@ export default function StudentLeaveCourse({
       .then(values => {
         onOk(values);
       })
-      .catch(info => {
-        console.log('Validate Failed:', info);
-      });
+      .catch(() => undefined);
   };
 
   return (

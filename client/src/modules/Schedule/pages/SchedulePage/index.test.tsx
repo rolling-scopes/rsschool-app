@@ -15,17 +15,23 @@ const { getSchedule, getScheduleICalendarToken, createCourseTask, copySchedule }
   copySchedule: vi.fn(),
 }));
 
+function MockCoursesTasksApi() {
+  return { createCourseTask };
+}
+
+function MockCoursesScheduleIcalApi() {
+  return { getScheduleICalendarToken };
+}
+
+function MockCoursesScheduleApi() {
+  return { getSchedule, copySchedule };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesScheduleApi: function CoursesScheduleApi() {
-    return { getSchedule, copySchedule };
-  },
-  CoursesScheduleIcalApi: function CoursesScheduleIcalApi() {
-    return { getScheduleICalendarToken };
-  },
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { createCourseTask };
-  },
+  CoursesScheduleApi: MockCoursesScheduleApi,
+  CoursesScheduleIcalApi: MockCoursesScheduleIcalApi,
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 // --- Boundary: course manager check ---------------------------------------
@@ -42,6 +48,7 @@ const { mockCourse, mockSession } = vi.hoisted(() => ({
 }));
 vi.mock('@client/modules/Course/contexts', async () => {
   const React = await vi.importActual<typeof import('react')>('react');
+
   return {
     SessionContext: React.createContext(mockSession),
     useActiveCourseContext: () => ({ course: mockCourse, courses: [], setCourse: vi.fn(), refresh: vi.fn() }),
@@ -54,15 +61,13 @@ vi.mock('@client/modules/Course/contexts', async () => {
 const reactUseState = vi.hoisted(() => ({ mobile: false, retry: vi.fn() }));
 vi.mock('react-use', async () => {
   const actual = await vi.importActual<typeof import('react-use')>('react-use');
-  const React = await vi.importActual<typeof import('react')>('react');
+
   return {
     ...actual,
     useMedia: () => reactUseState.mobile,
-    useAsyncRetry: (fn: () => Promise<unknown>, deps: readonly unknown[]) => {
+    useAsyncRetry: (fn: () => Promise<void>, deps: readonly unknown[]) => {
       // Fetch after commit; fetching during render can loop when the callback sets state.
-      React.useEffect(() => {
-        void fn();
-      }, deps);
+      actual.useAsync(fn, deps);
       return { retry: reactUseState.retry, value: scheduleData, loading: false, error: undefined };
     },
   };
@@ -74,16 +79,24 @@ vi.mock('react-use', async () => {
 vi.mock('@client/modules/CourseManagement/components/CourseTaskModal', () => ({
   CourseTaskModal: ({ onSubmit, onCancel }: { onSubmit: (r: unknown) => void; onCancel: () => void }) => (
     <div data-testid="course-task-modal">
-      <button onClick={() => onSubmit({ name: 'task' })}>submit-task</button>
-      <button onClick={onCancel}>cancel-task</button>
+      <button type="button" onClick={() => onSubmit({ name: 'task' })}>
+        submit-task
+      </button>
+      <button type="button" onClick={onCancel}>
+        cancel-task
+      </button>
     </div>
   ),
 }));
 vi.mock('@client/modules/CourseManagement/components/CourseEventModal', () => ({
   CourseEventModal: ({ onSubmit, onCancel }: { onSubmit: () => void; onCancel: () => void }) => (
     <div data-testid="course-event-modal">
-      <button onClick={onSubmit}>submit-event</button>
-      <button onClick={onCancel}>cancel-event</button>
+      <button type="button" onClick={onSubmit}>
+        submit-event
+      </button>
+      <button type="button" onClick={onCancel}>
+        cancel-event
+      </button>
     </div>
   ),
 }));
@@ -99,8 +112,12 @@ vi.mock('@client/modules/CourseManagement/components/CoursesListModal', () => ({
   }) =>
     data ? (
       <div data-testid="copy-modal">
-        <button onClick={() => onSubmit({ id: 7 })}>submit-copy</button>
-        <button onClick={onCancel}>cancel-copy</button>
+        <button type="button" onClick={() => onSubmit({ id: 7 })}>
+          submit-copy
+        </button>
+        <button type="button" onClick={onCancel}>
+          cancel-copy
+        </button>
       </div>
     ) : null,
 }));

@@ -6,7 +6,7 @@ import { SolutionItemStatus, TaskSolutionsTableColumnName } from '../../constant
 vi.mock('@client/modules/Mentor/hooks/useMentorDashboard');
 
 function generateData(count = 3): MentorDashboardDto[] {
-  return new Array(count).fill({}).map((_, idx) => ({
+  return Array.from({ length: count }, () => ({})).map((_, idx) => ({
     courseTaskId: idx + 1,
     maxScore: idx + 100,
     resultScore: idx + 20,

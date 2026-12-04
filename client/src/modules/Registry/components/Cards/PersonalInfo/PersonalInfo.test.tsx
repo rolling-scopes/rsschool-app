@@ -25,7 +25,7 @@ const mockValues = {
   contactsEpamEmail: 'john_doe@epam.com',
 };
 
-type Values = typeof mockValues | Record<string, unknown>;
+type Values = Partial<typeof mockValues>;
 
 const renderPersonalInfo = (values: Values = mockValues, isStudentForm?: boolean) =>
   render(

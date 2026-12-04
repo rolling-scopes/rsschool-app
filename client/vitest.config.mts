@@ -13,6 +13,7 @@ const nodeTests = [
   'src/domain/interview.test.ts',
   'src/domain/user.helpers.test.ts',
   'src/modules/AutoTest/utils/map.test.ts',
+  'src/modules/CourseManagement/components/CourseEventModal/formState.test.ts',
   'src/modules/CrossCheck/components/SolutionReview/helpers.test.ts',
   'src/modules/CrossCheck/utils/arrayMoveImmutable.test.ts',
   'src/modules/CrossCheck/utils/getCriteriaStatusColor.test.ts',
@@ -30,6 +31,7 @@ const nodeTests = [
   'src/modules/SubmitScores/utils.test.ts',
   'src/modules/Tasks/utils/test-utils.test.ts',
   'src/services/cdn.test.ts',
+  'src/services/check.test.ts',
   'src/services/courses.test.ts',
   'src/services/features.test.ts',
   'src/services/files.test.ts',
@@ -40,6 +42,7 @@ const nodeTests = [
   'src/services/validators.test.ts',
   'src/shared/utils/queryParams-utils.test.ts',
   'src/shared/utils/text-utils.test.ts',
+  'src/utils/dynamicWithSkeleton.test.tsx',
   'src/utils/optionalQueryString.test.ts',
   'src/utils/profilePageUtils.test.ts',
 ];

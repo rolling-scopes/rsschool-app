@@ -108,7 +108,7 @@ export class Student {
   @Column({ default: 0, type: 'float' })
   crossCheckScore: number;
 
-  @Column({ default: 999999 })
+  @Column({ default: 999_999 })
   rank: number;
 
   @Column({ nullable: true, type: 'timestamptz' })

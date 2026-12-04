@@ -29,7 +29,7 @@ vi.mock('@client/services/course', () => ({
 function makeReview(overrides: Partial<CrossCheckSolutionReviewDto> = {}): CrossCheckSolutionReviewDto {
   return {
     id: 10,
-    dateTime: 1700000000000,
+    dateTime: 1_700_000_000_000,
     comment: 'Nice solution',
     score: 80,
     author: { id: 1, githubId: 'reviewer-gh', discord: null },
@@ -159,7 +159,7 @@ describe('<SolutionReview />', () => {
   it('renders children passed to the review (e.g. amend button)', () => {
     render(
       <SolutionReview {...makeProps()}>
-        <button>Amend comment</button>
+        <button type="button">Amend comment</button>
       </SolutionReview>,
     );
 

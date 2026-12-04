@@ -13,7 +13,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function CourseAdminReportsRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager, CourseRole.Supervisor]}>
       <Page />

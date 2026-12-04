@@ -16,10 +16,13 @@ handlebars.registerHelper('capitalize', (string: string) => {
 handlebars.registerHelper('ifEquals', function (arg1, arg2, options) {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
+  // oxlint-disable-next-line eqeqeq -- Existing Handlebars templates compare numeric IDs with strings.
   return arg1 == arg2 ? options.fn(this) : options.inverse(this);
 });
 
 handlebars.registerHelper('formatDateTime', (dateTime: string) => {
-  if (!dateTime) return '';
+  if (!dateTime) {
+    return '';
+  }
   return formatInTimeZone(dateTime, 'UTC', 'yyyy-MM-dd HH:mm');
 });

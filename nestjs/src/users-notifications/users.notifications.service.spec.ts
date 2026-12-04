@@ -321,7 +321,7 @@ describe('UserNotificationsService', () => {
 
   describe('sendEmailConfirmation', () => {
     const userId = toUserId(7);
-    const mockUser = { id: 7, contactsEmail: 'a@b.com' } as Partial<User> as User;
+    const mockUser = Object.assign(new User(), { id: 7, contactsEmail: 'a@b.com' });
 
     it('returns early when the user has no contacts email', async () => {
       usersService.getUserByUserId.mockResolvedValue({ id: 7, contactsEmail: null } as User);

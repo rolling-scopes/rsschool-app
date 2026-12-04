@@ -3,7 +3,9 @@ import { CriteriaDto, CriteriaDtoTypeEnum } from '@client/api';
 import { ExportJSONButton } from '../ExportJSONButton';
 
 vi.mock('@ant-design/icons/FileOutlined', () => ({ default: () => null }));
-vi.mock('antd', () => ({ Button: ({ children }: React.PropsWithChildren) => <button>{children}</button> }));
+vi.mock('antd', () => ({
+  Button: ({ children }: React.PropsWithChildren) => <button type="button">{children}</button>,
+}));
 
 const dataCriteria = [
   {

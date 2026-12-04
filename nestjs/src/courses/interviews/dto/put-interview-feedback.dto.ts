@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
@@ -9,7 +10,7 @@ export class PutInterviewFeedbackDto {
 
   @ApiProperty()
   @IsNotEmpty()
-  json: Record<string, unknown>;
+  json: JsonObject;
 
   @ApiProperty({ required: false })
   @IsOptional()

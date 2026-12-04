@@ -32,7 +32,7 @@ import getUserTheme from '../../utils/userTheme';
 export default defineComponent({
   name: 'ThemeSwitcher',
 
-  data(): { themes: string[] } {
+  data() {
     return {
       themes: ['light', 'dark'],
     };

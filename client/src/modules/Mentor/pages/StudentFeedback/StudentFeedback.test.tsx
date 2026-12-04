@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen, waitFor } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { CreateStudentFeedbackDto } from '@client/api';
@@ -46,7 +47,7 @@ vi.mock('@client/modules/Course/contexts', async importOriginal => {
   };
 });
 
-const PAYLOAD = { englishLevel: 'b2' } as unknown as CreateStudentFeedbackDto;
+const PAYLOAD = { englishLevel: 'b2' } as CreateStudentFeedbackDto;
 
 // FeedbackForm is heavy (Rate/UserSearch/markdown); stub it to two buttons that
 // invoke the page's onSubmit handler in create vs. update mode.
@@ -60,17 +61,21 @@ vi.mock('@client/modules/Feedback/components/FeedbackForm', () => ({
   }) => (
     <div>
       <span>form for {studentId}</span>
-      <button onClick={() => onSubmit(studentId, PAYLOAD)}>create-feedback</button>
-      <button onClick={() => onSubmit(studentId, PAYLOAD, 55)}>update-feedback</button>
+      <button type="button" onClick={() => onSubmit(studentId, PAYLOAD)}>
+        create-feedback
+      </button>
+      <button type="button" onClick={() => onSubmit(studentId, PAYLOAD, 55)}>
+        update-feedback
+      </button>
     </div>
   ),
 }));
 
-const SESSION = {
+const SESSION = fromPartial<Session>({
   id: 1,
   githubId: 'mentor-github',
   courses: { 400: { mentorId: 99, roles: ['mentor'] } as CourseInfo },
-} as unknown as Session;
+});
 
 function renderPage(students = [{ id: 7, feedbacks: [] }] as never[]) {
   vi.mocked(useMentorStudents).mockReturnValue({ students, loading: false, reload });

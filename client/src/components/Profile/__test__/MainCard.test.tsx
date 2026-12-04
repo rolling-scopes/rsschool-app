@@ -22,10 +22,12 @@ vi.mock('@client/shared/components/Forms', () => ({
   ),
 }));
 
+function MockProfileApi() {
+  return { obfuscateProfile };
+}
+
 vi.mock('@client/api', () => ({
-  ProfileApi: function ProfileApi() {
-    return { obfuscateProfile };
-  },
+  ProfileApi: MockProfileApi,
 }));
 
 const mockData: ProfileMainCardData = {

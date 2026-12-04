@@ -38,7 +38,9 @@ export function getFeedbackFromTemplate(interviewFeedback: InterviewFeedbackDto,
 export function getDefaultStep(feedback: Feedback) {
   for (let i = 0; i < feedback.steps.length; i++) {
     const step = feedback.steps[i];
-    if (!step) continue;
+    if (!step) {
+      continue;
+    }
 
     const { isCompleted, id, values } = step;
 
@@ -185,7 +187,7 @@ function getInterviewSummary(feedback: Feedback) {
     if (!isInterviewConducted) {
       return false;
     }
-    if (decision?.values?.isGoodCandidate == undefined) {
+    if (decision?.values?.isGoodCandidate == null) {
       return;
     }
 
@@ -223,7 +225,9 @@ function calculateFinalScore(steps: Feedback['steps']) {
  */
 function calculateStepScore(step: FeedbackStep, interviewMaxScore: number) {
   const { values = {} } = step;
-  const questions = values.questions as unknown as InterviewQuestion[] | undefined;
+  const questions = Array.isArray(values.questions)
+    ? values.questions.filter((q): q is InterviewQuestion => typeof q === 'object')
+    : undefined;
 
   if (!questions) {
     return 0;

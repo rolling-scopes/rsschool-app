@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { UserBasic, MentorBasic, StudentBasic, InterviewDetails } from '@common/models';
 import { ScoreOrder, ScoreTableFilters } from '@client/modules/Score/hooks/types';
 import { IPaginationInfo } from '@client/shared/utils/pagination';
@@ -20,6 +21,7 @@ import {
   StudentSummaryDto,
   CertificateApi,
   CoursesInterviewsApi,
+  InterviewRegistration,
   MentorDetailsDtoStudentsPreferenceEnum,
   TaskDtoTypeEnum,
 } from '@client/api';
@@ -184,7 +186,7 @@ export class CourseService {
 
   async getCourseStudentsWithDetails(activeOnly?: boolean) {
     const result = await studentsApi.getCourseStudentsWithDetails(this.courseId, activeOnly ? 'active' : 'all');
-    return result.data as unknown as StudentDetails[];
+    return result.data as StudentDetails[];
   }
 
   async searchStudents(query: string | null, onlyStudentsWithoutMentorShown = false) {
@@ -197,7 +199,7 @@ export class CourseService {
         query,
         String(onlyStudentsWithoutMentorShown),
       );
-      return response.data as unknown as SearchStudent[];
+      return response.data as SearchStudent[];
     } catch {
       return [];
     }
@@ -239,7 +241,7 @@ export class CourseService {
 
   async getInterviewStudents(courseTaskId: number) {
     const result = await coursesInterviewsApi.getInterviewerStudents(this.courseId, courseTaskId);
-    return result.data as unknown as StudentBasic[];
+    return result.data as StudentBasic[];
   }
 
   async postStudentInterviewResult(githubId: string, courseTaskId: number, data: unknown) {
@@ -301,7 +303,7 @@ export class CourseService {
 
   async getCrossCheckTaskSolution(githubId: string, courseTaskId: number) {
     const result = await courseTasksApi.getCrossCheckTaskSolution(this.courseId, courseTaskId, githubId);
-    return result.data as unknown as TaskSolution;
+    return result.data as TaskSolution;
   }
 
   async postTaskSolutionResult(
@@ -368,10 +370,18 @@ export class CourseService {
 
   async getCrossCheckTaskDetails(courseTaskId: number) {
     const result = await courseTasksApi.getCrossCheckTaskDetails(this.courseId, courseTaskId);
-    return result.data as unknown as {
-      criteria: CrossCheckCriteria[];
-      studentEndDate: string | undefined;
-    } | null;
+    if (!result.data) {
+      return null;
+    }
+    return {
+      ...result.data,
+      criteria: result.data.criteria.map(criterion => ({
+        ...criterion,
+        criteriaId:
+          'criteriaId' in criterion && typeof criterion.criteriaId === 'string' ? criterion.criteriaId : criterion.key,
+        max: criterion.max ?? 0,
+      })),
+    };
   }
 
   async getTaskVerifications() {
@@ -413,7 +423,7 @@ export class CourseService {
    */
   async getInterviewerStageInterviews(_githubId: string) {
     const result = await coursesInterviewsApi.getStageInterviewerStudents(this.courseId);
-    return result.data as unknown as { id: number; completed: boolean; student: StudentBasic }[];
+    return result.data as { id: number; completed: boolean; student: StudentBasic }[];
   }
 
   /**
@@ -441,7 +451,7 @@ export class CourseService {
       interviewId,
       TaskDtoTypeEnum.StageInterview,
     );
-    return (data.json ?? {}) as Record<string, unknown>;
+    return (data.json ?? {}) as JsonObject;
   }
 
   async expelMentor(githubId: string) {
@@ -454,7 +464,7 @@ export class CourseService {
 
   async getCrossCheckAssignments(githubId: string, courseTaskId: number) {
     const result = await courseTasksApi.getCrossCheckAssignments(this.courseId, courseTaskId, githubId);
-    return result.data as unknown as {
+    return result.data as {
       student: StudentBasic;
       url: string;
     }[];
@@ -491,7 +501,7 @@ export class CourseService {
 
   async getStudentInterviews(_githubId: string) {
     const result = await coursesInterviewsApi.getStudentInterviews(this.courseId);
-    return result.data as unknown as InterviewDetails[];
+    return result.data as InterviewDetails[];
   }
 
   async createCertificate(githubId: string, templateId?: string) {
@@ -505,7 +515,7 @@ export class CourseService {
 
   async getMentorInterviews(_githubId: string) {
     const result = await coursesInterviewsApi.getMentorInterviews(this.courseId);
-    return result.data as unknown as MentorInterview[];
+    return result.data as MentorInterview[];
   }
 
   async createMentor(
@@ -519,19 +529,19 @@ export class CourseService {
     await courseMentorsApi.createMentor(this.courseId, githubId, data);
   }
 
-  async updateStudent(githubId: string, data: { mentorGithuId: string | null }) {
-    const result = await studentsApi.updateStudent(this.courseId, githubId, data);
-    return result.data as unknown as StudentBasic;
+  async updateStudent(githubId: string, data: { mentorGithuId: string | null }): Promise<StudentBasic | null> {
+    const { data: student } = await studentsApi.updateStudent(this.courseId, githubId, data);
+    return student ? (student as StudentBasic) : null;
   }
 
-  async unassignStudentFromMentor(githubId: string, data: { mentorGithuId: null; unassigningComment: string }) {
-    const result = await studentsApi.updateStudent(this.courseId, githubId, data);
-    return result.data;
+  unassignStudentFromMentor(githubId: string, data: { mentorGithuId: null; unassigningComment: string }) {
+    return this.updateStudent(githubId, data);
   }
 
-  async getInterviewStudent(_githubId: string, interviewId: string) {
+  async getInterviewStudent(_githubId: string, interviewId: string): Promise<InterviewRegistration | null> {
     const result = await coursesInterviewsApi.getInterviewRegistration(this.courseId, interviewId);
-    return result.data as unknown as { id: number } | null;
+    // The registration endpoint sends an empty response for unregistered students.
+    return result.data || null;
   }
 
   async cancelInterviewPair(interviewId: string | number, pairId: string) {
@@ -546,7 +556,7 @@ export class CourseService {
       interviewerGithubId,
       studentGithubId,
     );
-    return result.data as unknown as { id: string };
+    return result.data;
   }
 
   exportStudentsCsv(activeOnly?: boolean) {
@@ -587,7 +597,7 @@ export interface StudentSummary {
 export interface TaskSolution {
   url: string;
   updatedDate: string;
-  id: string;
+  id: number;
   review?: CrossCheckReview[];
   comments?: CrossCheckComment[];
   studentId: number;

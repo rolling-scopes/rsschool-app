@@ -61,7 +61,7 @@ function Coding({ courseTask, githubId }: CodingProps) {
         The system will run tests in the following repository and will update the score based on the result:
       </Paragraph>
       <Paragraph>
-        <a href={repoUrl} target="_blank">
+        <a href={repoUrl} target="_blank" rel="noreferrer">
           {repoUrl}
         </a>
       </Paragraph>

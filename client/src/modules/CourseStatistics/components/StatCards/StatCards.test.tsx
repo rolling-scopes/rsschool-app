@@ -16,11 +16,13 @@ const { getCourseTasks } = vi.hoisted(() => ({
   getCourseTasks: vi.fn().mockResolvedValue({ data: [{ id: 1, name: 'T1' }] }),
 }));
 
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 vi.mock('@client/modules/CourseStatistics/components/StudentsCountriesCard', () => ({

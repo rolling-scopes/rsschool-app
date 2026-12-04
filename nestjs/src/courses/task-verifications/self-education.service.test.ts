@@ -14,11 +14,11 @@ const createMockCourseTask = (
   attributes: { public: Partial<SelfEducationAttributes['public']>; answers?: SelfEducationAttributes['answers'] },
   maxScore: number = 100,
 ): CourseTask => {
-  return {
+  return Object.assign(new CourseTask(), {
     id: 1,
     courseId: 1,
     maxScore,
-    task: {
+    task: Object.assign(new Task(), {
       id: 1,
       type: TaskType.SelfEducation,
       attributes: {
@@ -28,8 +28,8 @@ const createMockCourseTask = (
         },
         answers: attributes.answers ?? [0, 1],
       },
-    } as unknown as Task,
-  } as unknown as CourseTask;
+    } satisfies Partial<Task>),
+  } satisfies Partial<CourseTask>);
 };
 
 describe('SelfEducationService', () => {
@@ -60,10 +60,6 @@ describe('SelfEducationService', () => {
     service = module.get<SelfEducationService>(SelfEducationService);
     taskVerificationsRepository = module.get(getRepositoryToken(TaskVerification));
     writeScoreService = module.get(WriteScoreService);
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
   });
 
   describe('createSelfEducationVerification', () => {
@@ -120,7 +116,9 @@ describe('SelfEducationService', () => {
         score: 100,
         comment: 'Accuracy: 100%',
       });
-      expect(result).toEqual({ ...savedRecord, courseTask: { type: mockTask.type } });
+      expect(result).toEqual(
+        Object.assign(new TaskVerification(), savedRecord, { courseTask: { type: mockTask.type } }),
+      );
     });
 
     it('should pass the previous attempt count and last attempt time into verification', async () => {
@@ -249,7 +247,7 @@ describe('SelfEducationService', () => {
 
       it('should throw if input value is NaN', () => {
         studentAnswers = [
-          { index: 0, value: NaN },
+          { index: 0, value: Number.NaN },
           { index: 1, value: 1 },
         ];
         mockTask = createMockCourseTask({ public: { numberOfQuestions: 2 } });
@@ -612,8 +610,8 @@ describe('SelfEducationService', () => {
       });
     });
 
-    describe('Return Value Structure', () => {
-      it('should return the expected structure', () => {
+    describe('Verification results', () => {
+      it('reports the checked answers and accuracy for a mixed submission', () => {
         mockTask = createMockCourseTask({
           public: { numberOfQuestions: 2, tresholdPercentage: 0 },
           answers: [0, 1],
@@ -624,20 +622,14 @@ describe('SelfEducationService', () => {
         ];
         const result = service.verifySelfEducationAnswers(mockTask, studentAnswers, 0);
 
-        expect(result).toHaveProperty('checkedAnswers');
-        expect(result).toHaveProperty('score');
-        expect(result).toHaveProperty('details');
-
-        expect(Array.isArray(result.checkedAnswers)).toBe(true);
-        expect(result.checkedAnswers.length).toBe(2);
-        expect(result.checkedAnswers[0]).toEqual({ index: 0, value: 0, isCorrect: true });
-        expect(result.checkedAnswers[1]).toEqual({ index: 1, value: 99, isCorrect: false });
-
-        expect(typeof result.score).toBe('number');
-        expect(result.score).toBe(50);
-
-        expect(typeof result.details).toBe('string');
-        expect(result.details).toBe('Accuracy: 50%');
+        expect(result).toEqual({
+          checkedAnswers: [
+            { index: 0, value: 0, isCorrect: true },
+            { index: 1, value: 99, isCorrect: false },
+          ],
+          score: 50,
+          details: 'Accuracy: 50%',
+        });
       });
     });
 
@@ -747,8 +739,8 @@ describe('SelfEducationService', () => {
       it('should throw if the answer slot is a hole in a sparse answers array (within range)', () => {
         // A sparse array passes the `index < answers.length` range check but
         // `answers[index]` is `undefined`, exercising the inner guard.
-        const sparseAnswers: SelfEducationAttributes['answers'] = [0, 1];
-        delete sparseAnswers[1];
+        const sparseAnswers: SelfEducationAttributes['answers'] = [0];
+        sparseAnswers.length = 2;
         mockTask = createMockCourseTask({
           public: { numberOfQuestions: 2 },
           answers: sparseAnswers,

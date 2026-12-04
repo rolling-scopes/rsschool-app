@@ -54,7 +54,7 @@ const mockCourseEvents = [
     comment: null,
     special: '',
   },
-] as unknown as CourseEvent[];
+] as CourseEvent[];
 
 const mockGetCourseEvents = vi.fn();
 

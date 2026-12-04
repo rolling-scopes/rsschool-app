@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { Feedback } from '@entities/feedback';
 import { Resume } from '@entities/resume';
 import { Student } from '@entities/student';
@@ -59,16 +60,12 @@ describe('OpportunitiesService', () => {
     vi.useRealTimers();
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getResumeByUuid', () => {
     it('loads resume by uuid then assembles full resume with visible courses filter', async () => {
-      const resume = { userId: 3, visibleCourses: [10, 20] } as Partial<Resume> as Resume;
-      const students = [{ id: 1 }, { id: 2 }] as Partial<Student>[] as Student[];
-      const gratitudes = [{ id: 9 }] as Partial<Feedback>[] as Feedback[];
-      const feedbacks = [{ id: 7 }] as Partial<StudentFeedback>[] as StudentFeedback[];
+      const resume = { userId: 3, visibleCourses: [10, 20] } as Resume;
+      const students = [{ id: 1 }, { id: 2 }] as Student[];
+      const gratitudes = [{ id: 9 }] as Feedback[];
+      const feedbacks = [{ id: 7 }] as StudentFeedback[];
 
       resumeRepository.findOneOrFail.mockResolvedValueOnce(resume);
       studentRepository.find.mockResolvedValueOnce(students);
@@ -95,7 +92,7 @@ describe('OpportunitiesService', () => {
     });
 
     it('does not apply course filter when visibleCourses is empty', async () => {
-      const resume = { userId: 3, visibleCourses: [] } as Partial<Resume> as Resume;
+      const resume = fromPartial<Resume>({ userId: 3, visibleCourses: [] });
       resumeRepository.findOneOrFail.mockResolvedValueOnce(resume);
       studentRepository.find.mockResolvedValueOnce([]);
       feedbackRepository.find.mockResolvedValueOnce([]);
@@ -110,7 +107,7 @@ describe('OpportunitiesService', () => {
     });
 
     it('returns empty students and gratitudes when resume has no userId', async () => {
-      const resume = { userId: null, visibleCourses: [] } as Partial<Resume> as Resume;
+      const resume = fromPartial<Resume>({ userId: null, visibleCourses: [] });
       resumeRepository.findOneOrFail.mockResolvedValueOnce(resume);
       studentFeedbackRepository.find.mockResolvedValueOnce([]);
 
@@ -139,10 +136,10 @@ describe('OpportunitiesService', () => {
     });
 
     it('assembles full resume without visible course filter (visibleCourseOnly=false)', async () => {
-      const resume = { userId: 42, visibleCourses: [10, 20] } as Partial<Resume> as Resume;
+      const resume = { userId: 42, visibleCourses: [10, 20] } as Resume;
       userRepository.findOneOrFail.mockResolvedValueOnce({ id: 42 });
       resumeRepository.findOne.mockResolvedValueOnce(resume);
-      studentRepository.find.mockResolvedValueOnce([{ id: 5 }] as Partial<Student>[] as Student[]);
+      studentRepository.find.mockResolvedValueOnce([{ id: 5 }] as Student[]);
       feedbackRepository.find.mockResolvedValueOnce([]);
       studentFeedbackRepository.find.mockResolvedValueOnce([]);
 
@@ -168,7 +165,7 @@ describe('OpportunitiesService', () => {
     });
 
     it('merges dto onto existing resume and saves', async () => {
-      const existing = { id: 1, githubId: 'john', name: 'Old', email: 'a@b.c' } as Partial<Resume> as Resume;
+      const existing = { id: 1, githubId: 'john', name: 'Old', email: 'a@b.c' } as Resume;
       resumeRepository.findOneBy.mockResolvedValueOnce(existing);
       resumeRepository.save.mockImplementationOnce(async (data: unknown) => data);
 
@@ -186,7 +183,7 @@ describe('OpportunitiesService', () => {
 
   describe('getApplicantResumes', () => {
     it('queries consented applicants with a non-null name', async () => {
-      const expected = [{ id: 1 }] as Partial<Resume>[] as Resume[];
+      const expected = [{ id: 1 }] as Resume[];
       const qb = {
         innerJoin: vi.fn().mockReturnThis(),
         where: vi.fn().mockReturnThis(),

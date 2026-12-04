@@ -1,4 +1,4 @@
-import { Readable } from 'stream';
+import { Readable } from 'node:stream';
 import { GetObjectCommand, S3 } from '@aws-sdk/client-s3';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -83,7 +83,7 @@ export class CertificationsService {
     return {
       userId: student.userId,
       notification: {
-        course: course,
+        course,
         publicId: data.publicId,
       },
     };
@@ -219,7 +219,7 @@ export class CertificationsService {
     return { requests, shortCircuit: false };
   }
 
-  public async requestCertificates(payload: object | object[]) {
+  public async requestCertificates<Payload extends object>(payload: Payload | Payload[]) {
     const { restApiUrl, restApiKey } = this.configService.awsServices;
     await lastValueFrom(
       this.httpService.post(`${restApiUrl}/certificate`, payload, {

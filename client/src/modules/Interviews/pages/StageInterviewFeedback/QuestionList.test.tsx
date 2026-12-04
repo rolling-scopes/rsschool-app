@@ -15,12 +15,12 @@ vi.mock('antd', async () => {
   const actual = (await vi.importActual('antd')) as typeof import('antd');
   const RealForm = actual.Form;
   const realUseWatch = RealForm.useWatch;
-  function useWatch(this: unknown, ...args: unknown[]) {
+  function useWatch(...args: Parameters<typeof realUseWatch>) {
     const opts = args[1] as { form?: import('antd').FormInstance } | undefined;
     if (opts?.form) {
       return opts.form.getFieldValue(args[0] as string | string[]);
     }
-    return (realUseWatch as (...a: unknown[]) => unknown).apply(this, args);
+    return realUseWatch(...args);
   }
   const Form = Object.create(
     Object.getPrototypeOf(RealForm),
@@ -65,34 +65,31 @@ function Harness({
   onFinish?: (v: unknown) => void;
   initialQuestions?: typeof baseQuestions;
 } = {}): ReactNode {
-  function Inner() {
-    const [form] = Form.useForm();
-    return (
-      <Form form={form} initialValues={{ [question.id]: initialQuestions }} onFinish={onFinish}>
-        <QuestionList form={form} question={question} stepId={stepId} />
-        <button type="submit">submit</button>
-      </Form>
-    );
-  }
-  return <Inner />;
+  const [form] = Form.useForm();
+  return (
+    <Form form={form} initialValues={{ [question.id]: initialQuestions }} onFinish={onFinish}>
+      <QuestionList form={form} question={question} stepId={stepId} />
+      <button type="submit">submit</button>
+    </Form>
+  );
 }
 
 describe('<QuestionList /> question picker + custom + remove', () => {
   it('hides "Add from list" when every example is already added', () => {
-    render(Harness({ question: makeQuestion({ examples: baseQuestions }) }));
+    render(<Harness question={makeQuestion({ examples: baseQuestions })} />);
     expect(screen.queryByRole('button', { name: /Add from list/i })).not.toBeInTheDocument();
     // The custom-question button is always available.
     expect(screen.getByRole('button', { name: /Custom question/i })).toBeInTheDocument();
   });
 
   it('labels the custom button "Custom task" on the Practice step', () => {
-    render(Harness({ stepId: FeedbackStepId.Practice }));
+    render(<Harness stepId={FeedbackStepId.Practice} />);
     expect(screen.getByRole('button', { name: /Custom task/i })).toBeInTheDocument();
   });
 
   it('opens the picker modal, validates an empty selection, then adds a pooled question', async () => {
     const user = setupUser();
-    render(Harness());
+    render(<Harness />);
 
     expect(screen.getByText('HTML/CSS question')).toBeInTheDocument();
     expect(screen.getByText('OOP question')).toBeInTheDocument();
@@ -123,7 +120,7 @@ describe('<QuestionList /> question picker + custom + remove', () => {
 
   it('cancels the picker modal without adding anything', async () => {
     const user = setupUser();
-    render(Harness());
+    render(<Harness />);
 
     await user.click(screen.getByRole('button', { name: /Add from list/i }));
     const dialog = await screen.findByRole('dialog');
@@ -135,7 +132,7 @@ describe('<QuestionList /> question picker + custom + remove', () => {
 
   it('adds a custom question (typed) as a new row and ignores blank input', async () => {
     const user = setupUser();
-    render(Harness());
+    render(<Harness />);
 
     await user.click(screen.getByRole('button', { name: /Custom question/i }));
     const input = await screen.findByPlaceholderText('Enter your question');
@@ -153,7 +150,7 @@ describe('<QuestionList /> question picker + custom + remove', () => {
 
   it('adds a custom question via Enter key (onPressEnter)', async () => {
     const user = setupUser();
-    render(Harness());
+    render(<Harness />);
 
     await user.click(screen.getByRole('button', { name: /Custom question/i }));
     const input = await screen.findByPlaceholderText('Enter your question');
@@ -165,7 +162,7 @@ describe('<QuestionList /> question picker + custom + remove', () => {
 
   it('cancels the custom-question card without adding', async () => {
     const user = setupUser();
-    render(Harness());
+    render(<Harness />);
 
     await user.click(screen.getByRole('button', { name: /Custom question/i }));
     await screen.findByPlaceholderText('Enter your question');
@@ -177,7 +174,7 @@ describe('<QuestionList /> question picker + custom + remove', () => {
 
   it('removes a question row (delete icon shown only when more than one row)', async () => {
     const user = setupUser();
-    render(Harness());
+    render(<Harness />);
 
     // Two rows → delete icons present.
     const deletes = document.querySelectorAll('.anticon-delete');
@@ -193,7 +190,7 @@ describe('<QuestionList /> question picker + custom + remove', () => {
   it('submits the rated question values through the form', async () => {
     const user = setupUser();
     const onFinish = vi.fn();
-    render(Harness({ onFinish }));
+    render(<Harness onFinish={onFinish} />);
 
     // Each row's Rate is `required`, so rate BOTH rows or validation blocks submit.
     const rates = document.querySelectorAll('.ant-rate');

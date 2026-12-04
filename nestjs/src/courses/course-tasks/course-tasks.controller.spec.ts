@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -8,7 +9,7 @@ import { CourseTasksService, Status } from './course-tasks.service';
 import { CourseTaskDetailedDto, CourseTaskDto } from './dto';
 
 // Minimal course-task shape satisfying the CourseTaskDto / CourseTaskDetailedDto constructors.
-const mockCourseTask = {
+const mockCourseTask = Object.assign(new CourseTask(), {
   id: 1,
   taskId: 10,
   type: 'jstask',
@@ -22,7 +23,7 @@ const mockCourseTask = {
   submitText: null,
   taskOwner: null,
   validations: null,
-  taskSolutions: null,
+  taskSolutions: [],
   task: {
     name: 'Task name',
     descriptionUrl: 'http://desc',
@@ -30,10 +31,10 @@ const mockCourseTask = {
     sourceGithubRepoUrl: 'http://src',
     attributes: {},
   },
-} as unknown as CourseTask;
+});
 
 function requestWithStudent(courseId: number, studentId?: number): CurrentRequest {
-  return { user: { courses: { [courseId]: studentId ? { studentId } : {} } } } as unknown as CurrentRequest;
+  return { user: { courses: { [courseId]: studentId ? { studentId } : {} } } } as CurrentRequest;
 }
 
 describe('CourseTasksController', () => {
@@ -64,10 +65,6 @@ describe('CourseTasksController', () => {
     service = module.get(CourseTasksService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getAll', () => {
     it('delegates with isStudent=true when the user is a student of the course', async () => {
       service.getAll.mockResolvedValue([mockCourseTask]);
@@ -91,7 +88,7 @@ describe('CourseTasksController', () => {
 
     it('treats a user without any entry for the course as a non-student', async () => {
       service.getAll.mockResolvedValue([]);
-      const req = { user: { courses: {} } } as unknown as CurrentRequest;
+      const req = { user: { courses: {} } } as CurrentRequest;
 
       await controller.getAll(req, 5);
 
@@ -151,7 +148,11 @@ describe('CourseTasksController', () => {
   describe('getAllExtended', () => {
     it('maps detailed service results to CourseTaskDetailedDto instances', async () => {
       service.getAllDetailed.mockResolvedValue([
-        { ...mockCourseTask, resultsCount: 0, interviewResultsCount: 0, stageInterviewResultsCount: 0 },
+        Object.assign(clone(mockCourseTask), {
+          resultsCount: 0,
+          interviewResultsCount: 0,
+          stageInterviewResultsCount: 0,
+        }),
       ]);
       const req = {} as CurrentRequest;
 

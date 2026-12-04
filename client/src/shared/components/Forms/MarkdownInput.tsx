@@ -5,18 +5,19 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 type Props = {
-  historicalCommentSelected: string;
+  historicalCommentSelected?: string;
 };
 
 export default function MarkdownInput({ historicalCommentSelected }: Props) {
   const [previewVisible, setPreviewVisible] = useState(false);
-  const [text, setText] = useState('');
+  const form = Form.useFormInstance<{ comment: string }>();
+  const text = Form.useWatch('comment', form) ?? '';
 
   useEffect(() => {
-    if (historicalCommentSelected !== '') {
-      setText(historicalCommentSelected);
+    if (historicalCommentSelected) {
+      form.setFieldValue('comment', historicalCommentSelected);
     }
-  }, [historicalCommentSelected]);
+  }, [historicalCommentSelected, form]);
 
   const toggleView = () => {
     setPreviewVisible(!previewVisible);
@@ -24,7 +25,6 @@ export default function MarkdownInput({ historicalCommentSelected }: Props) {
 
   const resetText = () => {
     setPreviewVisible(false);
-    setText('');
   };
 
   const renderComment = () => {
@@ -40,6 +40,7 @@ export default function MarkdownInput({ historicalCommentSelected }: Props) {
       <a
         target="_blank"
         href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
+        rel="noreferrer"
       >
         About markdown
       </a>
@@ -55,7 +56,7 @@ export default function MarkdownInput({ historicalCommentSelected }: Props) {
           rules={[{ required: true, message: 'Please leave a detailed comment', min: 30 }]}
           onReset={resetText}
         >
-          <Input.TextArea onChange={({ currentTarget: { value } }) => setText(value)} rows={5} />
+          <Input.TextArea rows={5} />
         </Form.Item>
         <Button onClick={toggleView}>Preview</Button> {link}
       </div>

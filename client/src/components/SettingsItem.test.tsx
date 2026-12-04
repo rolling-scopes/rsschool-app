@@ -35,7 +35,14 @@ describe('SettingsItem', () => {
       <SettingsItem
         header="With actions"
         IconComponent={Icon}
-        actions={[<button key="a">Save</button>, <button key="b">Reset</button>]}
+        actions={[
+          <button type="button" key="a">
+            Save
+          </button>,
+          <button type="button" key="b">
+            Reset
+          </button>,
+        ]}
       >
         <div>body</div>
       </SettingsItem>,

@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
+import { message } from 'antd';
 import { useRouter } from 'next/navigation';
 import DevToolsUsers from './DevToolsUsers';
 
@@ -52,8 +53,8 @@ describe('DevToolsUsers', () => {
     expect(push).toHaveBeenCalledWith('/api/v2/auth/github/login');
   });
 
-  it('logs an error and does not redirect when login fails', async () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('shows an error and does not redirect when login fails', async () => {
+    const errorSpy = vi.spyOn(message, 'error');
     getDevUserLogin.mockRejectedValueOnce(new Error('nope'));
     const user = setupUser();
     render(<DevToolsUsers />);
@@ -61,13 +62,13 @@ describe('DevToolsUsers', () => {
     await screen.findByText('alice');
     await user.click(getLoginButton('alice'));
 
-    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith('Failed to login user'));
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith('Failed to log in.'));
     expect(push).not.toHaveBeenCalled();
     errorSpy.mockRestore();
   });
 
   it('handles a rejected users fetch gracefully', async () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(message, 'error');
     getDevUsers.mockRejectedValueOnce(new Error('fetch failed'));
     render(<DevToolsUsers />);
 

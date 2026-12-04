@@ -23,7 +23,7 @@ vi.mock('@client/services/course', () => ({
 // StudentSearch is a remote-search Select; stub with a button that emits a value.
 vi.mock('@client/shared/components/StudentSearch', () => ({
   StudentSearch: ({ onChange }: { onChange: (v: string) => void }) => (
-    <button data-testid="pick-student" onClick={() => onChange('student-1')}>
+    <button type="button" data-testid="pick-student" onClick={() => onChange('student-1')}>
       pick student
     </button>
   ),

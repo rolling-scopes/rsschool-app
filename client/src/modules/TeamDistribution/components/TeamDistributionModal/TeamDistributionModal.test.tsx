@@ -8,17 +8,18 @@ const { updateTeamDistribution, createTeamDistribution } = vi.hoisted(() => ({
   updateTeamDistribution: vi.fn(),
   createTeamDistribution: vi.fn(),
 }));
+function MockTeamDistributionApi() {
+  return { updateTeamDistribution, createTeamDistribution };
+}
+
 vi.mock('@client/api', () => ({
-  TeamDistributionApi: function TeamDistributionApi() {
-    return { updateTeamDistribution, createTeamDistribution };
-  },
+  TeamDistributionApi: MockTeamDistributionApi,
 }));
 
 // DatePicker.RangePicker is a brittle widget in jsdom — stub it with a button that
 // emits a fixed [start, end] dayjs range through the onChange that Form.Item injects.
-vi.mock('antd', async () => {
-  const antd = await vi.importActual<typeof import('antd')>('antd');
-  const RangePicker = (props: { onChange?: (range: [dayjs.Dayjs, dayjs.Dayjs]) => void }) => (
+function RangePicker(props: { onChange?: (range: [dayjs.Dayjs, dayjs.Dayjs]) => void }) {
+  return (
     <button
       type="button"
       data-testid="range-picker"
@@ -27,6 +28,11 @@ vi.mock('antd', async () => {
       pick range
     </button>
   );
+}
+
+vi.mock('antd', async () => {
+  const antd = await vi.importActual<typeof import('antd')>('antd');
+
   const DatePicker = Object.assign((props: unknown) => <antd.DatePicker {...(props as object)} />, {
     ...antd.DatePicker,
     RangePicker,

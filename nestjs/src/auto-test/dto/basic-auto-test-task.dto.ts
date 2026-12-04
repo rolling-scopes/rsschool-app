@@ -5,14 +5,14 @@ export class BasicAutoTestTaskDto {
   constructor(task: Task) {
     this.id = task.id;
     this.name = task.name;
-    this.maxAttemptsNumber = isNaN(task?.attributes?.public?.maxAttemptsNumber)
+    this.maxAttemptsNumber = Number.isNaN(Number(task?.attributes?.public?.maxAttemptsNumber))
       ? null
       : Number(task?.attributes?.public?.maxAttemptsNumber);
-    this.numberOfQuestions = isNaN(task?.attributes?.public?.numberOfQuestions)
+    this.numberOfQuestions = Number.isNaN(Number(task?.attributes?.public?.numberOfQuestions))
       ? null
       : Number(task?.attributes?.public?.numberOfQuestions);
     this.strictAttemptsMode = !!task?.attributes?.public?.strictAttemptsMode;
-    this.thresholdPercentage = isNaN(task?.attributes?.public?.tresholdPercentage)
+    this.thresholdPercentage = Number.isNaN(Number(task?.attributes?.public?.tresholdPercentage))
       ? null
       : Number(task?.attributes?.public?.tresholdPercentage);
   }

@@ -14,7 +14,7 @@ import { Session } from '@client/components/withSession';
 import { Course } from '@client/services/models';
 import { isStudent, isAdmin, isMentor, isCourseManager, isActiveStudent, isDementor } from '@client/domain/user';
 import { getAutoTestRoute } from '@client/services/routes';
-import { MenuProps } from 'antd';
+
 import Router from 'next/router';
 import CalendarOutlined from '@ant-design/icons/CalendarOutlined';
 
@@ -139,31 +139,45 @@ const links: LinkData[] = [
 
 export function getCourseLinks(session: Session, activeCourse: Course | null): LinkRenderData[] {
   return activeCourse
-    ? links
-        .filter(
-          route =>
+    ? links.flatMap(route => {
+        if (
+          !(
             isAdmin(session) ||
-            (route.access(session, activeCourse.id) && (route.courseAccess?.(session, activeCourse) ?? true)),
-        )
-        .map(({ name, icon, getUrl }) => ({ name, icon, url: getUrl(activeCourse) }))
+            (route.access(session, activeCourse.id) && (route.courseAccess?.(session, activeCourse) ?? true))
+          )
+        ) {
+          return [];
+        }
+        const { name, icon, getUrl } = route;
+        return [{ name, icon, url: getUrl(activeCourse) }];
+      })
     : [];
 }
 
-export function getNavigationItems(session: Session, activeCourse: Course | null): MenuProps['items'] {
-  if (!activeCourse || !activeCourse.id) return [];
+export function getNavigationItems(session: Session, activeCourse: Course | null) {
+  if (!activeCourse || !activeCourse.id) {
+    return [];
+  }
 
   return activeCourse
-    ? links
-        .filter(
-          route =>
+    ? links.flatMap(route => {
+        if (
+          !(
             isAdmin(session) ||
-            (route.access(session, activeCourse.id) && (route.courseAccess?.(session, activeCourse) ?? true)),
-        )
-        .map(({ name, icon, getUrl }) => ({
-          label: name,
-          icon,
-          key: getUrl(activeCourse),
-          onClick: () => Router.push(getUrl(activeCourse)),
-        }))
+            (route.access(session, activeCourse.id) && (route.courseAccess?.(session, activeCourse) ?? true))
+          )
+        ) {
+          return [];
+        }
+        const { name, icon, getUrl } = route;
+        return [
+          {
+            label: name,
+            icon,
+            key: getUrl(activeCourse),
+            onClick: () => Router.push(getUrl(activeCourse)),
+          },
+        ];
+      })
     : [];
 }

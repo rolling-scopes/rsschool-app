@@ -14,7 +14,4 @@ export const EVENT_TYPES: { id: CourseEventDtoTypeEnum; name: string }[] = [
   { name: 'Cross-Check deadline', id: CourseEventDtoTypeEnum.CrossCheckDeadline },
 ];
 
-export const EVENT_TYPES_MAP = EVENT_TYPES.reduce(
-  (acc, { id, name }) => ({ ...acc, [id]: name }),
-  {} as Record<string, string>,
-);
+export const EVENT_TYPES_MAP = Object.fromEntries(EVENT_TYPES.map(({ id, name }) => [id, name]));

@@ -5,9 +5,9 @@ import { MentorsCountriesCard } from './MentorsCountriesCard';
 import { Colors } from '../../data';
 
 vi.mock('next/dynamic', () => ({
-  default: (loader: () => Promise<{ default: (p: Record<string, unknown>) => ReactNode }>) => {
-    const Lazy = (props: Record<string, unknown>) => {
-      const [Comp, setComp] = useState<((p: Record<string, unknown>) => ReactNode) | null>(null);
+  default: <Props extends object>(loader: () => Promise<{ default: (p: Props) => ReactNode }>) => {
+    const Lazy = (props: Props) => {
+      const [Comp, setComp] = useState<((p: Props) => ReactNode) | null>(null);
       useEffect(() => {
         loader().then(m => setComp(() => m.default));
       }, []);

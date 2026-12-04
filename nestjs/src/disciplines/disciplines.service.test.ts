@@ -5,9 +5,9 @@ import { Discipline } from '@entities/discipline';
 import { CreateDisciplineDto, UpdateDisciplineDto } from './dto';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-const mockDiscipline = {
+const mockDiscipline = Object.assign(new Discipline(), {
   foo: 'bar',
-} as unknown as Discipline;
+});
 
 const mockFindResponse = [mockDiscipline, mockDiscipline];
 const mockFindOneByResponse = mockDiscipline;

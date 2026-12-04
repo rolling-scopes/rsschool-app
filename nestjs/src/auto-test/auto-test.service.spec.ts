@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { Task, TaskType } from '@entities/task';
 import { AutoTestService } from './auto-test.service';
 
-const mockTask = { id: 1, name: 'Self education task' } as Partial<Task> as Task;
+const mockTask = Object.assign(new Task(), { id: 1, name: 'Self education task' });
 
 describe('AutoTestService', () => {
   let service: AutoTestService;
@@ -27,10 +27,6 @@ describe('AutoTestService', () => {
 
     service = module.get(AutoTestService);
     repository = module.get(getRepositoryToken(Task));
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
   });
 
   describe('getAll', () => {

@@ -53,9 +53,15 @@ export default defineComponent({
       const tags = this.$refs.tags as TagCloudElement;
       const sorting = this.$refs.sorting as SortingListElement;
 
-      if (search) search.clearSearchText();
-      if (tags) tags.clearSelected();
-      if (sorting) sorting.clearSorting();
+      if (search) {
+        search.clearSearchText();
+      }
+      if (tags) {
+        tags.clearSelected();
+      }
+      if (sorting) {
+        sorting.clearSorting();
+      }
 
       this.$emit('clearAll');
     },

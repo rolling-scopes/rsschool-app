@@ -16,7 +16,7 @@ export class StudentSummaryDto {
     this.results = studentSummary.results ?? [];
     this.isActive = studentSummary.isActive;
     this.mentor = studentSummary.mentor;
-    this.rank = studentSummary.rank ?? 999999;
+    this.rank = studentSummary.rank ?? 999_999;
   }
 
   @ApiProperty()

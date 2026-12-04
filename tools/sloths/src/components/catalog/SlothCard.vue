@@ -68,7 +68,9 @@ export default defineComponent({
     },
 
     pageName(): string {
-      if (this.isDownload) return 'download';
+      if (this.isDownload) {
+        return 'download';
+      }
       return 'catalog';
     },
 

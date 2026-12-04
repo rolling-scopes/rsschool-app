@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useState } from 'react';
+import { ChangeEvent, useState } from 'react';
 import { Typography, Input } from 'antd';
 import InfoCircleOutlined from '@ant-design/icons/InfoCircleOutlined';
 import { UpdateProfileInfoDto } from '@client/api';
@@ -16,7 +16,6 @@ type Props = {
 const AboutCard = ({ isEditingModeEnabled, data, updateProfile }: Props) => {
   const [displayValue, setDisplayValue] = useState(data);
   const [value, setValue] = useState(displayValue);
-  const [isSaveDisabled, setIsSaveDisabled] = useState(true);
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setValue(e.target.value);
@@ -35,11 +34,7 @@ const AboutCard = ({ isEditingModeEnabled, data, updateProfile }: Props) => {
     setValue(displayValue);
   };
 
-  useEffect(() => {
-    const readyToUpdate = displayValue !== value;
-
-    setIsSaveDisabled(!readyToUpdate);
-  }, [displayValue, value]);
+  const isSaveDisabled = displayValue === value;
 
   return (
     <CommonCardWithSettingsModal

@@ -6,11 +6,11 @@ import { Contributor } from '@entities/contributor';
 import { ContributorsService } from './contributors.service';
 import { CreateContributorDto, UpdateContributorDto } from './dto';
 
-const mockContributor = {
+const mockContributor = Object.assign(new Contributor(), {
   id: 1,
   description: 'Core maintainer',
   user: { id: 11, githubId: 'john-doe', firstName: 'John', lastName: 'Doe' },
-} as Partial<Contributor> as Contributor;
+});
 
 describe('ContributorsService', () => {
   let service: ContributorsService;
@@ -35,10 +35,6 @@ describe('ContributorsService', () => {
 
     service = module.get<ContributorsService>(ContributorsService);
     repository = module.get(getRepositoryToken(Contributor));
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
   });
 
   describe('getAll', () => {

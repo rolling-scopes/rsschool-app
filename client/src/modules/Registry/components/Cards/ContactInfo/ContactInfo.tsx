@@ -15,7 +15,8 @@ const CardTitle = (
   <Space orientation="vertical" size={0}>
     <Title level={5}>{CARD_TITLES.contactInfo}</Title>
     <Text type="secondary" style={{ whiteSpace: 'normal' }}>
-      Information will be shown to students so they can contact you. Indicate only the data that you're willing to share
+      Information will be shown to students so they can contact you. Indicate only the data that you&apos;re willing to
+      share
     </Text>
   </Space>
 );
@@ -33,7 +34,7 @@ export function ContactInfo() {
             title={
               <span>
                 Subscribe to our{' '}
-                <a href={RSSCHOOL_BOT_LINK} target="_blank">
+                <a href={RSSCHOOL_BOT_LINK} target="_blank" rel="noreferrer">
                   Telegram-bot
                 </a>{' '}
                 to keep in touch with us.

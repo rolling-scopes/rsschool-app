@@ -10,10 +10,10 @@ type Props = {
   onDelete: (id: number) => void;
 };
 
-const rolesColors: Record<string, string> = {
-  supervisor: 'purple',
-  manager: 'volcano',
-};
+const rolesColors = new Map([
+  ['supervisor', 'purple'],
+  ['manager', 'volcano'],
+]);
 
 export function UserGroupsTable({ data, onEdit, onDelete }: Props) {
   return (
@@ -42,7 +42,7 @@ function getColumns(handleEditItem: (record: UserGroupDto) => void, handleDelete
     {
       title: 'Users',
       dataIndex: 'users',
-      render: (_: any, record: UserGroupDto) => (
+      render: (_: unknown, record: UserGroupDto) => (
         <div>
           {record.users.map((user, index, array) => (
             <div key={user.id} style={{ display: 'flex', marginBottom: index < array.length - 1 ? 10 : 0 }}>
@@ -56,10 +56,10 @@ function getColumns(handleEditItem: (record: UserGroupDto) => void, handleDelete
     {
       title: 'Roles',
       dataIndex: 'roles',
-      render: (_: any, record: UserGroupDto) => (
+      render: (_: unknown, record: UserGroupDto) => (
         <div>
           {record.roles.map(role => (
-            <Tag color={rolesColors[role]} key={role}>
+            <Tag color={rolesColors.get(role)} key={role}>
               {role}
             </Tag>
           ))}
@@ -69,7 +69,7 @@ function getColumns(handleEditItem: (record: UserGroupDto) => void, handleDelete
     {
       title: 'Actions',
       dataIndex: 'actions',
-      render: (_: any, record: UserGroupDto) => (
+      render: (_: unknown, record: UserGroupDto) => (
         <>
           <span>
             <Typography.Link onClick={() => handleEditItem(record)}>Edit</Typography.Link>{' '}

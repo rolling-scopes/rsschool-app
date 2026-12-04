@@ -25,9 +25,9 @@ const enum EditCvForms {
 // holders per case to drive the valid vs. invalid-fields branches.
 const { formInstances } = vi.hoisted(() => ({
   formInstances: {
-    user: { getFieldsError: () => [], getFieldsValue: () => ({}) } as Record<string, unknown>,
-    contacts: { getFieldsError: () => [], getFieldsValue: () => ({}) } as Record<string, unknown>,
-    visibleCourses: { getFieldsError: () => [], getFieldsValue: () => ({}) } as Record<string, unknown>,
+    user: { getFieldsError: (): { name: string[]; errors: string[] }[] => [], getFieldsValue: () => ({}) },
+    contacts: { getFieldsError: () => [], getFieldsValue: () => ({}) },
+    visibleCourses: { getFieldsError: () => [], getFieldsValue: () => ({}) },
   },
 }));
 
@@ -194,7 +194,7 @@ describe('EditCV', () => {
         userData={null}
         switchView={mockSwitchView}
         onUpdateResume={mockOnUpdateResume}
-        visibleCourses={null as unknown as number[]}
+        visibleCourses={null}
         courses={null}
       />,
     );

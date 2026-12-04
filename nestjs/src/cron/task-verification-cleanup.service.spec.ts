@@ -4,7 +4,7 @@ import { TaskVerificationCleanupService } from './task-verification-cleanup.serv
 describe('TaskVerificationCleanupService.cancelPendingTasks', () => {
   it('cancels pending verifications older than 1 hour via a single UPDATE', async () => {
     const execute = vi.fn().mockResolvedValue({ affected: 3 });
-    const qb: Record<string, unknown> = {};
+    const qb: Record<string, ReturnType<typeof vi.fn>> = {};
     qb.update = vi.fn(() => qb);
     qb.set = vi.fn(() => qb);
     qb.where = vi.fn(() => qb);

@@ -1,4 +1,3 @@
-/* eslint-disable testing-library/no-node-access -- header cells are resolved via .closest('th') */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { CourseDto, UserStudentDto } from '@client/api';
@@ -48,14 +47,15 @@ function makeProps(overrides: Partial<Parameters<typeof StudentsTable>[0]> = {})
   } as Parameters<typeof StudentsTable>[0];
 }
 
+function headerCell(title: string) {
+  return screen.getAllByText(title)[0]!.closest('th')!;
+}
+
 describe('<StudentsTable />', () => {
   beforeEach(() => vi.clearAllMocks());
 
   // With scroll={{ y }} antd renders a duplicate (sticky) header, so each column
   // title text appears more than once. Resolve a header cell by title text.
-  function headerCell(title: string) {
-    return screen.getAllByText(title)[0]!.closest('th')!;
-  }
 
   it('collapses more than three courses into a "+N more" overflow tag', () => {
     const manyCourses = [

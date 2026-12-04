@@ -32,18 +32,19 @@ export function useGoogleMapsPlaces(location: Location | null) {
   /**
    * Poll until Google Maps API is loaded or 30 seconds have passed
    */
-  const stopPolling = useInterval(() => {
-    elapsedRef.current += POLLING_INTERVAL_MS;
+  useInterval(
+    () => {
+      elapsedRef.current += POLLING_INTERVAL_MS;
 
-    if ('google' in window) {
-      setInitialized(true);
-      init();
-      stopPolling();
-    } else if (elapsedRef.current >= MAX_POLLING_TIME_MS) {
-      stopPolling();
-      setError(new Error('Google Maps API is not loaded'));
-    }
-  }, POLLING_INTERVAL_MS);
+      if ('google' in window) {
+        setInitialized(true);
+        init();
+      } else if (elapsedRef.current >= MAX_POLLING_TIME_MS) {
+        setError(new Error('Google Maps API is not loaded'));
+      }
+    },
+    initialized || error ? undefined : POLLING_INTERVAL_MS,
+  );
 
   return { value, data, loading, setValue, initialized, error };
 }

@@ -1,10 +1,6 @@
 import { filterLogin } from './text-utils';
 
 describe('filterLogin', () => {
-  it('Should be an instance of Function', () => {
-    expect(filterLogin).toBeInstanceOf(Function);
-  });
-
   it('Should return clear login if login were passed', () => {
     expect(filterLogin('mikhama/')).toBe('mikhama');
     expect(filterLogin('mikhama')).toBe('mikhama');

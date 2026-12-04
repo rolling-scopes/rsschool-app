@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { useRouter } from 'next/router';
+
 import { InterviewFeedback } from './index';
 import type { FeedbackProps } from '../../data/getInterviewData';
 
@@ -15,10 +15,12 @@ const { postStudentInterviewResult } = vi.hoisted(() => ({
   postStudentInterviewResult: vi.fn(),
 }));
 
+function MockCourseService() {
+  return { postStudentInterviewResult };
+}
+
 vi.mock('@client/services/course', () => ({
-  CourseService: function CourseService() {
-    return { postStudentInterviewResult };
-  },
+  CourseService: MockCourseService,
 }));
 
 // Replace the large real interview templates with a tiny, deterministic one. This keeps the
@@ -78,7 +80,8 @@ vi.mock('@client/shared/components/PageLayout', () => ({
   ),
 }));
 
-const back = (useRouter() as unknown as { back: ReturnType<typeof vi.fn> }).back;
+const back = vi.hoisted(() => vi.fn());
+vi.mock('next/router', () => ({ useRouter: () => ({ back }) }));
 
 function makeProps(overrides: Partial<FeedbackProps> = {}): FeedbackProps {
   return {
@@ -212,7 +215,7 @@ describe('<InterviewFeedback />', () => {
   });
 
   it('renders the student avatar without a githubId (nullish coalescing fallback)', () => {
-    render(<InterviewFeedback {...makeProps({ githubId: undefined as unknown as string })} />);
+    render(<InterviewFeedback {...makeProps({ githubId: undefined })} />);
 
     // GithubAvatar receives `githubId ?? undefined` → the mock renders an empty avatar.
     expect(screen.getByTestId('avatar')).toHaveTextContent('');

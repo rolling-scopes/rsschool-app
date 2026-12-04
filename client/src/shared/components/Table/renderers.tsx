@@ -31,7 +31,9 @@ export function dateUtcRenderer(value: string | null) {
 }
 
 export function crossCheckDateRenderer(value: string | null, { checker }: { checker: CheckerEnum }) {
-  if (checker !== CheckerEnum.CrossCheck) return 'N/A';
+  if (checker !== CheckerEnum.CrossCheck) {
+    return 'N/A';
+  }
   return value ? dayjs(value).tz('UTC').format('YYYY-MM-DD') : 'Not Set';
 }
 
@@ -49,8 +51,8 @@ export function timeRenderer(value: string) {
   return value ? dayjs(value, 'HH:mm:ssZ').format('HH:mm') : '';
 }
 
-export function dateTimeRenderer(value: string | null) {
-  return value ? dayjs(value).format('YYYY-MM-DD HH:mm') : '';
+export function dateTimeRenderer(value: string | number | null | undefined) {
+  return value != null && value !== '' ? dayjs(value).format('YYYY-MM-DD HH:mm') : '';
 }
 
 export function shortDateTimeRenderer(value: string) {
@@ -157,21 +159,25 @@ const getUrlIcon = (url: string) => {
 export const urlRenderer = (url: string) =>
   !!url && (
     <Tooltip placement="topLeft" title={url}>
-      <a target="_blank" href={url}>
+      <a target="_blank" href={url} rel="noreferrer">
         {getUrlIcon(url)}
       </a>
     </Tooltip>
   );
 
 export const weightRenderer = (weight: number | null) => {
-  if (weight === null) return null;
+  if (weight === null) {
+    return null;
+  }
 
   return <Text>×{+weight.toFixed(2)}</Text>;
 };
 
 export const scoreRenderer = (item: CourseScheduleItemDto) => {
   const { maxScore, score } = item;
-  if (maxScore == null) return null;
+  if (maxScore == null) {
+    return null;
+  }
 
   return (
     <Text>
@@ -181,7 +187,9 @@ export const scoreRenderer = (item: CourseScheduleItemDto) => {
 };
 
 export const renderTask = (name: string, descriptionUrl: string | null) => {
-  if (!descriptionUrl) return name;
+  if (!descriptionUrl) {
+    return name;
+  }
 
   return (
     <Link target="_blank" href={descriptionUrl}>
@@ -192,7 +200,7 @@ export const renderTask = (name: string, descriptionUrl: string | null) => {
 
 export const coloredDateRenderer = (timeZone: string, format: string, date: 'start' | 'end', infoText: string) => {
   const now = dayjs().utc();
-  return (value: string, { startDate, endDate, score, tag }: CourseScheduleItemDto) => {
+  return function renderColoredDate(value: string, { startDate, endDate, score, tag }: CourseScheduleItemDto) {
     let color: BaseType | undefined = undefined;
     const start = dayjs.utc(startDate);
     const end = dayjs.utc(endDate);
@@ -202,14 +210,19 @@ export const coloredDateRenderer = (timeZone: string, format: string, date: 'sta
     const isDeadlineMissed = now >= end && end.diff(now, 'hours') >= -24 && !score;
     const isPast = now > end || score;
 
-    if (isDeadlineSoon && date === 'end') color = 'warning';
-    else if (isCurrent && date === 'start') color = 'success';
-    else if (isDeadlineMissed && date === 'end') color = 'danger';
-    else if (isPast) color = 'secondary';
+    if (isDeadlineSoon && date === 'end') {
+      color = 'warning';
+    } else if (isCurrent && date === 'start') {
+      color = 'success';
+    } else if (isDeadlineMissed && date === 'end') {
+      color = 'danger';
+    } else if (isPast) {
+      color = 'secondary';
+    }
 
     const text = dateWithTimeZoneRenderer(timeZone, format)(value);
 
-    if (tag == CourseScheduleItemDtoTagEnum.SelfStudy) {
+    if (tag === CourseScheduleItemDtoTagEnum.SelfStudy) {
       return (
         <Text type={color}>
           {text}

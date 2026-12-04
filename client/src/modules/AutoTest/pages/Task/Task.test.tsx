@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactNode, createContext } from 'react';
@@ -45,7 +46,7 @@ vi.mock('@client/modules/AutoTest/hooks', () => ({
   }),
 }));
 
-const courseTask: CourseTaskVerifications = {
+const courseTask: CourseTaskVerifications = fromPartial<CourseTaskVerifications>({
   id: 7,
   name: 'My Auto Test',
   type: CourseTaskDetailedDtoTypeEnum.Jstask,
@@ -59,9 +60,9 @@ const courseTask: CourseTaskVerifications = {
   maxScore: 100,
   verifications: [],
   publicAttributes: { maxAttemptsNumber: 2 },
-} as unknown as CourseTaskVerifications;
+});
 
-function setupVerifications(overrides: Record<string, unknown> = {}) {
+function setupVerifications<Overrides extends object>(overrides?: Overrides) {
   useCourseTaskVerifications.mockReturnValue({
     loading: false,
     tasks: [courseTask],

@@ -8,7 +8,7 @@ import { StudentsService } from '../students';
 
 // Chained QueryBuilder mock with a configurable terminal (getRawMany).
 function createQb(rows: unknown[]) {
-  const qb: Record<string, unknown> = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const m of ['leftJoinAndSelect', 'where', 'andWhere', 'select']) {
     qb[m] = vi.fn(() => qb);
   }

@@ -10,7 +10,9 @@ type Props = {
 };
 
 export function CrossCheckCriteria({ criteria }: Props) {
-  if (!criteria?.length) return null;
+  if (!criteria?.length) {
+    return null;
+  }
   const penaltyData = criteria.filter(
     criteriaItem => criteriaItem.type.toLocaleLowerCase() === TaskType.Penalty && criteriaItem.point,
   );

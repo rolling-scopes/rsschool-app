@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { Form } from 'antd';
 import { ReactNode } from 'react';
@@ -20,11 +21,7 @@ vi.mock('./QuestionList', () => ({
 
 // Helper: render a single FormItem inside a real antd Form so antd injects value/onChange
 // and runs validation. The caller owns the `onFinish` spy so we can assert submitted values.
-function renderItem(
-  item: StepFormItem,
-  onFinish: ReturnType<typeof vi.fn>,
-  initialValues: Record<string, unknown> = {},
-) {
+function renderItem(item: StepFormItem, onFinish: ReturnType<typeof vi.fn>, initialValues: JsonObject = {}) {
   render(
     <Form onFinish={onFinish} initialValues={initialValues}>
       <FormItem item={item} form={undefined as never} stepId={FeedbackStepId.Introduction} />
@@ -200,7 +197,8 @@ describe('FormItem branches', () => {
     render(
       <Form>
         <FormItem
-          item={{ id: 'x', title: 'x', type: 'totally-unknown' } as unknown as StepFormItem}
+          // @ts-expect-error A newer template can contain an unknown item type
+          item={{ id: 'x', title: 'x', type: 'totally-unknown' }}
           form={undefined as never}
           stepId={FeedbackStepId.Theory}
         />
@@ -214,12 +212,12 @@ describe('FormItem branches', () => {
 });
 
 // The Radio branch wires a NestedRadio child that needs a live form instance.
-describe('FormItem Radio + nested conditional (real form)', () => {
-  function RadioHarness({ children }: { children: (form: ReturnType<typeof Form.useForm>[0]) => ReactNode }) {
-    const [form] = Form.useForm();
-    return <Form form={form}>{children(form)}</Form>;
-  }
+function RadioHarness({ children }: { children: (form: ReturnType<typeof Form.useForm>[0]) => ReactNode }) {
+  const [form] = Form.useForm();
+  return <Form form={form}>{children(form)}</Form>;
+}
 
+describe('FormItem Radio + nested conditional (real form)', () => {
   const radioItem: StepFormItem = {
     id: 'interviewResult',
     type: InputType.Radio,
@@ -263,19 +261,19 @@ describe('FormItem Radio + nested conditional (real form)', () => {
 
 // StepForm wires the initial-values derivation (getInitialQuestions): an Input item with a
 // defaultValue should pre-fill, and Back/Next labels depend on isFirst/isLast.
-describe('<StepForm /> initial values + navigation labels', () => {
-  function makeStep(items: StepFormItem[], values?: FeedbackStep['values']): FeedbackStep {
-    return {
-      id: FeedbackStepId.Decision,
-      title: 'Mentor decision',
-      description: 'desc',
-      stepperDescription: 'stepper',
-      items,
-      isCompleted: false,
-      values,
-    };
-  }
+function makeStep(items: StepFormItem[], values?: FeedbackStep['values']): FeedbackStep {
+  return {
+    id: FeedbackStepId.Decision,
+    title: 'Mentor decision',
+    description: 'desc',
+    stepperDescription: 'stepper',
+    items,
+    isCompleted: false,
+    values,
+  };
+}
 
+describe('<StepForm /> initial values + navigation labels', () => {
   it('pre-fills an Input item from its defaultValue when the step has no saved values', () => {
     const step = makeStep([
       {
@@ -357,45 +355,47 @@ describe('<StepForm /> initial values + navigation labels', () => {
 
     await user.type(screen.getByPlaceholderText('type here'), 'x');
     await waitFor(() => expect(onValuesChange).toHaveBeenCalled());
-    const [, allValues] = onValuesChange.mock.calls.at(-1) as [unknown, Record<string, unknown>];
+    const [, allValues] = onValuesChange.mock.calls.at(-1) as [unknown, JsonObject];
     expect(allValues).toMatchObject({ comment: 'x' });
   });
 });
 
 // A focused check that nested options live in the same group as their parent.
+function Harness() {
+  const [form] = Form.useForm();
+  return (
+    <Form form={form}>
+      <FormItem
+        item={{
+          id: 'interviewResult',
+          type: InputType.Radio,
+          title: 'Show up?',
+          required: true,
+          options: [
+            {
+              id: 'missed',
+              title: 'No, failed.',
+              options: [{ id: 'reason', title: 'Has a reason.' }],
+            },
+          ],
+        }}
+        form={form}
+        stepId={FeedbackStepId.Introduction}
+      />
+    </Form>
+  );
+}
+
 describe('FormItem Radio nested group structure', () => {
   it('nests sub-options under the selected parent', async () => {
     const user = setupUser();
-    function Harness() {
-      const [form] = Form.useForm();
-      return (
-        <Form form={form}>
-          <FormItem
-            item={{
-              id: 'interviewResult',
-              type: InputType.Radio,
-              title: 'Show up?',
-              required: true,
-              options: [
-                {
-                  id: 'missed',
-                  title: 'No, failed.',
-                  options: [{ id: 'reason', title: 'Has a reason.' }],
-                },
-              ],
-            }}
-            form={form}
-            stepId={FeedbackStepId.Introduction}
-          />
-        </Form>
-      );
-    }
+
     render(<Harness />);
 
     await user.click(getRadio('No, failed.'));
     const groups = screen.getAllByRole('radiogroup');
     // Outer group + the revealed nested group.
     expect(groups.length).toBeGreaterThanOrEqual(2);
-    expect(within(groups[groups.length - 1]).getByRole('radio', { name: 'Has a reason.' })).toBeInTheDocument();
+    expect(within(groups.at(-1)).getByRole('radio', { name: 'Has a reason.' })).toBeInTheDocument();
   });
 });

@@ -40,21 +40,27 @@ const { getAlerts, getMentor, getAllCourses } = vi.hoisted(() => ({
   getAllCourses: vi.fn(),
 }));
 
+function MockAlertsApi() {
+  return { getAlerts };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  AlertsApi: function AlertsApi() {
-    return { getAlerts };
-  },
+  AlertsApi: MockAlertsApi,
 }));
+function MockMentorRegistryService() {
+  return { getMentor };
+}
+
 vi.mock('@client/services/mentorRegistry', () => ({
-  MentorRegistryService: function MentorRegistryService() {
-    return { getMentor };
-  },
+  MentorRegistryService: MockMentorRegistryService,
 }));
+function MockCoursesService() {
+  return { getCourses: getAllCourses };
+}
+
 vi.mock('@client/services/courses', () => ({
-  CoursesService: function CoursesService() {
-    return { getCourses: getAllCourses };
-  },
+  CoursesService: MockCoursesService,
 }));
 
 // --- Helpers ---------------------------------------------------------------
@@ -83,7 +89,7 @@ function setContext({ course, courses = [] }: { course: Course | null; courses?:
     courses,
     setCourse,
     refresh: vi.fn(),
-  } as any);
+  });
 }
 
 function renderHome(session: Session = makeSession()) {
@@ -141,14 +147,14 @@ describe('<HomePage />', () => {
 
   it('shows the admin sider for a power user', async () => {
     setContext({ course: makeCourse(), courses: [makeCourse()] });
-    renderHome(makeSession({ githubId: 'mgr', courses: { 1: { roles: ['manager'] } } as any }));
+    renderHome(makeSession({ githubId: 'mgr', courses: { 1: { roles: ['manager'] } } }));
     expect(await screen.findByTestId('admin-sider')).toBeInTheDocument();
   });
 
   it('shows the registry banner for a past mentor with an open planned course', async () => {
     const planned = makeCourse({ id: 5, name: 'Upcoming', alias: 'up', planned: true, inviteOnly: false });
     setContext({ course: makeCourse(), courses: [makeCourse(), planned] });
-    renderHome(makeSession({ githubId: 'mentor', courses: { 9: { roles: ['mentor'] } } as any }));
+    renderHome(makeSession({ githubId: 'mentor', courses: { 9: { roles: ['mentor'] } } }));
 
     expect(await screen.findByText(/looking for mentors/i)).toBeInTheDocument();
   });

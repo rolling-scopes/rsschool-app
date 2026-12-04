@@ -1,3 +1,7 @@
+import clone from 'lodash/clone';
+import type { PartialDeep } from 'type-fest';
+import type { AuthUser } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StudentFeedback } from '@entities/student-feedback';
@@ -8,7 +12,7 @@ import { StudentsService } from '../students.service';
 const studentId = 42;
 const feedbackId = 5;
 
-const mockFeedback = {
+const mockFeedback = Object.assign(new StudentFeedback(), {
   id: feedbackId,
   studentId,
   createdDate: '2026-01-01',
@@ -18,7 +22,7 @@ const mockFeedback = {
   author: { id: 1, firstName: 'John', lastName: 'Doe', githubId: 'john-doe' },
   mentor: null,
   englishLevel: null,
-} as unknown as StudentFeedback;
+});
 
 const mockStudentsService = {
   canAccessStudent: vi.fn(),
@@ -30,7 +34,7 @@ const mockFeedbacksService = {
   getById: vi.fn(),
 };
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('FeedbacksController', () => {
   let controller: FeedbacksController;
@@ -117,7 +121,7 @@ describe('FeedbacksController', () => {
 
     it('throws ForbiddenException when the feedback belongs to a different student', async () => {
       mockStudentsService.canAccessStudent.mockResolvedValue(true);
-      mockFeedbacksService.getById.mockResolvedValue({ ...mockFeedback, studentId: 999 });
+      mockFeedbacksService.getById.mockResolvedValue(Object.assign(clone(mockFeedback), { studentId: 999 }));
 
       await expect(controller.getStudentFeedback(studentId, feedbackId, createReq({ id: 1 }))).rejects.toThrow(
         ForbiddenException,

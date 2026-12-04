@@ -49,7 +49,7 @@ export class MentorReviewDto {
   @ApiProperty({ description: 'Checker github id' })
   checker?: string;
 
-  @ApiProperty({ description: 'Task solution score' })
+  @ApiProperty({ description: 'Task solution score', required: false })
   score?: number;
 
   @ApiProperty({ description: 'Task max score' })

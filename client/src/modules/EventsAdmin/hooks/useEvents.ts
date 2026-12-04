@@ -1,3 +1,4 @@
+import type { CreateEventDto } from '@client/api';
 import { useState } from 'react';
 import { useAsync } from 'react-use';
 import { EventsApi, DisciplinesApi, EventDto, DisciplineDto } from '@client/api';
@@ -20,12 +21,12 @@ export function useEvents() {
 
   const { loading } = useAsync(loadData, []);
 
-  const createEvent = async (values: any) => {
+  const createEvent = async (values: CreateEventDto) => {
     await eventsApi.createEvent(values);
     await loadData();
   };
 
-  const updateEvent = async (id: number, values: any) => {
+  const updateEvent = async (id: number, values: CreateEventDto) => {
     await eventsApi.updateEvent(id, values);
     await loadData();
   };

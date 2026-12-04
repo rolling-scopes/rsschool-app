@@ -9,6 +9,48 @@ import { TaskVerificationsService } from './task-verifications.service';
 import { CloudApiService } from 'src/cloud-api/cloud-api.service';
 import { SelfEducationService } from './self-education.service';
 
+function qb(terminal: Record<string, ReturnType<typeof vi.fn>>) {
+  const builder: Record<string, ReturnType<typeof vi.fn>> = {};
+  for (const method of ['innerJoin', 'addSelect', 'where', 'andWhere', 'orderBy']) {
+    builder[method] = vi.fn(() => builder);
+  }
+  return Object.assign(builder, terminal);
+}
+
+function buildVerification(
+  overrides: Partial<{
+    answers: { index: number; value: number | number[]; isCorrect: boolean }[];
+    questions: unknown[];
+    score: number;
+    createdDate: Date;
+  }> = {},
+) {
+  return {
+    createdDate: overrides.createdDate ?? new Date('2026-01-05T00:00:00.000Z'),
+    courseTaskId: 1,
+    score: overrides.score ?? 80,
+    answers: overrides.answers ?? [{ index: 0, value: 1, isCorrect: false }],
+    courseTask: {
+      maxScore: 100,
+      task: {
+        attributes: {
+          public: {
+            questions: overrides.questions ?? [
+              {
+                question: 'Q1',
+                answers: ['a', 'b'],
+                multiple: false,
+                answersType: 'image',
+                questionImage: 'img.png',
+              },
+            ],
+          },
+        },
+      },
+    },
+  };
+}
+
 describe('TaskVerificationsService', () => {
   let service: TaskVerificationsService;
 
@@ -70,38 +112,6 @@ describe('TaskVerificationsService', () => {
   });
 
   describe('getAnswersByAttempts', () => {
-    const buildVerification = (
-      overrides: Partial<{
-        answers: { index: number; value: number | number[]; isCorrect: boolean }[];
-        questions: unknown[];
-        score: number;
-        createdDate: Date;
-      }> = {},
-    ) => ({
-      createdDate: overrides.createdDate ?? new Date('2026-01-05T00:00:00.000Z'),
-      courseTaskId: 1,
-      score: overrides.score ?? 80,
-      answers: overrides.answers ?? [{ index: 0, value: 1, isCorrect: false }],
-      courseTask: {
-        maxScore: 100,
-        task: {
-          attributes: {
-            public: {
-              questions: overrides.questions ?? [
-                {
-                  question: 'Q1',
-                  answers: ['a', 'b'],
-                  multiple: false,
-                  answersType: 'image',
-                  questionImage: 'img.png',
-                },
-              ],
-            },
-          },
-        },
-      },
-    });
-
     it('should throw if deadline has not passed yet', async () => {
       courseTasksRepository.findOneByOrFail.mockResolvedValueOnce({
         studentEndDate: new Date('2026-01-01T12:10:00.000Z'),
@@ -410,16 +420,8 @@ describe('TaskVerificationsService', () => {
   });
 
   describe('getStudentVerifications', () => {
-    function qb(terminal: Record<string, unknown>) {
-      const builder: Record<string, unknown> = {};
-      for (const method of ['innerJoin', 'addSelect', 'where', 'andWhere', 'orderBy']) {
-        builder[method] = vi.fn(() => builder);
-      }
-      return Object.assign(builder, terminal);
-    }
-
     const CREATED = new Date('2024-01-01T00:00:00.000Z');
-    function verification(overrides: Record<string, unknown> = {}) {
+    function verification<Overrides extends object>(overrides?: Overrides) {
       return {
         id: 1,
         createdDate: CREATED,
@@ -434,7 +436,7 @@ describe('TaskVerificationsService', () => {
         ...overrides,
       };
     }
-    const dto = (overrides: Record<string, unknown> = {}) => ({
+    const dto = <Overrides extends object>(overrides?: Overrides) => ({
       id: 1,
       createdDate: CREATED,
       studentId: 7,

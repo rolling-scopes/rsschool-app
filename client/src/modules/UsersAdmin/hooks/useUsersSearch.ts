@@ -7,7 +7,9 @@ export function useUsersSearch() {
   const [users, setUsers] = useState<UserSearchDto[] | null>(null);
 
   const searchUsers = async (searchText: string) => {
-    if (!searchText) return;
+    if (!searchText) {
+      return;
+    }
     const users = await userApi.searchUsers(searchText);
     setUsers(users.data);
   };

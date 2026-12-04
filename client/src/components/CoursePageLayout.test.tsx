@@ -14,7 +14,7 @@ vi.mock('@client/shared/components/Header', () => ({
   ),
 }));
 
-const course = { id: 1, name: 'RS 2024' } as unknown as Course;
+const course = { id: 1, name: 'RS 2024' } as Course;
 
 describe('CoursePageLayout', () => {
   it('renders the header with title and the children content', () => {
@@ -51,7 +51,7 @@ describe('CoursePageLayout', () => {
 
   it('renders the no-access screen when the course is null', () => {
     render(
-      <CoursePageLayout loading={false} githubId="alice" course={null as unknown as Course}>
+      <CoursePageLayout loading={false} githubId="alice" course={null}>
         <div>content</div>
       </CoursePageLayout>,
     );

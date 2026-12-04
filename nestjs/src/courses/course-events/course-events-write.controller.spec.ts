@@ -7,7 +7,7 @@ import { CourseEventsService } from './course-events.service';
 // read-only course-events.controller.spec does not exercise.
 const mockCourseId = 7;
 
-const mockCreatedEvent = {
+const mockCreatedEvent = Object.assign(new CourseEvent(), {
   id: 200,
   eventId: 5,
   courseId: mockCourseId,
@@ -26,7 +26,7 @@ const mockCreatedEvent = {
   place: 'Online',
   comment: 'c',
   special: '',
-} as unknown as CourseEvent;
+});
 
 const service = {
   createCourseEvent: vi.fn(),

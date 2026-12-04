@@ -5,8 +5,8 @@ export class OwnMentorRegistryDto {
   constructor(mentorRegistry: MentorRegistry) {
     this.maxStudentsLimit = mentorRegistry.maxStudentsLimit;
     this.preferedStudentsLocation = mentorRegistry.preferedStudentsLocation;
-    this.preselectedCourses = mentorRegistry.preselectedCourses.map(c => Number(c));
-    this.preferredCourses = mentorRegistry.preferedCourses.map(c => Number(c));
+    this.preselectedCourses = mentorRegistry.preselectedCourses.map(Number);
+    this.preferredCourses = mentorRegistry.preferedCourses.map(Number);
   }
 
   @ApiProperty()

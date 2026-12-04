@@ -64,7 +64,14 @@ export function useAttemptsMessage(courseTask: CourseTaskVerifications) {
     }
 
     return 'You can submit your solution as many times as you need before the deadline. Without fines. After the deadline, the submission will be closed.';
-  }, [maxAttemptsNumber, tresholdPercentage, strictAttemptsMode, timeToNextSubmit]);
+  }, [
+    maxAttemptsNumber,
+    tresholdPercentage,
+    strictAttemptsMode,
+    timeToNextSubmit,
+    attemptsCount,
+    oneAttemptPerNumberOfHours,
+  ]);
 
   const attemptsLeftMessage = useMemo((): string | undefined => {
     if (type !== CourseTaskDetailedDtoTypeEnum.Selfeducation || isDeadlinePassed) {
@@ -84,7 +91,7 @@ export function useAttemptsMessage(courseTask: CourseTaskVerifications) {
     }
 
     return 'Limit of "free" attempts is over. Now you can get only half of a score.';
-  }, [attemptsCount, strictAttemptsMode]);
+  }, [attemptsCount, strictAttemptsMode, type, isDeadlinePassed]);
 
   const allowStartTask = useMemo(() => {
     if (isDeadlinePassed || !!timeToNextSubmit || (strictAttemptsMode && !attemptsCount)) {
@@ -92,7 +99,7 @@ export function useAttemptsMessage(courseTask: CourseTaskVerifications) {
     }
 
     return true;
-  }, [strictAttemptsMode, attemptsCount, isDeadlinePassed]);
+  }, [strictAttemptsMode, attemptsCount, isDeadlinePassed, timeToNextSubmit]);
 
   const allowCheckAnswers = useMemo(
     () => isDeadlinePassed && verifications?.length > 0,

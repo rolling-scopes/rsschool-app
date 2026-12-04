@@ -1,3 +1,5 @@
+import type { SelfEducationAttributes } from '@entities/task-attributes';
+export type { SelfEducationAttributes } from '@entities/task-attributes';
 import { CourseTask } from '@entities/courseTask';
 import { TaskVerification } from '@entities/taskVerification';
 import { ForbiddenException, Injectable, BadRequestException } from '@nestjs/common';
@@ -16,21 +18,9 @@ type SelfEducationVerificationParams = {
   studentAnswers: SelfEducationAnswers;
 };
 
-export type SelfEducationAttributes = {
-  public: {
-    maxAttemptsNumber: number;
-    numberOfQuestions: number;
-    tresholdPercentage: number;
-    strictAttemptsMode?: boolean;
-    oneAttemptPerNumberOfHours?: number;
-    questions: {
-      question: string;
-      answers: string[];
-      multiple: boolean;
-    }[];
-  };
-  answers: (number | number[])[];
-};
+function isPositiveInteger(value: number) {
+  return Number.isInteger(value) && value >= 0;
+}
 
 @Injectable()
 export class SelfEducationService {
@@ -71,7 +61,7 @@ export class SelfEducationService {
     const result = await this.taskVerificationsRepository.findOneByOrFail({ id });
     await this.writeScoreService.saveScore(studentId, courseTaskId, { score, comment: details });
 
-    return { ...result, courseTask: { type: courseTaskType } };
+    return Object.assign(new TaskVerification(), result, { courseTask: { type: courseTaskType } });
   }
 
   public verifySelfEducationAnswers(
@@ -95,7 +85,6 @@ export class SelfEducationService {
       throw new BadRequestException(`Incorrect student answers count`);
     }
 
-    const isPositiveInteger = (value: number) => Number.isInteger(value) && value >= 0;
     const isWithinAnswersRange = (index: number) => index >= 0 && index < answers.length;
 
     // Check if all answer values are integers
@@ -155,7 +144,9 @@ export class SelfEducationService {
   }
 
   private isNextSubmitAllowed(hours: number, lastAttemptTime?: string) {
-    if (!hours || !lastAttemptTime) return true;
+    if (!hours || !lastAttemptTime) {
+      return true;
+    }
 
     return differenceInHours(new Date(), new Date(lastAttemptTime)) >= hours;
   }

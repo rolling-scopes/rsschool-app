@@ -32,6 +32,7 @@ export default function StudentsWithoutTeamSection({ distribution, isManager, re
     pagination: { current: 1, pageSize: 10 },
     search: '',
   });
+  const [search, setSearch] = useState<string>('');
   const studentsRequest = useRequest(
     async (pagination: TablePaginationConfig) => {
       const { data } = await teamDistributionApi.getStudentsWithoutTeam(
@@ -41,7 +42,7 @@ export default function StudentsWithoutTeamSection({ distribution, isManager, re
         pagination.current ?? 1,
         search,
       );
-      setStudents({ ...students, ...data });
+      setStudents(previous => ({ ...previous, content: data.content, pagination: data.pagination }));
     },
     {
       manual: true,
@@ -50,7 +51,6 @@ export default function StudentsWithoutTeamSection({ distribution, isManager, re
       },
     },
   );
-  const [search, setSearch] = useState<string>('');
 
   const onSearch = (value: string) => {
     setSearch(value);

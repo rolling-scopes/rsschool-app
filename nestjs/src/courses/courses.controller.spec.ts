@@ -1,3 +1,7 @@
+import clone from 'lodash/clone';
+import type { PartialDeep } from 'type-fest';
+import type { AuthUser } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { BadRequestException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Course } from '@entities/course';
@@ -7,7 +11,7 @@ import { CourseAccessService } from './course-access.service';
 import { CourseScheduleService } from './course-schedule/course-schedule.service';
 
 // A fully-populated Course so `new CourseDto(course)` does not blow up on date fields.
-const mockCourse = {
+const mockCourse = Object.assign(new Course(), {
   id: 42,
   alias: 'rs-2026',
   name: 'RS School 2026',
@@ -34,7 +38,7 @@ const mockCourse = {
   certificateThreshold: 50,
   wearecommunityUrl: null,
   certificateDisciplines: ['3', '4'],
-} as unknown as Course;
+});
 
 const mockCoursesService = {
   getAll: vi.fn(),
@@ -53,7 +57,7 @@ const mockCourseScheduleService = {
   copyFromTo: vi.fn(),
 };
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('CoursesController', () => {
   let controller: CoursesController;
@@ -175,7 +179,7 @@ describe('CoursesController', () => {
 
   describe('copyCourse', () => {
     it('creates a copy, copies the schedule, then returns the freshly fetched course', async () => {
-      const created = { ...mockCourse, id: 99 } as Course;
+      const created = Object.assign(clone(mockCourse), { id: 99 }) as Course;
       mockCoursesService.create.mockResolvedValue(created);
       mockCoursesService.getById.mockResolvedValue(created);
       const body = { name: 'Copy' } as never;
@@ -194,7 +198,7 @@ describe('CoursesController', () => {
     });
 
     it('stops before copying or loading a course when the created course has no ID', async () => {
-      const created = { ...mockCourse, id: undefined } as unknown as Course;
+      const created = Object.assign(clone(mockCourse), { id: undefined }) as Course;
       mockCoursesService.create.mockResolvedValue(created);
 
       await expect(controller.copyCourse(42, {} as never)).rejects.toThrow(InternalServerErrorException);

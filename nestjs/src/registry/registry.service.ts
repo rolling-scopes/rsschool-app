@@ -107,8 +107,8 @@ export class RegistryService {
       cityName: user.cityName,
       maxStudentsLimit: mentorRegistry.maxStudentsLimit,
       name: `${user.firstName} ${user.lastName}`,
-      preferedCourses: mentorRegistry.preferedCourses?.map(id => Number(id)),
-      preselectedCourses: mentorRegistry.preselectedCourses?.map(id => Number(id)),
+      preferedCourses: mentorRegistry.preferedCourses?.map(Number),
+      preselectedCourses: mentorRegistry.preselectedCourses?.map(Number),
       preferedStudentsLocation: mentorRegistry.preferedStudentsLocation,
       technicalMentoring: mentorRegistry.technicalMentoring,
       updatedDate: mentorRegistry.updatedDate,
@@ -118,7 +118,7 @@ export class RegistryService {
   }
 
   public async buildMentorApprovalData(preselectedCourses: string[]) {
-    const courses = await this.coursesService.getByIds(preselectedCourses.map(id => parseInt(id)));
+    const courses = await this.coursesService.getByIds(preselectedCourses.map(id => Number.parseInt(id)));
 
     return {
       courses,
@@ -238,7 +238,7 @@ export class RegistryService {
   public async sendInvitationsToMentors(data: InviteMentorsDto) {
     const { text, disciplines, isMentor } = data;
 
-    const query = await this.studentRepository
+    const query = this.studentRepository
       .createQueryBuilder('student')
       .innerJoin('student.course', 'course')
       .innerJoin('course.discipline', 'discipline')
@@ -288,8 +288,8 @@ export class RegistryService {
                   channelValue: email,
                   noEscape: true,
                 });
-              } catch (e) {
-                this.logger.log({ message: (e as Error).message, userId });
+              } catch (error) {
+                this.logger.log({ message: (error as Error).message, userId });
               }
             });
 
@@ -347,7 +347,7 @@ export class RegistryService {
       throw new BadRequestException('Wrong payload: githubId courseId & type are required');
     }
 
-    if (type === 'mentor' && (maxStudentsLimit == null || isNaN(maxStudentsLimit) || maxStudentsLimit < 2)) {
+    if (type === 'mentor' && (maxStudentsLimit == null || Number.isNaN(maxStudentsLimit) || maxStudentsLimit < 2)) {
       throw new BadRequestException('Incorrect maxStudentsLimit');
     }
 
@@ -411,7 +411,7 @@ export class RegistryService {
       if (!oldRegistry) {
         continue;
       }
-      const registryPayload = { ...oldRegistry, status };
+      const registryPayload = Object.assign(new Registry(), oldRegistry, { status });
       const { userId, course, attributes } = registryPayload;
       await this.registryRepository.save(registryPayload);
 

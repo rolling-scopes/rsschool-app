@@ -8,7 +8,7 @@ import { CreatePromptDto } from './dto/create-prompt.dto';
 import { UpdatePromptDto } from './dto/update-prompt.dto';
 
 const mockId = 1;
-const mockPrompt = { id: mockId, type: 'system', text: 'Hello', temperature: 0.5 } as Partial<Prompt> as Prompt;
+const mockPrompt = Object.assign(new Prompt(), { id: mockId, type: 'system', text: 'Hello', temperature: 0.5 });
 
 describe('PromptsService', () => {
   let service: PromptsService;

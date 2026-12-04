@@ -69,10 +69,14 @@ export default defineComponent({
 
   mounted() {
     const str = getPageMemoryState();
-    if (!str) return;
+    if (!str) {
+      return;
+    }
 
     const data = JSON.parse(str);
-    if (!data) return;
+    if (!data) {
+      return;
+    }
 
     this.activeLevel = data.activeLevel;
   },

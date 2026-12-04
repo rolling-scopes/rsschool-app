@@ -6,7 +6,7 @@ import { CreatePromptDto, PromptDto, UpdatePromptDto } from './dto';
 
 const mockId = 1;
 
-const mockPrompt = { id: mockId, type: 'system', text: 'Hello', temperature: 0.5 } as Partial<Prompt> as Prompt;
+const mockPrompt = Object.assign(new Prompt(), { id: mockId, type: 'system', text: 'Hello', temperature: 0.5 });
 
 const mockCreate = vi.fn(() => Promise.resolve(mockPrompt));
 const mockFindAll = vi.fn(() => Promise.resolve([mockPrompt, mockPrompt]));

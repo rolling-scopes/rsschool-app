@@ -13,7 +13,10 @@ export class CourseICalendarService {
     readonly courseRepository: Repository<User>,
   ) {}
 
-  public async validateUserCourse(courseId: number, payload: { githubId: string; courseId: number }): Promise<boolean> {
+  public async validateUserCourse(
+    courseId: number,
+    payload: { githubId: string; courseId: number | string },
+  ): Promise<boolean> {
     if (Number(payload.courseId) !== courseId) {
       throw new BadRequestException('Invalid Course Id');
     }
@@ -24,7 +27,7 @@ export class CourseICalendarService {
   public async getICalendar(data: CourseScheduleItem[], courseName: string, timezone: string): Promise<string> {
     const icalData = ical({
       name: courseName,
-      timezone: timezone,
+      timezone,
     });
 
     for (const item of data) {

@@ -9,13 +9,17 @@ const { getCourseTasks, submitScore } = vi.hoisted(() => ({
   submitScore: vi.fn(),
 }));
 
+function MockTeamDistributionApi() {
+  return { submitScore };
+}
+
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
 vi.mock('@client/api', () => ({
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
-  TeamDistributionApi: function TeamDistributionApi() {
-    return { submitScore };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
+  TeamDistributionApi: MockTeamDistributionApi,
 }));
 
 const mockError = vi.fn();

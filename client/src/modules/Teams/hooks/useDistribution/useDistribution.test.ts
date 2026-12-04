@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { act, renderHook } from '@testing-library/react';
 import { message } from 'antd';
 import { TeamDistributionApi, TeamDistributionDetailedDto } from '@client/api';
@@ -10,9 +11,10 @@ vi.mock('antd', () => ({
   },
 }));
 
-const mockDistributionData = {
-  data: { id: 1, name: 'initial distribution' },
-} as unknown as TeamDistributionDetailedDto;
+const mockDistributionData = fromPartial<TeamDistributionDetailedDto>({
+  id: 1,
+  name: 'initial distribution',
+});
 
 describe('useDistribution', () => {
   let courseId: number;

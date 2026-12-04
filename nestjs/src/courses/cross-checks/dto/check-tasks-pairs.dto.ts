@@ -104,8 +104,8 @@ export class CrossCheckPairDto {
   @ApiProperty()
   public url: string;
 
-  @ApiProperty()
-  public reviewedDate: string;
+  @ApiProperty({ required: false, oneOf: [{ type: 'number' }, { type: 'string' }] })
+  public reviewedDate?: number | string;
 
   @ApiProperty()
   public submittedDate: string;

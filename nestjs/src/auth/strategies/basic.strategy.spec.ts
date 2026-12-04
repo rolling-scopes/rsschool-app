@@ -11,7 +11,7 @@ const mockConfig = {
   users: {
     root: { username: ROOT_USERNAME, password: ROOT_PASSWORD },
   },
-} as Partial<ConfigService> as ConfigService;
+} as ConfigService;
 
 describe('BasicStrategy', () => {
   let strategy: BasicStrategy;
@@ -22,10 +22,6 @@ describe('BasicStrategy', () => {
     }).compile();
 
     strategy = module.get<BasicStrategy>(BasicStrategy);
-  });
-
-  it('should be defined', () => {
-    expect(strategy).toBeDefined();
   });
 
   describe('validate', () => {

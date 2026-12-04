@@ -19,7 +19,7 @@ const data = [
     users: [{ id: 13, githubId: 'gh-c', name: 'Carol' }],
     roles: ['dementor'],
   },
-] as unknown as UserGroupDto[];
+] as UserGroupDto[];
 
 function getGroupRow(name: string) {
   // Avoid computing accessible names for every table row.

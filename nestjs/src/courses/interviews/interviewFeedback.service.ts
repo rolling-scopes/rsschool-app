@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { Repository } from 'typeorm';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -124,7 +125,7 @@ export class InterviewFeedbackService {
     const { json, version } = feedback;
 
     return {
-      json: json ? (JSON.parse(json) as Record<string, unknown>) : {},
+      json: json ? (JSON.parse(json) as JsonObject) : {},
       version: version ?? 0,
     };
   }

@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Injectable } from '@nestjs/common';
 import { CourseUser } from '@entities/courseUser';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -44,7 +45,16 @@ export class CourseUsersService {
     courseUserWithRoles: UpdateCourseUserDto[],
     courseId: number,
   ): Promise<SplitCourseUsers> {
-    const courseUsersWithCourseId = courseUserWithRoles.map(user => ({ ...user, courseId }));
+    const courseUsersWithCourseId = courseUserWithRoles.map(
+      ({ userId, isManager, isActivist, isSupervisor, isDementor }) => ({
+        userId,
+        isManager,
+        isActivist,
+        isSupervisor,
+        isDementor,
+        courseId,
+      }),
+    );
     const usersIds = courseUserWithRoles.map(({ userId }) => userId);
 
     const courseUsers = await this.courseUserRepository.find({
@@ -58,7 +68,7 @@ export class CourseUsersService {
       (acc, update) => {
         const foundUser = courseUsers.find(({ userId }) => update.userId === userId);
         if (foundUser) {
-          acc.usersToUpdate.push({ ...foundUser, ...update });
+          acc.usersToUpdate.push(Object.assign(clone(foundUser), update));
         } else {
           acc.usersToInsert.push(update);
         }

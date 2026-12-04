@@ -5,15 +5,28 @@ import { LoadingScreen } from '@client/shared/components/LoadingScreen';
 import { dateRenderer, getColumnSearchProps, stringSorter } from '@client/shared/components/Table';
 import { SessionContext, SessionProvider } from '@client/modules/Course/contexts';
 import { withRouter } from 'next/router';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useRequest } from 'ahooks';
+import { useContext } from 'react';
 
 const { Content } = Layout;
 
 const api = new OpportunitiesApi();
 
+function transformApplicants(data: ApplicantResumeDto[]) {
+  return data.map(item => {
+    const { fullTime, startFrom, englishLevel, desiredPosition, locations } = item;
+    return {
+      ...item,
+      desiredPosition: desiredPosition?.length ? desiredPosition : '<Not set>',
+      fullTime: fullTime ? 'Yes' : 'No',
+      locations: locations?.length ? locations : '<Not set>',
+      startFrom: startFrom?.length ? startFrom : '<Not set>',
+      englishLevel: englishLevel?.length ? englishLevel?.toUpperCase() : '<Not set>',
+    };
+  });
+}
+
 function ApplicantsPage() {
-  const [loading, setLoading] = useState<boolean>(false);
-  const [applicants, setApplicants] = useState<ApplicantResumeDto[] | null>(null);
   const { isAdmin, isHirer } = useContext(SessionContext);
 
   const hasPriorityRole = isAdmin || isHirer;
@@ -80,38 +93,17 @@ function ApplicantsPage() {
     },
   ];
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    const { data } = await api.getApplicants();
-    setApplicants(data);
-    setLoading(false);
-  }, []);
-
-  const transformApplicants = (data: ApplicantResumeDto[]) => {
-    return data.map(item => {
-      const { fullTime, startFrom, englishLevel, desiredPosition, locations } = item;
-      return {
-        ...item,
-        desiredPosition: desiredPosition?.length ? desiredPosition : '<Not set>',
-        fullTime: fullTime ? 'Yes' : 'No',
-        locations: locations?.length ? locations : '<Not set>',
-        startFrom: startFrom?.length ? startFrom : '<Not set>',
-        englishLevel: englishLevel?.length ? englishLevel?.toUpperCase() : '<Not set>',
-      };
-    });
-  };
-
-  useEffect(() => {
-    if (hasPriorityRole) fetchData();
-  }, []);
-
-  if (!hasPriorityRole)
+  const { data: applicants, loading } = useRequest(async () => (await api.getApplicants()).data, {
+    ready: hasPriorityRole,
+  });
+  if (!hasPriorityRole) {
     return (
       <>
         <Header />
         <Result status="403" title="Sorry, but you don't have access to this page" />
       </>
     );
+  }
 
   let data = null;
 

@@ -592,6 +592,12 @@ describe('CourseService', () => {
     expect(result).toEqual({ id: 1 });
   });
 
+  it('updateStudent normalizes an empty response to null', async () => {
+    vi.mocked(StudentsApi.prototype.updateStudent).mockResolvedValueOnce(ok(''));
+
+    await expect(service.updateStudent('gh', { mentorGithuId: null })).resolves.toBeNull();
+  });
+
   it('unassignStudentFromMentor updates a student', async () => {
     vi.mocked(StudentsApi.prototype.updateStudent).mockResolvedValue(ok({ id: 1 }));
     const result = await service.unassignStudentFromMentor('gh', { mentorGithuId: null, unassigningComment: 'c' });
@@ -607,6 +613,12 @@ describe('CourseService', () => {
     const result = await service.getInterviewStudent('gh', '5');
     expect(CoursesInterviewsApi.prototype.getInterviewRegistration).toHaveBeenCalledWith(COURSE_ID, '5');
     expect(result).toEqual({ id: 1 });
+  });
+
+  it('getInterviewStudent returns null for an empty HTTP response', async () => {
+    vi.mocked(CoursesInterviewsApi.prototype.getInterviewRegistration).mockResolvedValueOnce(ok(''));
+
+    await expect(service.getInterviewStudent('gh', '5')).resolves.toBeNull();
   });
 
   it('cancelInterviewPair converts ids to numbers', async () => {

@@ -41,14 +41,18 @@ export class OpportunitiesService {
   public async getResumeByGithubId(githubId: string): Promise<ResumeData | null> {
     const user = await this.userRepository.findOneOrFail({ where: { githubId } });
     const resume = await this.resumeRepository.findOne({ where: { userId: user.id } });
-    if (resume == null) return null;
+    if (resume == null) {
+      return null;
+    }
     return await this.getFullResume(resume, false);
   }
 
   public async saveResume(githubId: string, dto: FormDataDto): Promise<Resume | null> {
     const resume = await this.resumeRepository.findOneBy({ githubId });
-    if (resume == null) return null;
-    const dataToSave = { ...resume, ...dto };
+    if (resume == null) {
+      return null;
+    }
+    const dataToSave = Object.assign(new Resume(), resume, dto);
     return await this.resumeRepository.save(dataToSave);
   }
 
@@ -80,7 +84,9 @@ export class OpportunitiesService {
 
   public async getConsent(githubId: string) {
     const user = await this.userRepository.findOne({ where: { githubId } });
-    if (user == null) return false;
+    if (user == null) {
+      return false;
+    }
     const value = user.opportunitiesConsent;
     return Boolean(value);
   }
@@ -114,7 +120,7 @@ export class OpportunitiesService {
             where: {
               userId: resume.userId,
               // if visibleCourses is not defined, then we show info from all courses
-              ...(visibleCourseOnly && resume.visibleCourses.length ? { courseId: In(resume.visibleCourses) } : {}),
+              courseId: visibleCourseOnly && resume.visibleCourses.length ? In(resume.visibleCourses) : undefined,
             },
           })
         : Promise.resolve([]),

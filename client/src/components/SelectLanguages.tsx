@@ -1,35 +1,26 @@
 import { Select, SelectProps } from 'antd';
 import { UpdateUserDtoLanguagesEnum } from '@client/api';
 
-const languages = Object.values(UpdateUserDtoLanguagesEnum).sort(languagesSorter);
-
-export function SelectLanguages({ placeholder = 'Select languages', ...props }: SelectProps) {
-  return (
-    <Select
-      mode="multiple"
-      placeholder={placeholder}
-      optionFilterProp="label"
-      options={languages.map(language => ({
-        label: getLanguageName(language),
-        value: language,
-      }))}
-      {...props}
-    />
-  );
-}
+const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+const languages = Object.values(UpdateUserDtoLanguagesEnum);
+const options = languages
+  .map(value => ({ value, label: getLanguageName(value) ?? value }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'en'));
 
 export function getLanguageName(language: UpdateUserDtoLanguagesEnum) {
-  const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
   return languageNames.of(language);
 }
 
-function languagesSorter(a: UpdateUserDtoLanguagesEnum, b: UpdateUserDtoLanguagesEnum) {
-  const aName = getLanguageName(a);
-  const bName = getLanguageName(b);
+export function getLanguageCodes(values: string[]) {
+  // Older profiles store English display names instead of language codes
+  return values.flatMap(value => {
+    const option = options.find(
+      language => language.value.toLowerCase() === value.toLowerCase() || language.label === value,
+    );
+    return option ? [option.value] : [];
+  });
+}
 
-  if (!aName || !bName) {
-    return 0;
-  }
-
-  return aName.localeCompare(bName, 'en');
+export function SelectLanguages({ placeholder = 'Select languages', ...props }: SelectProps) {
+  return <Select mode="multiple" placeholder={placeholder} optionFilterProp="label" options={options} {...props} />;
 }

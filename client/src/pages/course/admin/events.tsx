@@ -109,8 +109,8 @@ function Page() {
 
 function getColumns(
   handleEditItem: (event: Partial<CourseEvent>) => void,
-  handleDeleteItem: any,
-  { timeZone, events }: any,
+  handleDeleteItem: (id: number) => void,
+  { timeZone, events }: { timeZone: string; events: EventDto[] },
 ) {
   return [
     { title: 'Id', dataIndex: 'id' },
@@ -138,7 +138,7 @@ function getColumns(
       title: 'Actions',
       dataIndex: 'actions',
       width: 110,
-      render: (_: any, record: CourseEvent) => (
+      render: (_: unknown, record: CourseEvent) => (
         <>
           <span>
             <a onClick={() => handleEditItem(record)}>Edit</a>{' '}
@@ -157,7 +157,7 @@ function getColumns(
   ];
 }
 
-export default function () {
+export default function CourseAdminEventsRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager]}>
       <Page />

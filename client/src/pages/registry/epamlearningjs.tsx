@@ -2,11 +2,11 @@ import { Button, Col, Form, Input, message, Result, Row, Typography } from 'antd
 import { PageLayout } from '@client/shared/components/PageLayout';
 import { GdprCheckbox, LocationSelect } from '@client/shared/components/Forms';
 import { withGoogleMaps } from '@client/components/withGoogleMaps';
-import { useState, useEffect, useContext } from 'react';
+import { useState, useContext } from 'react';
 import { useAsync, useUpdate } from 'react-use';
 import { CoursesService } from '@client/services/courses';
 import { Course } from '@client/services/models';
-import { UserFull, UserService } from '@client/services/user';
+import { UserService } from '@client/services/user';
 import { emailPattern, englishNamePattern } from '@client/services/validators';
 import { TYPES } from './../../configs/registry';
 import { ProfileApi } from '@client/api';
@@ -38,7 +38,9 @@ function EpamLearningJSPage() {
   const [submitted, setSubmitted] = useState(false);
   const [activeCourse, setActiveCourse] = useState(null as Course | null);
   const [location, setLocation] = useState(null as Location | null);
-  const [initialData, setInitialData] = useState(null as Partial<UserFull> | null);
+  const [initialData, setInitialData] = useState(
+    null as Partial<Awaited<ReturnType<UserService['getMyProfile']>>> | null,
+  );
 
   useAsync(async () => {
     const userService = new UserService();
@@ -47,14 +49,8 @@ function EpamLearningJSPage() {
     const course = courses.find(course => course.alias === courseAlias) ?? null;
     setActiveCourse(course);
     setInitialData(profile);
+    setLocation(profile ? { countryName: profile.countryName ?? '', cityName: profile.cityName ?? '' } : null);
   }, []);
-
-  useEffect(() => {
-    setLocation({
-      countryName: initialData?.countryName,
-      cityName: initialData?.cityName,
-    } as Location);
-  }, [initialData]);
 
   const handleSubmit = async (model: FormData) => {
     const { location } = model;
@@ -176,7 +172,11 @@ function EpamLearningJSPage() {
   );
 }
 
-function getInitialValues({ countryName, cityName, ...initialData }: Partial<UserFull>) {
+function getInitialValues({
+  countryName,
+  cityName,
+  ...initialData
+}: Partial<Awaited<ReturnType<UserService['getMyProfile']>>>) {
   const location =
     countryName &&
     cityName &&

@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { AboutSection } from './index';
 
+function Container({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>;
+}
+
 vi.mock('antd', () => {
-  const Container = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
   return {
     Row: Container,
     Col: Container,

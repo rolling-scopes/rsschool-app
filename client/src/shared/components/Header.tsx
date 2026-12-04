@@ -76,7 +76,7 @@ export function Header({ title, showCourseName, showCarousel = true }: Props) {
   const session = useContext(SessionContext);
   const { course } = useActiveCourseContext();
   const courseNotEmpty = course.id ? course : null;
-  const courseLinks = useMemo(() => getNavigationItems(session, courseNotEmpty ?? null), [session, course.id]);
+  const courseLinks = useMemo(() => getNavigationItems(session, courseNotEmpty ?? null), [session, courseNotEmpty]);
 
   const menuItems = useMemo((): MenuProps['items'] => {
     const items = MENU_ITEMS.map(({ title, link, target, icon }) => {

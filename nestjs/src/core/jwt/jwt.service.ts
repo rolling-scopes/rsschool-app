@@ -26,7 +26,8 @@ export class JwtService {
   }
 
   public createPublicCalendarToken<T>(payload: T) {
-    const jwt: string = sign(JSON.parse(JSON.stringify(payload)) as object, this.secretKey, { expiresIn: '365d' });
+    const serialized = JSON.stringify(payload);
+    const jwt: string = sign(JSON.parse(serialized) as object, this.secretKey, { expiresIn: '365d' });
     return jwt;
   }
 

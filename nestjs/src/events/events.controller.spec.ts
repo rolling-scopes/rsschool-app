@@ -6,14 +6,14 @@ import { CreateEventDto, EventDto, UpdateEventDto } from './dto';
 
 const mockId = 1;
 
-const mockEvent = {
+const mockEvent = Object.assign(new Event(), {
   id: mockId,
   name: 'Event 1',
   descriptionUrl: 'http://example.com',
   description: 'desc',
   type: 'lecture',
   discipline: null,
-} as Partial<Event> as Event;
+});
 
 const mockFindAll = vi.fn(() => Promise.resolve([mockEvent, mockEvent]));
 const mockCreate = vi.fn(() => Promise.resolve(mockEvent));

@@ -18,7 +18,7 @@ vi.mock('./TasksChart', () => ({
   }) => (
     <div data-testid="tasks-chart">
       {data.map(d => (
-        <button key={d.status} onClick={() => onItemSelected(d)}>
+        <button type="button" key={d.status} onClick={() => onItemSelected(d)}>
           chart-{d.status}-{d.value}
         </button>
       ))}
@@ -26,20 +26,10 @@ vi.mock('./TasksChart', () => ({
   ),
 }));
 
-// `dynamic()` from next/dynamic should resolve to the stubbed default synchronously.
-vi.mock('next/dynamic', () => ({
-  default: (importer: () => Promise<{ default: unknown }>) => {
-    // Eagerly resolve the (mocked) module's default export.
-    let Comp: unknown = () => null;
-    importer().then(m => {
-      Comp = m.default;
-    });
-    return (props: Record<string, unknown>) => {
-      const Resolved = Comp as React.FC<Record<string, unknown>>;
-      return <Resolved {...props} />;
-    };
-  },
-}));
+vi.mock('next/dynamic', async () => {
+  const { default: Chart } = await import('./TasksChart');
+  return { default: () => Chart };
+});
 
 const replace = vi.fn();
 
@@ -67,7 +57,7 @@ function makeTasksByStatus() {
 describe('<TasksStatsCard />', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    (useRouter as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({
       query: {},
       route: '/course/student/dashboard',
       replace,
@@ -89,7 +79,7 @@ describe('<TasksStatsCard />', () => {
 
   it('opens the requested stats modal and clears the URL when dismissed', async () => {
     const user = setupUser();
-    (useRouter as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({
       query: { statType: CourseScheduleItemDtoStatusEnum.Done },
       route: '/course/student/dashboard',
       replace,
@@ -110,7 +100,7 @@ describe('<TasksStatsCard />', () => {
   });
 
   it('ignores an unknown statType in the query', async () => {
-    (useRouter as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({
       query: { statType: 'not-a-real-status' },
       route: '/course/student/dashboard',
       replace,
@@ -120,5 +110,23 @@ describe('<TasksStatsCard />', () => {
 
     expect(await screen.findByTestId('tasks-chart')).toBeInTheDocument();
     expect(screen.queryByText('Course Y statistics')).not.toBeInTheDocument();
+  });
+
+  it('reopens a dismissed stats modal when navigation restores its URL', async () => {
+    const user = setupUser();
+    const router = { route: '/course/student/dashboard', replace };
+    const query = { statType: CourseScheduleItemDtoStatusEnum.Done };
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ ...router, query });
+    const card = <TasksStatsCard tasksByStatus={makeTasksByStatus()} courseName="Course Y" />;
+    const { rerender } = render(card);
+
+    await user.click(await screen.findByRole('button', { name: /close/i }));
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ ...router, query: {} });
+    rerender(<TasksStatsCard tasksByStatus={makeTasksByStatus()} courseName="Course Y" />);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ ...router, query });
+    rerender(<TasksStatsCard tasksByStatus={makeTasksByStatus()} courseName="Course Y" />);
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/done tasks/i);
   });
 });

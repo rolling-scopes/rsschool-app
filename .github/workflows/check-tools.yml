@@ -1,0 +1,35 @@
+name: Check standalone tools
+
+on:
+  pull_request:
+    paths:
+      - 'setup/cdk/**'
+      - 'tools/sloths/**'
+      - '.github/workflows/check-tools.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - directory: setup/cdk
+            script: compile
+          - directory: tools/sloths
+            script: build
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: npm
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      - run: npm ci
+      - if: matrix.directory == 'tools/sloths'
+        run: |
+          npm exec -- oxlint .
+          npm run lint:vue
+      - run: npm run ${{ matrix.script }}

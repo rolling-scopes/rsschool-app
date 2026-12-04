@@ -48,6 +48,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Type check
+        run: npm run compile
+
       - name: Test (client)
         run: npm run test:ci
         if: success() || failure()

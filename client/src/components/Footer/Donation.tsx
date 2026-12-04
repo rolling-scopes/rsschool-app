@@ -15,7 +15,7 @@ function Donation(props: Props) {
       <h3>Thank you for your support!</h3>
       <h4>Top {maxDonatorsShown} donators:</h4>
       <p style={{ overflow: 'hidden' }}>
-        <object type="image/svg+xml" data={widgetUrlPartial} />
+        <object aria-label="RS School supporters" type="image/svg+xml" data={widgetUrlPartial} />
       </p>
       <p>
         <Button href="https://opencollective.com/rsschool#section-contribute" target="_blank">

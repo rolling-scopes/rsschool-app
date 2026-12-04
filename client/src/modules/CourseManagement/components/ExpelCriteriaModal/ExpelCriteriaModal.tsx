@@ -55,7 +55,7 @@ export function ExpelCriteriaModal({ courseId, onSubmit, onClose, isModalOpen }:
           </Col>
           <Col span={24}>
             <Form.Item name="keepWithMentor" valuePropName="checked" style={{ marginBottom: 0 }}>
-              <Checkbox>Don't expel students with assigned mentor</Checkbox>
+              <Checkbox>Don&apos;t expel students with assigned mentor</Checkbox>
             </Form.Item>
           </Col>
           <Col span={24}>

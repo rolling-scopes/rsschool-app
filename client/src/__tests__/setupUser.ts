@@ -7,8 +7,8 @@ export function setupUser(...options: Parameters<typeof userEvent.setup>): User 
   const user = userEvent.setup(...options);
 
   return new Proxy(user, {
-    get(target, property, receiver) {
-      const value = Reflect.get(target, property, receiver);
+    get(target, property: keyof User) {
+      const value = target[property];
       if (typeof value !== 'function') {
         return value;
       }
@@ -16,7 +16,7 @@ export function setupUser(...options: Parameters<typeof userEvent.setup>): User 
       return async (...args: unknown[]) => {
         let result: unknown;
         await act(async () => {
-          result = await Reflect.apply(value, target, args);
+          result = await (value as (...parameters: unknown[]) => Promise<void>).apply(target, args);
         });
         return result;
       };

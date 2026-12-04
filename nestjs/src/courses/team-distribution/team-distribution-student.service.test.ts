@@ -6,7 +6,9 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import * as paginateModule from 'src/core/paginate';
+import { paginate } from 'src/core/paginate';
+
+vi.mock('src/core/paginate', { spy: true });
 import { TeamDistributionStudentService } from './team-distribution-student.service';
 
 // Fluent createQueryBuilder mock: every chainable builder method returns the
@@ -399,10 +401,10 @@ describe('TeamDistributionStudentService', () => {
   describe('getStudentsByTeamDistributionId', () => {
     it('paginates without a search filter and orders by rank', async () => {
       const students = [buildStudent({ id: 1 })];
-      const paginateSpy = vi.spyOn(paginateModule, 'paginate').mockResolvedValue({
+      const paginateSpy = vi.mocked(paginate).mockResolvedValue({
         items: students,
         meta: { itemCount: 1, total: 1, current: 1, pageSize: 10, totalPages: 1 },
-      } as never);
+      });
 
       const result = await service.getStudentsByTeamDistributionId(5, {});
 
@@ -416,14 +418,17 @@ describe('TeamDistributionStudentService', () => {
     });
 
     it('applies search conditions when a search string is provided', async () => {
-      vi.spyOn(paginateModule, 'paginate').mockResolvedValue({ items: [], meta: {} } as never);
+      vi.mocked(paginate).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, total: 0, current: 2, pageSize: 25, totalPages: 0 },
+      });
 
       await service.getStudentsByTeamDistributionId(5, { search: 'john', page: 2, limit: 25 });
 
       // search branch adds a Brackets condition via andWhere; paginate receives the supplied page/limit
       const bracketsArg = qb.andWhere!.mock.calls.map(c => c[0]).find(a => a && typeof a === 'object');
       expect(bracketsArg).toBeDefined();
-      expect(paginateModule.paginate).toHaveBeenCalledWith(qb, { page: 2, limit: 25 });
+      expect(paginate).toHaveBeenCalledWith(qb, { page: 2, limit: 25 });
 
       // Execute the Brackets factory to exercise getSearchString / getSearchConditions internals.
       const subQb = { where: vi.fn(() => subQb), orWhere: vi.fn(() => subQb) };

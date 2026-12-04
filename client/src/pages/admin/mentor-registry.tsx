@@ -39,10 +39,12 @@ export enum ModalDataMode {
   BatchInvite = 'batchInvite',
 }
 
-type ModalData = Partial<{
-  record: MentorRegistryDto;
-  mode: ModalDataMode;
-}>;
+type ModalData =
+  | {
+      record: MentorRegistryDto;
+      mode: Exclude<ModalDataMode, ModalDataMode.BatchInvite>;
+    }
+  | { mode: ModalDataMode.BatchInvite; record?: undefined };
 
 type FormData = {
   preselectedCourses: number[];
@@ -60,7 +62,7 @@ function Page() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [modalLoading, setModalLoading] = useState(false);
   const [data, setData] = useState<MentorRegistryDto[]>([]);
-  const [allData, setAllData] = useState<MentorRegistryDto[]>([]);
+
   const [maxStudents, setMaxStudents] = useState(0);
   const [modalData, setModalData] = useState<ModalData | null>(null);
   const [activeTab, setActiveTab] = useState<MentorRegistryTabsMode>(MentorRegistryTabsMode.New);
@@ -109,7 +111,6 @@ function Page() {
         message.error('An unexpected error occurred. Please try later.');
       },
       onSuccess: ({ courses, disciplines, mentorRegistryData }) => {
-        setAllData(mentorRegistryData.mentors);
         setData(mentorRegistryData.mentors);
         setTotal(total => ({ ...total, [activeTab]: mentorRegistryData.total }));
         setMaxStudents(mentorRegistryData.mentors.reduce((sum, it) => sum + it.maxStudentsLimit, 0));
@@ -136,7 +137,9 @@ function Page() {
 
   const sendMentorRegistryCommentRequest = useRequest(
     async (comment: string) => {
-      if (!modalData?.record?.githubId) return;
+      if (!modalData?.record?.githubId) {
+        return;
+      }
       try {
         await mentorRegistryService.sendCommentMentorRegistry(modalData?.record?.githubId, comment);
       } catch {
@@ -150,17 +153,20 @@ function Page() {
 
   const loading = loadDataRequest.loading || cancelMentorRequest.loading || sendMentorRegistryCommentRequest.loading;
 
-  const openNotificationWithIcon = (type: NotificationType) => {
-    api[type]({
-      message: 'Success',
-      description: 'Your invitation was successfully send',
-    });
-  };
+  const openNotificationWithIcon = useCallback(
+    (type: NotificationType) => {
+      api[type]({
+        message: 'Success',
+        description: 'Your invitation was successfully send',
+      });
+    },
+    [api],
+  );
 
   const handleModalSubmit = useCallback(
     async (values: FormData) => {
-      const originalSortedData = modalData?.record?.preselectedCourses.map(courseId => String(courseId)).sort();
-      const updatedPreselectedCourses = values.preselectedCourses.map(courseId => String(courseId));
+      const originalSortedData = modalData?.record?.preselectedCourses.map(String).sort();
+      const updatedPreselectedCourses = values.preselectedCourses.map(String);
       const updatedSortedData = updatedPreselectedCourses.sort();
 
       const isSame = JSON.stringify(originalSortedData) === JSON.stringify(updatedSortedData);
@@ -226,14 +232,14 @@ function Page() {
         </Form.Item>
       </ModalForm>
     );
-  }, [modalData]);
+  }, [modalData, modalLoading, courses, handleModalSubmit]);
 
   async function resendConfirmation(record: MentorRegistryDto) {
     try {
       setModalLoading(true);
       setModalData(null);
       await mentorRegistryService.updateMentor(record!.githubId, {
-        preselectedCourses: record.preselectedCourses.map(v => String(v)),
+        preselectedCourses: record.preselectedCourses.map(String),
       });
       loadDataRequest.runAsync();
     } catch {
@@ -250,7 +256,7 @@ function Page() {
       { key: MentorRegistryTabsMode.All, label: 'All Mentors', count: Number(total[MentorRegistryTabsMode.All]) },
     ];
     return tabs.map(el => tabRenderer(el, activeTab));
-  }, [activeTab, allData]);
+  }, [activeTab, total]);
 
   const handleTabChange = useCallback((key: string) => {
     setActiveTab(key as MentorRegistryTabsMode);
@@ -259,7 +265,7 @@ function Page() {
 
   const handleModalDataChange = (mode: ModalDataMode, record: MentorRegistryDto) => {
     setIsModalOpen(true);
-    setModalData({ mode, record });
+    setModalData(mode === ModalDataMode.BatchInvite ? { mode } : { mode, record });
   };
 
   const onCancelModal = () => {
@@ -319,7 +325,7 @@ function Page() {
       {isModalOpen && modalData?.mode === ModalDataMode.Invite && renderModal()}
       {isModalOpen && modalData?.mode === ModalDataMode.Resend && (
         <MentorRegistryResendModal
-          modalData={modalData || {}}
+          modalData={modalData}
           modalLoading={modalLoading}
           resendConfirmation={resendConfirmation}
           onCancel={onCancelModal}
@@ -327,7 +333,7 @@ function Page() {
       )}
       {isModalOpen && modalData?.mode === ModalDataMode.Delete && (
         <MentorRegistryDeleteModal
-          modalData={modalData || {}}
+          modalData={modalData}
           modalLoading={modalLoading}
           onCancel={onCancelModal}
           cancelMentor={cancelMentorRequest.runAsync}
@@ -351,7 +357,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function AdminMentorRegistryRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager, CourseRole.Supervisor]} anyCoursePowerUser>
       <Page />

@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { useContext } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
@@ -46,7 +47,7 @@ vi.mock('@client/components/MentorOptions', () => ({
       initialValues={{
         maxStudentsLimit: 3,
         preferedStudentsLocation: 'any',
-        ...(omitStudents.value ? {} : { students: [{ value: 5 }] }),
+        students: omitStudents.value ? undefined : [{ value: 5 }],
       }}
     >
       <Form.Item name="maxStudentsLimit" label="Max students">
@@ -64,18 +65,22 @@ vi.mock('@client/components/MentorOptions', () => ({
   ),
 }));
 
-const SESSION = {
+const SESSION = fromPartial<Session>({
   id: 1,
   githubId: 'mentor-gh',
   courses: { 400: { mentorId: 17, roles: ['mentor'] } as CourseInfo },
-} as unknown as Session;
+});
 
 const COURSE = { id: 400, name: 'RS 2025' };
 
 // A small consumer to drive the context open button.
 function OpenButton() {
   const { showMentorOptions } = useContext(MentorOptionsContext);
-  return <button onClick={showMentorOptions}>open-options</button>;
+  return (
+    <button type="button" onClick={showMentorOptions}>
+      open-options
+    </button>
+  );
 }
 
 function renderProvider(session: Session = SESSION) {

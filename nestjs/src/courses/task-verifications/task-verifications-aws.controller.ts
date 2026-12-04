@@ -43,8 +43,8 @@ export class TaskVerificationsAwsController {
       });
 
       return { data: result };
-    } catch (err) {
-      throw new BadRequestException((err as Error).message);
+    } catch (error) {
+      throw new BadRequestException((error as Error).message);
     }
   }
 }

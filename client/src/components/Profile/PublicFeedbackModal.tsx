@@ -1,11 +1,11 @@
-import * as React from 'react';
+import React from 'react';
 import dayjs from 'dayjs';
 import relative from 'dayjs/plugin/relativeTime';
 import { PublicFeedback } from '@common/models/profile';
 import { Typography, Tooltip, Modal, Row, Col } from 'antd';
 import { Comment } from '@client/components/Comment';
 import { GithubAvatar } from '@client/shared/components/GithubAvatar';
-import heroesBadges from '../../configs/heroes-badges';
+import { getHeroBadge } from '../../configs/heroes-badges';
 
 dayjs.extend(relative);
 
@@ -39,7 +39,7 @@ class PublicFeedbackModal extends React.PureComponent<Props> {
                   <>
                     {badgeId ? (
                       <Text strong style={{ fontSize: 12 }}>
-                        {heroesBadges[badgeId]?.name ?? ''}
+                        {getHeroBadge(badgeId)?.name ?? ''}
                       </Text>
                     ) : (
                       ''

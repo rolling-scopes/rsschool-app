@@ -29,10 +29,12 @@ vi.mock('@client/modules/Course/contexts', () => ({
 
 const { getUserStudents } = vi.hoisted(() => ({ getUserStudents: vi.fn() }));
 
+function MockStudentsApi() {
+  return { getUserStudents };
+}
+
 vi.mock('@client/api', () => ({
-  StudentsApi: function StudentsApi() {
-    return { getUserStudents };
-  },
+  StudentsApi: MockStudentsApi,
 }));
 
 const students: UserStudentDto[] = [

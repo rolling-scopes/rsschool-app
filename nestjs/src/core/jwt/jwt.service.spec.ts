@@ -32,10 +32,6 @@ describe('JwtService', () => {
     service = module.get<JwtService>(JwtService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('createToken', () => {
     it('signs only the JwtToken fields and round-trips via verify', () => {
       const token = service.createToken(mockAuthUser);
@@ -67,7 +63,7 @@ describe('JwtService', () => {
 
     it('strips non-serializable values through JSON round-trip', () => {
       const token = service.createPublicCalendarToken({ keep: 1, drop: undefined, fn: () => 1 });
-      const decoded = verify(token, SECRET) as Record<string, unknown>;
+      const decoded = verify(token, SECRET) as import('jsonwebtoken').JwtPayload;
 
       expect(decoded).toMatchObject({ keep: 1 });
       expect(decoded).not.toHaveProperty('drop');

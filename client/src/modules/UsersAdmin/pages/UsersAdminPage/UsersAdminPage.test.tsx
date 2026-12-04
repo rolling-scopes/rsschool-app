@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen, waitFor } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { ReactNode } from 'react';
@@ -22,13 +23,15 @@ vi.mock('@client/modules/Course/contexts', () => ({
 // useUsersSearch instantiates UsersApi at module scope.
 const { searchUsers } = vi.hoisted(() => ({ searchUsers: vi.fn() }));
 
+function MockUsersApi() {
+  return { searchUsers };
+}
+
 vi.mock('@client/api', () => ({
-  UsersApi: function UsersApi() {
-    return { searchUsers };
-  },
+  UsersApi: MockUsersApi,
 }));
 
-const results = [
+const results = fromPartial<UserSearchDto[]>([
   {
     id: 1,
     githubId: 'octocat',
@@ -42,7 +45,7 @@ const results = [
     mentors: [{ courseName: 'RS 2024' }],
     students: [],
   },
-] as unknown as UserSearchDto[];
+]);
 
 describe('<UsersAdminPage />', () => {
   beforeEach(() => {

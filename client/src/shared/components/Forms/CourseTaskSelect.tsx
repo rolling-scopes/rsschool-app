@@ -190,9 +190,10 @@ function getTasksAfterStudentEndDate(tasks: CourseTaskDto[]) {
 
 function getTasksAfterCrossCheckEndDate(tasks: CourseTaskDto[]) {
   return tasks.filter(task => {
-    if (task.crossCheckEndDate) {
-      return Date.now() >= Date.parse(task.crossCheckEndDate);
+    if (!task.crossCheckEndDate) {
+      return false;
     }
+    return Date.now() >= Date.parse(task.crossCheckEndDate);
   });
 }
 
@@ -204,8 +205,9 @@ function getTasksBetweenStudentStartDateStudentEndDate(tasks: CourseTaskDto[]) {
 
 function getTasksBetweenStudentEndDateCrossCheckEndDate(tasks: CourseTaskDto[]) {
   return tasks.filter(task => {
-    if (task.crossCheckEndDate) {
-      return Date.now() >= Date.parse(task.studentEndDate) && Date.now() < Date.parse(task.crossCheckEndDate);
+    if (!task.crossCheckEndDate) {
+      return false;
     }
+    return Date.now() >= Date.parse(task.studentEndDate) && Date.now() < Date.parse(task.crossCheckEndDate);
   });
 }

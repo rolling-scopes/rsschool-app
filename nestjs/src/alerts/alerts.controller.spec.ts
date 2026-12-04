@@ -5,7 +5,7 @@ import { AlertsController } from './alerts.controller';
 import { AlertsService } from './alerts.service';
 import { AlertDto, CreateAlertDto, UpdateAlertDto } from './dto';
 
-const mockAlert = {
+const mockAlert = Object.assign(new Alert(), {
   id: 1,
   type: AlertType.WARN,
   text: 'Maintenance window tonight',
@@ -13,7 +13,7 @@ const mockAlert = {
   courseId: 5,
   createdDate: '2026-01-01T00:00:00.000Z',
   updatedDate: '2026-01-02T00:00:00.000Z',
-} as Partial<Alert> as Alert;
+});
 
 describe('AlertsController', () => {
   let controller: AlertsController;
@@ -37,10 +37,6 @@ describe('AlertsController', () => {
 
     controller = module.get<AlertsController>(AlertsController);
     service = module.get(AlertsService);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
   });
 
   describe('create', () => {

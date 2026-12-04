@@ -1,10 +1,10 @@
 import { CloseCircleOutlined, FileExcelOutlined, SolutionOutlined, UndoOutlined } from '@ant-design/icons';
 import { Button, Descriptions, Drawer, Popconfirm, theme } from 'antd';
-import { MentorBasic } from '@common/models';
+
 import { CommentModal } from '@client/shared/components/CommentModal';
 import { MentorSearch } from '@client/shared/components/MentorSearch';
 import { IssueCertificateModal } from '@client/modules/CourseManagement/components';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StudentDetails } from '@client/services/course';
 import styles from './DashboardDetails.module.css';
 
@@ -23,22 +23,20 @@ type Props = {
 };
 
 export function DashboardDetails(props: Props) {
+  return <StudentDashboardDetails key={props.details?.githubId} {...props} />;
+}
+
+function StudentDashboardDetails(props: Props) {
   const [expelMode, setExpelMode] = useState(false);
   const [issueOpen, setIssueOpen] = useState(false);
   const { details } = props;
   const { token } = theme.useToken();
 
-  // The component is rendered unconditionally and only returns null when details is empty,
-  // so it never unmounts when switching students — reset transient modal state manually.
-  useEffect(() => {
-    setExpelMode(false);
-    setIssueOpen(false);
-  }, [details?.githubId]);
-
   if (details == null) {
     return null;
   }
 
+  const mentor = details.mentor && 'githubId' in details.mentor ? details.mentor : undefined;
   return (
     <>
       <Drawer
@@ -96,8 +94,8 @@ export function DashboardDetails(props: Props) {
                   onChange={props.onUpdateMentor}
                   courseId={props.courseId}
                   keyField="githubId"
-                  value={(details.mentor as MentorBasic)?.githubId}
-                  defaultValues={details.mentor ? [details.mentor as any] : []}
+                  value={mentor?.githubId}
+                  defaultValues={mentor ? [mentor] : []}
                 />
               </Descriptions.Item>
             </Descriptions>
@@ -109,7 +107,9 @@ export function DashboardDetails(props: Props) {
           onCancel={() => setIssueOpen(false)}
           onSubmit={async templateId => {
             const ok = await props.onIssueCertificate(templateId);
-            if (ok) setIssueOpen(false);
+            if (ok) {
+              setIssueOpen(false);
+            }
           }}
         />
       </Drawer>

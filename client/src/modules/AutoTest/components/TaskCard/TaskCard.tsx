@@ -43,7 +43,7 @@ function TaskCard({ courseTask, course, isAvailableTab, onMarkAsDone }: TaskCard
     },
     {
       label: 'Attempts',
-      value: isFinite(attemptsCount) ? `${attemptsCount} left` : 'No limits',
+      value: Number.isFinite(attemptsCount) ? `${attemptsCount} left` : 'No limits',
     },
     {
       label: 'Score',

@@ -11,6 +11,10 @@ import { Mentor as MentorWithContacts } from './dto/mentor-student-summary.dto';
 import { MentorBasic, StageInterviewFeedbackJson } from '@common/models';
 import { ExpelStatusDto } from './dto/student-status.dto';
 
+function toTaskScore({ courseTaskId, score = 0 }: TaskResult | TaskInterviewResult) {
+  return { courseTaskId, score };
+}
+
 @Injectable()
 export class CourseStudentsService {
   constructor(
@@ -405,11 +409,11 @@ export class CourseStudentsService {
       .where('student.id = :studentId', { studentId })
       .getOne();
 
-    if (!student) return null;
+    if (!student) {
+      return null;
+    }
 
     const { taskResults, taskInterviewResults, stageInterviews } = student;
-
-    const toTaskScore = ({ courseTaskId, score = 0 }: TaskResult | TaskInterviewResult) => ({ courseTaskId, score });
 
     const results = [];
 
@@ -422,7 +426,7 @@ export class CourseStudentsService {
     }
 
     // we have a case when technical screening score are set as task result.
-    if (stageInterviews?.length && !results.find(tr => tr.courseTaskId === stageInterviews[0]?.courseTaskId)) {
+    if (stageInterviews?.length && !results.some(tr => tr.courseTaskId === stageInterviews[0]?.courseTaskId)) {
       const feedbackVersion = stageInterviews[0]?.stageInterviewFeedbacks[0]?.version;
       const score = !feedbackVersion
         ? Math.floor(getStageInterviewRating(stageInterviews) ?? 0)
@@ -436,7 +440,7 @@ export class CourseStudentsService {
 
     return {
       totalScore: student.totalScore,
-      rank: student.rank ?? 999999,
+      rank: student.rank ?? 999_999,
       results,
     };
   }
@@ -517,15 +521,20 @@ export class CourseStudentsService {
 
 const getStageInterviewRating = (stageInterviews: StageInterview[]) => {
   const [lastInterview] = stageInterviews
-    .filter((interview: StageInterview) => interview.isCompleted)
-    .map(({ stageInterviewFeedbacks, score }: StageInterview) =>
-      stageInterviewFeedbacks.map((feedback: StageInterviewFeedback) => ({
-        date: feedback.updatedDate,
-        // interviews in new template should have precalculated score
-        rating: score ?? getInterviewRatings(JSON.parse(feedback.json) as StageInterviewFeedbackJson).rating,
-      })),
-    )
-    .reduce((acc, cur) => acc.concat(cur), [])
+    .flatMap(interview => {
+      if (!interview.isCompleted) {
+        return [];
+      }
+      const { stageInterviewFeedbacks, score } = interview;
+      return [
+        stageInterviewFeedbacks.map((feedback: StageInterviewFeedback) => ({
+          date: feedback.updatedDate,
+          // interviews in new template should have precalculated score
+          rating: score ?? getInterviewRatings(JSON.parse(feedback.json) as StageInterviewFeedbackJson).rating,
+        })),
+      ];
+    })
+    .flat()
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return lastInterview?.rating ?? null;
@@ -556,7 +565,7 @@ export function convertToMentorBasic(mentor: Mentor): MentorBasic {
   return {
     isActive: !isExpelled,
     name: createName(user),
-    id: id,
+    id,
     githubId: user.githubId,
     students: students ? students.filter(s => !s.isExpelled && !s.isFailed).map(s => ({ id: s.id })) : [],
     cityName: user.cityName ?? '',

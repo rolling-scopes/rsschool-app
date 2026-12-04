@@ -24,7 +24,7 @@ const solution = {
 
 function createFakeQueryBuilder(result: unknown, methods: string[]) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of methods) {
     qb[method] = vi.fn((...args: unknown[]) => {
       (calls[method] ??= []).push(args);
@@ -35,22 +35,22 @@ function createFakeQueryBuilder(result: unknown, methods: string[]) {
   return { qb, calls };
 }
 
-describe('CourseCrossCheckService.queryStudentByGithubId', () => {
-  function setup(result: unknown) {
-    const { qb, calls } = createFakeQueryBuilder(result, ['innerJoin', 'addSelect', 'where', 'andWhere']);
-    const service = new CourseCrossCheckService(
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      { createQueryBuilder: vi.fn(() => qb) } as never,
-      {} as never,
-      {} as never,
-      {} as never,
-    );
-    return { service, calls };
-  }
+function setup(result: unknown) {
+  const { qb, calls } = createFakeQueryBuilder(result, ['innerJoin', 'addSelect', 'where', 'andWhere']);
+  const service = new CourseCrossCheckService(
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    { createQueryBuilder: vi.fn(() => qb) } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+  );
+  return { service, calls };
+}
 
+describe('CourseCrossCheckService.queryStudentByGithubId', () => {
   it('queries the student by githubId and courseId and maps the record', async () => {
     const { service, calls } = setup({
       id: 31,
@@ -135,7 +135,7 @@ describe('CourseCrossCheckController.getCrossCheckTaskSolution', () => {
     expect(mockQueryStudentByGithubId).toHaveBeenCalledWith(11, 'john-doe');
     expect(mockGetCourseTask).toHaveBeenCalledWith(15);
     expect(mockGetTaskSolution).toHaveBeenCalledWith(31, 15);
-    expect({ ...result }).toEqual({
+    expect(result).toEqual({
       updatedDate: '2024-04-01T10:00:00.000Z',
       id: 51,
       url: 'https://github.com/john/solution',

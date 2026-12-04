@@ -1,7 +1,7 @@
 import { Alert } from 'antd';
 import { Timer } from '@client/shared/components/Timer';
 import dayjs from 'dayjs';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 export type Connection = {
   value: string;
@@ -14,18 +14,18 @@ type Props = {
   sendConfirmationEmail: () => void;
 };
 
-export function EmailConfirmation({ connection, sendConfirmationEmail }: Props) {
+export function EmailConfirmation(props: Props) {
+  return <EmailConfirmationNotice key={props.connection?.lastLinkSentAt} {...props} />;
+}
+
+function EmailConfirmationNotice({ connection, sendConfirmationEmail }: Props) {
   const [lastSent, setLastSent] = useState(connection?.lastLinkSentAt);
   const allowedToResend = !lastSent ? true : dayjs().diff(dayjs(lastSent), 'seconds') > 60;
-
-  useEffect(() => {
-    setLastSent(connection?.lastLinkSentAt);
-  }, [connection?.lastLinkSentAt]);
 
   const sendEmailConfirmationLink = useCallback(() => {
     sendConfirmationEmail();
     setLastSent(new Date().toISOString());
-  }, []);
+  }, [sendConfirmationEmail]);
 
   return (
     <Alert

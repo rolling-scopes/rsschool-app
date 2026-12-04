@@ -153,7 +153,7 @@ const contactsUserFields = (modelName: string) => [
 
 function createFakeQueryBuilder(content: unknown[], methods: string[]) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of methods) {
     qb[method] = vi.fn((...args: unknown[]) => {
       (calls[method] ??= []).push(args);
@@ -164,38 +164,38 @@ function createFakeQueryBuilder(content: unknown[], methods: string[]) {
   return { qb, calls };
 }
 
+function setup(content: unknown[]) {
+  const { qb, calls } = createFakeQueryBuilder(content, [
+    'innerJoin',
+    'addSelect',
+    'leftJoin',
+    'where',
+    'andWhere',
+    'orderBy',
+  ]);
+  const { qb: courseTaskQb, calls: courseTaskCalls } = createFakeQueryBuilder(fixtureCourseTasks, [
+    'innerJoinAndSelect',
+    'where',
+    'andWhere',
+  ]);
+
+  const studentRepository = { createQueryBuilder: vi.fn(() => qb) };
+  const dataSource = { getRepository: vi.fn(() => ({ createQueryBuilder: vi.fn(() => courseTaskQb) })) };
+  const configService = { host: 'https://app.rs.school' };
+
+  const service = new ScoreService(
+    studentRepository as never,
+    {} as never,
+    dataSource as never,
+    configService as never,
+  );
+  return { service, calls, courseTaskCalls };
+}
+
 describe('ScoreService.getStudentsScoreForExport', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
-
-  function setup(content: unknown[]) {
-    const { qb, calls } = createFakeQueryBuilder(content, [
-      'innerJoin',
-      'addSelect',
-      'leftJoin',
-      'where',
-      'andWhere',
-      'orderBy',
-    ]);
-    const { qb: courseTaskQb, calls: courseTaskCalls } = createFakeQueryBuilder(fixtureCourseTasks, [
-      'innerJoinAndSelect',
-      'where',
-      'andWhere',
-    ]);
-
-    const studentRepository = { createQueryBuilder: vi.fn(() => qb) };
-    const dataSource = { getRepository: vi.fn(() => ({ createQueryBuilder: vi.fn(() => courseTaskQb) })) };
-    const configService = { host: 'https://app.rs.school' };
-
-    const service = new ScoreService(
-      studentRepository as never,
-      {} as never,
-      dataSource as never,
-      configService as never,
-    );
-    return { service, calls, courseTaskCalls };
-  }
 
   it('builds the export query (with contacts and certificate)', async () => {
     const { service, calls, courseTaskCalls } = setup([]);

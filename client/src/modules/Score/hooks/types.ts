@@ -19,5 +19,9 @@ export type ScoreOrderField =
 export type ScoreOrder = {
   field: ScoreOrderField;
   order: 'ascend' | 'descend';
-  column?: { sorter: ScoreOrderField };
+};
+
+export type ScoreTableSort = {
+  columnKey?: ScoreOrderField | 'mentor.githubId';
+  order?: ScoreOrder['order'];
 };

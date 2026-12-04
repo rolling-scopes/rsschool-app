@@ -6,7 +6,9 @@ vi.mock('@client/modules/Profile/components/MentorEndorsement', () => ({
   MentorEndorsement: ({ open, onClose }: { open: boolean; onClose: () => void }) => (
     <div>
       {open ? <div data-testid="endorsement-open">endorsement-open</div> : null}
-      <button onClick={onClose}>mock-close-endorsement</button>
+      <button type="button" onClick={onClose}>
+        mock-close-endorsement
+      </button>
     </div>
   ),
 }));

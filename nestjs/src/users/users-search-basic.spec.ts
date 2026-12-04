@@ -22,7 +22,7 @@ const mockUsers = [
     primaryEmail: 'secret@example.com',
     discord: null,
   },
-] as unknown as User[];
+] as User[];
 
 const createQueryBuilderMock = (result: User[]) => {
   const qb = {

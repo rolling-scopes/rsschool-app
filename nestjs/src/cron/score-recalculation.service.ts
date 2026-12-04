@@ -84,10 +84,16 @@ export class ScoreRecalculationService {
       sortedScores.forEach((it, index) => {
         const prev = result[index - 1];
         const rank = prev?.totalScore === it.totalScore ? prev.rank : index + 1;
-        result.push({ ...it, rank, changed: it.changed || it.rank != rank });
+        result.push({ ...it, rank, changed: it.changed || it.rank !== rank });
       });
 
-      const scores = result.filter(it => it.changed).map(({ changed, ...value }) => value);
+      const scores = result.flatMap(it => {
+        if (!it.changed) {
+          return [];
+        }
+        const { changed, ...value } = it;
+        return [value];
+      });
 
       await this.updateScoreStudents(scores);
 
@@ -156,7 +162,7 @@ export class ScoreRecalculationService {
 
       // technical screening score may already be set as a task result
       taskResults = taskResults.concat(
-        preScreeningInterviews.filter(i => !taskResults.find(tr => tr.courseTaskId === i.courseTaskId)),
+        preScreeningInterviews.filter(i => !taskResults.some(tr => tr.courseTaskId === i.courseTaskId)),
       );
 
       return {

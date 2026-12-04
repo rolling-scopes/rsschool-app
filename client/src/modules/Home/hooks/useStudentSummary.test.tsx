@@ -40,7 +40,7 @@ describe('useStudentSummary', () => {
     vi.mocked(isStudent).mockReturnValue(true);
     const summary = { totalScore: 5, results: [], isActive: true, mentor: null, rank: 1 };
     vi.mocked(loadHomeData).mockResolvedValue({
-      studentSummary: summary as any,
+      studentSummary: summary,
       courseTasks: [{ id: 1 }, { id: 2 }],
     });
 

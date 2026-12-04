@@ -11,7 +11,9 @@ type Props = {
 export function SubmittedStatus(props: Props) {
   const { taskExists, solution, deadlinePassed } = props;
 
-  if (!taskExists) return null;
+  if (!taskExists) {
+    return null;
+  }
 
   if (!solution) {
     const deadlinePassedMessage = 'Submission deadline has already passed';

@@ -4,7 +4,11 @@ import { ExportCsvButton } from './index';
 
 vi.mock('antd', () => ({
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  Button: ({ children, onClick }: React.ComponentProps<'button'>) => <button onClick={onClick}>{children}</button>,
+  Button: ({ children, onClick }: React.ComponentProps<'button'>) => (
+    <button type="button" onClick={onClick}>
+      {children}
+    </button>
+  ),
 }));
 
 describe('<ExportCsvButton />', () => {

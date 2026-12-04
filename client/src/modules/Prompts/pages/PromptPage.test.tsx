@@ -42,10 +42,12 @@ const { getPrompts, createPrompt, updatePrompt, deletePrompt } = vi.hoisted(() =
   deletePrompt: vi.fn(),
 }));
 
+function MockPromptsApi() {
+  return { getPrompts, createPrompt, updatePrompt, deletePrompt };
+}
+
 vi.mock('@client/api', () => ({
-  PromptsApi: function PromptsApi() {
-    return { getPrompts, createPrompt, updatePrompt, deletePrompt };
-  },
+  PromptsApi: MockPromptsApi,
 }));
 
 const prompts = [

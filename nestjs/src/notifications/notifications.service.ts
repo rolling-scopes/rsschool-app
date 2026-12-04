@@ -80,7 +80,10 @@ export class NotificationsService {
     const channelSettings = await this.getChannelSettings(channelId, notificationId);
 
     const message = channelSettings
-      ? this.buildChannelMessage({ ...channelSettings, externalId: channelValue, noEscape }, data)
+      ? this.buildChannelMessage(
+          Object.assign(new NotificationChannelSettings(), channelSettings, { externalId: channelValue, noEscape }),
+          data,
+        )
       : null;
 
     if (!message) {
@@ -112,12 +115,14 @@ export class NotificationsService {
     });
   }
 
-  public buildChannelMessage(
+  public buildChannelMessage<Data extends object>(
     channel: NotificationChannelSettings & { externalId?: string; noEscape?: boolean },
-    data: object,
+    data: Data,
   ) {
     const { channelId, externalId, template, noEscape } = channel;
-    if (!externalId || !template) return;
+    if (!externalId || !template) {
+      return;
+    }
 
     const body = compile(channel.template.body, { noEscape })(data);
     const channelMessage = {
@@ -135,7 +140,9 @@ export class NotificationsService {
   }
 
   public async publishNotification(notification: NotificationPayload) {
-    if (this.configService.isDev) return;
+    if (this.configService.isDev) {
+      return;
+    }
 
     const { restApiKey, restApiUrl } = this.configService.awsServices;
     await lastValueFrom(

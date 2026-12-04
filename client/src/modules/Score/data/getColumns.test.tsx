@@ -27,7 +27,7 @@ describe('getColumns', () => {
     const cols = getColumns({ taskColumns: [] }) as Col[];
     const rank = cols.find(c => c.key === 'rank')!;
 
-    expect(rank.render!(999999, {} as ScoreStudentDto)).toBe('New');
+    expect(rank.render!(999_999, {} as ScoreStudentDto)).toBe('New');
     expect(rank.render!(5, {} as ScoreStudentDto)).toBe(5);
   });
 

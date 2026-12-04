@@ -22,7 +22,9 @@ let cachedTemplates: Template[] | null = null;
 let inflight: Promise<Template[]> | null = null;
 
 async function fetchTemplates(): Promise<Template[]> {
-  if (cachedTemplates) return cachedTemplates;
+  if (cachedTemplates) {
+    return cachedTemplates;
+  }
   if (!inflight) {
     inflight = axios
       .get<Template[]>('/api/v2/certificate/templates')
@@ -42,7 +44,9 @@ export function CertificateTemplatePicker({ value, onChange }: Props) {
   const [loading, setLoading] = useState(cachedTemplates == null);
   const [previewSrc, setPreviewSrc] = useState<string | undefined>(undefined);
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     // State is already seeded from the module-level cache by the useState initializers above.
@@ -52,15 +56,21 @@ export function CertificateTemplatePicker({ value, onChange }: Props) {
     let cancelled = false;
     fetchTemplates()
       .then(list => {
-        if (cancelled) return;
+        if (cancelled) {
+          return;
+        }
         setTemplates(list);
       })
       .catch(() => {
-        if (cancelled) return;
+        if (cancelled) {
+          return;
+        }
         setTemplates([]);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -70,7 +80,9 @@ export function CertificateTemplatePicker({ value, onChange }: Props) {
   useEffect(() => {
     if (value === undefined && templates.length > 0) {
       const fallback = templates.find(t => t.id === DEFAULT_TEMPLATE_ID)?.id ?? templates[0]?.id;
-      if (fallback) onChangeRef.current?.(fallback);
+      if (fallback) {
+        onChangeRef.current?.(fallback);
+      }
     }
   }, [templates, value]);
 
@@ -120,7 +132,9 @@ export function CertificateTemplatePicker({ value, onChange }: Props) {
           open: !!previewSrc,
           src: previewSrc,
           onOpenChange: open => {
-            if (!open) setPreviewSrc(undefined);
+            if (!open) {
+              setPreviewSrc(undefined);
+            }
           },
           // Open the preview almost full-screen so the certificate details are readable.
           imageRender: originalNode => {

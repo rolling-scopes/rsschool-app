@@ -31,8 +31,12 @@ vi.mock('./SelectMentorModal', () => ({
   }) => (
     <div role="dialog" aria-label="select-mentor">
       <span>transfer candidates: {interviews.length}</span>
-      <button onClick={() => onOk('new-mentor', interviews[0].id)}>confirm-transfer</button>
-      <button onClick={onCancel}>close-transfer</button>
+      <button type="button" onClick={() => onOk('new-mentor', interviews[0].id)}>
+        confirm-transfer
+      </button>
+      <button type="button" onClick={onCancel}>
+        close-transfer
+      </button>
     </div>
   ),
 }));

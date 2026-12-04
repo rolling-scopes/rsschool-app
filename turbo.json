@@ -58,7 +58,7 @@
       ]
     },
     "lint": {
-      "env": ["AGENT", "OPENCODE", "CLAUDECODE", "CURSOR_AGENT", "CODEX_THREAD_ID", "NO_COLOR"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/oxlint.config.mts"]
     },
     "test": {},
     "test:ci": {},

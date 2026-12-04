@@ -87,7 +87,7 @@ function generateQuestion({
 }
 
 function generateQuestions(count = 15): SelfEducationQuestion[] {
-  return new Array(count).fill({}).map((_, idx) => {
+  return Array.from({ length: count }, () => ({})).map((_, idx) => {
     const question = `Question-${idx}`;
     const answers = new Array(2).fill('').map((_, index) => `${question} Answer-${index}`);
 

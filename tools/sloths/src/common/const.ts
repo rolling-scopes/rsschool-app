@@ -1,4 +1,3 @@
-/* eslint-disable import/prefer-default-export */
 import type { MemoryLevel, SelectOptions } from './types';
 
 export const MILLISECONDS_IN_SECOND = 1000;

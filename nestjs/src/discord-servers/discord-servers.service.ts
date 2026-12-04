@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -24,7 +25,7 @@ export class DiscordServersService {
   }
 
   public update(id: number, data: UpdateDiscordServerDto) {
-    return this.repository.save({ id, ...data });
+    return this.repository.save(Object.assign(clone(data), { id }));
   }
 
   public async delete(id: number): Promise<void> {

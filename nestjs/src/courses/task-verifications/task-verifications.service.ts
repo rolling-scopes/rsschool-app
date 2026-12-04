@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { CourseTask } from '@entities/courseTask';
 import { Student } from '@entities/index';
 import { TaskType } from '@entities/task';
@@ -16,7 +17,7 @@ export type VerificationEvent = {
   courseTask: {
     id: number;
     type: string;
-    [key: string]: unknown;
+    attributes?: CourseTask['task']['attributes'];
   };
   studentId: number;
   githubId: string;
@@ -111,11 +112,7 @@ export class TaskVerificationsService {
         const questionsWithIncorrectAnswers: SelfEducationQuestionSelectedAnswersDto[] = verification.answers
           .filter(answer => !answer.isCorrect)
           .map(answer => {
-            const taskQuestion = (
-              verification.courseTask.task.attributes as {
-                public: { questions: SelfEducationQuestionSelectedAnswersDto[] };
-              }
-            ).public.questions[answer.index];
+            const taskQuestion = verification.courseTask.task.attributes.public?.questions?.[answer.index];
 
             if (!taskQuestion) {
               return null;
@@ -141,7 +138,7 @@ export class TaskVerificationsService {
   public async createTaskVerification(
     courseTaskId: number,
     studentId: number,
-    data: { githubId: string; body: Record<string, unknown> | unknown[] },
+    data: { githubId: string; body: JsonObject | unknown[] },
   ): Promise<{ id?: number }> {
     const [courseTask, student] = await Promise.all([
       this.courseTasksRepository.findOne({
@@ -202,11 +199,11 @@ export class TaskVerificationsService {
     });
 
     const result: VerificationEvent = {
-      id: id,
+      id,
       githubId: data.githubId,
       studentId: student.id,
       courseTask: {
-        ...data.body,
+        ...(Array.isArray(data.body) ? Object.fromEntries(data.body.entries()) : data.body),
         id: courseTask.id,
         type: courseTask.type || courseTask.task.type,
         attributes: courseTask.task.attributes ?? {},

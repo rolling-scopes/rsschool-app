@@ -48,7 +48,7 @@ export function CriteriaForm({ authorId, comments, reviewComments, criteria, onC
   const onReviewCriteria = useCallback(
     (criteriaId: string, percentage: number) => {
       const newReview: Review[] = criteria
-        .filter(d => d.type != 'title')
+        .filter(d => d.type !== 'title')
         .map(d => ({
           criteriaId: d.criteriaId,
           percentage:
@@ -64,11 +64,11 @@ export function CriteriaForm({ authorId, comments, reviewComments, criteria, onC
   const onReviewCommentChange = useCallback(
     (criteriaId: string, text: string) => {
       const newComments: CrossCheckComment[] = criteria
-        .filter(d => d.type != 'title')
+        .filter(d => d.type !== 'title')
         .map(d => {
           const comment = reviewComments?.find(v => v.authorId === authorId && v.criteriaId === d.criteriaId);
           return {
-            authorId: authorId,
+            authorId,
             timestamp: comment?.timestamp ?? Date.now(),
             criteriaId: d.criteriaId,
             text: criteriaId === d.criteriaId ? text : (comment?.text ?? ''),

@@ -26,8 +26,8 @@ export default function WelcomeCard({ isManager, handleCreateTeamDistribution }:
           <Text>
             Group task – it is a possibility to unite with your colleagues to develop the best solutions, and to gain
             knowledge and skills.
-            <br /> To become a member of a team, you can create your own team or join an existing team. If you don't
-            choose to do either of these, you will be added to a team automatically.
+            <br /> To become a member of a team, you can create your own team or join an existing team. If you
+            don&apos;t choose to do either of these, you will be added to a team automatically.
           </Text>
         </Col>
         {!mobileView && (

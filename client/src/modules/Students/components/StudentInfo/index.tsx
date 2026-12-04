@@ -17,23 +17,23 @@ type Props = {
 
 const { Text } = Typography;
 
+function UserContacts(student: UserStudentDto) {
+  const contacts = [
+    { type: 'Email', value: student.contactsEmail, icon: <MailOutlined /> },
+    { type: 'Telegram', value: student.contactsTelegram, icon: <SendOutlined rotate={-45} /> },
+    { type: 'LinkedIn', value: student.contactsLinkedIn, icon: <LinkedinOutlined /> },
+    { type: 'Skype', value: student.contactsSkype, icon: <SkypeOutlined /> },
+    { type: 'Phone', value: student.contactsPhone, icon: <PhoneOutlined /> },
+    { type: 'Discord', value: student.discord?.username, icon: <DiscordOutlined /> },
+  ];
+  return contacts.filter(contact => contact.value);
+}
+
 export function StudentInfo(props: Props) {
   const { student } = props;
   const { githubId, fullName } = student;
   const hasName = fullName && fullName !== '(Empty)';
   const location = [student.city, student.country].filter(Boolean).join(', ');
-
-  const UserContacts = (student: UserStudentDto) => {
-    const contacts = [
-      { type: 'Email', value: student.contactsEmail, icon: <MailOutlined /> },
-      { type: 'Telegram', value: student.contactsTelegram, icon: <SendOutlined rotate={-45} /> },
-      { type: 'LinkedIn', value: student.contactsLinkedIn, icon: <LinkedinOutlined /> },
-      { type: 'Skype', value: student.contactsSkype, icon: <SkypeOutlined /> },
-      { type: 'Phone', value: student.contactsPhone, icon: <PhoneOutlined /> },
-      { type: 'Discord', value: student.discord?.username, icon: <DiscordOutlined /> },
-    ];
-    return contacts.filter(contact => contact.value);
-  };
 
   return (
     <Space orientation="vertical" style={{ width: '100%' }}>

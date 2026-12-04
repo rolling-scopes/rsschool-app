@@ -9,17 +9,21 @@ vi.mock('antd', async importOriginal => {
 });
 
 const { getCourseTasksDetailed } = vi.hoisted(() => ({ getCourseTasksDetailed: vi.fn() }));
+function MockCoursesTasksApi() {}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
-  function MockCoursesTasksApi() {}
+
   MockCoursesTasksApi.prototype.getCourseTasksDetailed = getCourseTasksDetailed;
   return { ...actual, CoursesTasksApi: MockCoursesTasksApi };
 });
 
 const { getTaskVerifications } = vi.hoisted(() => ({ getTaskVerifications: vi.fn() }));
+function MockCourseService() {}
+
 vi.mock('@client/services/course', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/services/course')>();
-  function MockCourseService() {}
+
   MockCourseService.prototype.getTaskVerifications = getTaskVerifications;
   return { ...actual, CourseService: MockCourseService };
 });
@@ -27,7 +31,7 @@ vi.mock('@client/services/course', async importOriginal => {
 const PAST = '2000-01-01T00:00:00.000Z';
 const FUTURE = '2999-01-01T00:00:00.000Z';
 
-function detailedTask(overrides: Record<string, unknown> = {}) {
+function detailedTask<Overrides extends object>(overrides?: Overrides) {
   return {
     id: 1,
     name: 'AutoTest task',

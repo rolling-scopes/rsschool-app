@@ -1,5 +1,5 @@
 import { Col, Divider, Flex, Row, theme } from 'antd';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { ResumeDto } from '@client/api';
 import { LoadingScreen } from '@client/shared/components/LoadingScreen';
 import { useExpiration, useViewData } from '@client/modules/Opportunities/hooks';
@@ -22,14 +22,18 @@ type Props = {
   publicMode?: boolean;
 };
 
+function subscribeToOrigin() {
+  return () => {};
+}
+function readOrigin() {
+  return window.location.origin;
+}
+
 export const ViewCV = ({ initialData, publicMode, onRemoveConsent, switchView }: Props) => {
   const { loading, uuid, userData, contacts, courses, feedbacks, gratitudes, expires } = useViewData({ initialData });
-  const { expirationState, expirationDateFormatted } = useExpiration(expires as unknown as string);
-  const [url, setUrl] = useState('');
-
-  useEffect(() => {
-    setUrl(`${window.location.origin}/cv/${uuid}`);
-  }, [uuid]);
+  const { expirationState, expirationDateFormatted } = useExpiration(expires);
+  const origin = useSyncExternalStore(subscribeToOrigin, readOrigin, () => '');
+  const url = origin ? `${origin}/cv/${uuid}` : '';
 
   const { token } = theme.useToken();
 

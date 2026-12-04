@@ -4,7 +4,7 @@ import { TASK_TYPES } from '@client/data/taskTypes';
 export const COURSE_NAME_MOCK = 'RS2023';
 
 export function generateTasksData(count = 3): TaskDto[] {
-  const data = new Array(count).fill({}).map((_, i) => {
+  const data = Array.from({ length: count }, () => ({})).map((_, i) => {
     const taskType = TASK_TYPES[i]?.id ?? TaskDtoTypeEnum.Jstask;
     const task: TaskDto = {
       discipline: { name: 'JS', id: 0 },

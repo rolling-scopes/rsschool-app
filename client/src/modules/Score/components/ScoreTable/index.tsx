@@ -2,7 +2,8 @@ import { Table, TablePaginationConfig } from 'antd';
 import { ColumnType, TableProps } from 'antd/lib/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { Store } from 'antd/lib/form/interface';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useRequest } from 'ahooks';
 import { useLocalStorage } from 'react-use';
 import isUndefined from 'lodash/isUndefined';
 import { useRouter } from 'next/router';
@@ -15,7 +16,7 @@ import { SettingsDrawer } from '@client/modules/Score/components/SettingsDrawer'
 import { CourseService } from '@client/services/course';
 import { CoursePageProps } from '@client/services/models';
 import { IPaginationInfo } from '@client/shared/utils/pagination';
-import { ScoreOrder, ScoreTableFilters } from '@client/modules/Score/hooks/types';
+import { ScoreOrder, ScoreTableFilters, ScoreTableSort } from '@client/modules/Score/hooks/types';
 import useWindowDimensions from '@client/shared/hooks/useWindowDimensions';
 import { Summary } from './Summary';
 
@@ -47,7 +48,6 @@ export function ScoreTable(props: Props) {
   const { ['mentor.githubId']: mentor, cityName, githubId, name } = router.query;
 
   const [columns, setColumns] = useState<ColumnType<ScoreStudentDto>[]>([]);
-  const [fixedColumn, setFixedColumn] = useState<boolean>(true);
   const [courseTasks, setCourseTasks] = useState([] as CourseTaskDto[]);
   const [loaded, setLoaded] = useState(false);
   const [state, setState] = useState(['']);
@@ -62,7 +62,7 @@ export function ScoreTable(props: Props) {
   const recentlyAppliedFilters = useRef<null | Record<string, FilterValue | null>>(null);
 
   const [notVisibleColumns = [], setNotVisibleColumns] = useLocalStorage<string[]>('notVisibleColumns');
-  const courseService = useMemo(() => new CourseService(props.course.id), []);
+  const courseService = useMemo(() => new CourseService(props.course.id), [props.course.id]);
   const [getPagedData] = useScorePaging(router, courseService, activeOnly);
 
   const getCourseScore = async (
@@ -70,14 +70,15 @@ export function ScoreTable(props: Props) {
     filters: ScoreTableFiltersModified,
     order: TableScoreOrder,
   ) => {
-    if (!getPagedData) return;
-    const data = await getPagedData(pagination as IPaginationInfo, filters as ScoreTableFilters, order as ScoreOrder);
+    if (!getPagedData) {
+      return;
+    }
+    const data = await getPagedData(pagination as IPaginationInfo, filters, order as ScoreTableSort);
     setStudents({ ...students, content: data.content, pagination: data.pagination });
   };
 
-  const loadInitialData = useCallback(async () => {
-    try {
-      props.onLoading(true);
+  useRequest(
+    async () => {
       let filters = { activeOnly };
 
       if (!isUndefined(cityName)) {
@@ -140,10 +141,13 @@ export function ScoreTable(props: Props) {
       );
 
       setLoaded(true);
-    } finally {
-      props.onLoading(false);
-    }
-  }, [activeOnly]);
+    },
+    {
+      refreshDeps: [activeOnly, props.course.id, props.session?.githubId],
+      onBefore: () => props.onLoading(true),
+      onFinally: () => props.onLoading(false),
+    },
+  );
 
   const getVisibleColumns = (columns: ColumnType<ScoreStudentDto>[]) =>
     columns.filter(column => (column.dataIndex ? !notVisibleColumns.includes(String(column.dataIndex)) : true));
@@ -156,30 +160,6 @@ export function ScoreTable(props: Props) {
     setNotVisibleColumns(Object.keys(values).filter((value: string) => values[value] === false));
     setIsVisibleSettings(!isVisibleSetting);
   };
-
-  useEffect(() => {
-    loadInitialData();
-  }, [activeOnly]);
-
-  useEffect(() => {
-    if (width < 400) {
-      setFixedColumn(false);
-      return;
-    }
-
-    setFixedColumn(true);
-  }, [width]);
-
-  useEffect(() => {
-    setColumns(prevColumns => {
-      const githubColumn = prevColumns.find(el => el.key === 'githubId');
-      if (githubColumn) {
-        githubColumn.fixed = fixedColumn ? 'left' : false;
-      }
-
-      return prevColumns;
-    });
-  }, [fixedColumn, loaded]);
 
   if (!loaded) {
     return null;
@@ -211,7 +191,9 @@ export function ScoreTable(props: Props) {
     }
   };
 
-  const visibleColumns = getVisibleColumns(columns);
+  const visibleColumns = getVisibleColumns(columns).map(column =>
+    column.key === 'githubId' ? { ...column, fixed: width < 400 ? (false as const) : ('left' as const) } : column,
+  );
   const isSummaryShown = students.content.length > 1 && studentScore;
 
   return (

@@ -16,7 +16,7 @@ import { HttpAdapterHost } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { addHours } from 'date-fns';
-import { type Profile } from 'passport';
+import type { Profile } from 'passport';
 import { DefaultGuard, RequiredRoles, Role, RoleGuard } from '.';
 import { ConfigService } from '../config';
 import { toUserId } from '../core/types/identifiers';
@@ -92,10 +92,10 @@ export class AuthController {
       } else {
         redirect(httpAdapter, res, this.authService.getRedirectUrl(loginState));
       }
-    } catch (err) {
-      const error = err as Error;
+    } catch (error_) {
+      const error = error_ as Error;
       this.logger.error(`Auth error: ${error.message}`, error);
-      throw err;
+      throw error_;
     }
   }
 
@@ -125,7 +125,9 @@ export class AuthController {
   @UseGuards(DefaultGuard)
   public async clearAuthUserSessionCache(@Param('userId', ParseIntPipe) userId: number, @Req() req: CurrentRequest) {
     const validatedUserId = toUserId(userId);
-    if (req.user.id !== validatedUserId) throw new ForbiddenException();
+    if (req.user.id !== validatedUserId) {
+      throw new ForbiddenException();
+    }
     await this.authService.clearAuthUserSessionCache(validatedUserId);
   }
 }

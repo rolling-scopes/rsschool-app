@@ -1,3 +1,4 @@
+import type { CreateEventDto } from '@client/api';
 import { Form, Input, Select } from 'antd';
 import { ModalForm } from '@client/shared/components/Forms';
 import { EventDto, DisciplineDto } from '@client/api';
@@ -6,9 +7,9 @@ import { EVENT_TYPES } from '@client/data/eventTypes';
 type Props = {
   data: Partial<EventDto> | null;
   title: string;
-  submit: (values: any) => Promise<void>;
+  submit: (values: CreateEventDto) => Promise<void>;
   cancel: () => void;
-  getInitialValues: (data: Partial<EventDto>) => any;
+  getInitialValues: (data: Partial<EventDto>) => Partial<EventDto> & { disciplineId?: number };
   disciplines: DisciplineDto[];
 };
 

@@ -1,6 +1,6 @@
 import { CoursesInterviewsApi } from '@client/api';
 import { templates } from '@client/data/interviews';
-import { ParsedUrlQuery } from 'querystring';
+import { ParsedUrlQuery } from 'node:querystring';
 import type { CourseOnlyPageProps } from '@client/services/models';
 
 export type FeedbackProps = CourseOnlyPageProps & {

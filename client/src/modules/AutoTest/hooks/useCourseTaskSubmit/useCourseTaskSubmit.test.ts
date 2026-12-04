@@ -1,19 +1,23 @@
 import { renderHook } from '@testing-library/react';
 import { CourseTaskDetailedDtoTypeEnum, CourseTaskVerificationsApi } from '@client/api';
 import { IpynbFile, useCourseTaskSubmit } from './useCourseTaskSubmit';
-import { FilesService } from '@client/services/files';
+
 import { act } from 'react';
 import { AxiosError } from 'axios';
-import * as UserUtils from '@client/domain/user';
+import { isExpelledStudent } from '@client/domain/user';
 import { CourseTaskVerifications } from '@client/modules/AutoTest/types';
 
 vi.mock('@client/services/files', () => ({
-  FilesService: vi.fn(),
+  FilesService: class {
+    uploadFile = uploadFileMock;
+  },
 }));
 vi.mock('@client/domain/user');
+function MockCourseTaskVerificationsApi() {}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
-  function MockCourseTaskVerificationsApi() {}
+
   MockCourseTaskVerificationsApi.prototype.createTaskVerification = vi.fn();
   return {
     ...actual,
@@ -34,9 +38,6 @@ vi.mock('@client/hooks/useMessage', () => ({
 }));
 
 const uploadFileMock = vi.fn().mockImplementation(() => ({ s3Key: 'some-string' }));
-vi.mocked(FilesService).mockImplementation(function () {
-  return { uploadFile: uploadFileMock };
-});
 
 const FILE_VALUE_MOCK = {
   upload: {
@@ -71,7 +72,15 @@ describe('useCourseTaskSubmit', () => {
     ${CourseTaskDetailedDtoTypeEnum.Cvhtml}        | ${{}}                  | ${{}}
   `(
     'should post task verification for $type',
-    async ({ type, values, result }: { type: CourseTaskDetailedDtoTypeEnum; values: any; result: any }) => {
+    async ({
+      type,
+      values,
+      result,
+    }: {
+      type: CourseTaskDetailedDtoTypeEnum;
+      values: Parameters<ReturnType<typeof useCourseTaskSubmit>['submit']>[0];
+      result: unknown;
+    }) => {
       const createTaskVerificationMock = vi
         .spyOn(CourseTaskVerificationsApi.prototype, 'createTaskVerification')
         .mockResolvedValueOnce({ data: { courseTask: { type } } });
@@ -178,7 +187,7 @@ describe('useCourseTaskSubmit', () => {
 
     // key `answer` matches /answer/ but not /answer-(.*)$/, so the `|| []` + default `index = 0` runs.
     await act(async () => {
-      await submit({ answer: 7 } as unknown as Record<string, number>);
+      await submit({ answer: 7 });
     });
 
     expect(createTaskVerificationSpy).toHaveBeenCalledWith(100, courseTask.id, [{ index: 0, value: 7 }]);
@@ -186,7 +195,7 @@ describe('useCourseTaskSubmit', () => {
 
   it('should fall back to 0 attempts on a 403 error when the task has no public attributes', async () => {
     vi.clearAllMocks();
-    vi.spyOn(UserUtils, 'isExpelledStudent').mockReturnValueOnce(false);
+    vi.mocked(isExpelledStudent).mockReturnValueOnce(false);
     vi.spyOn(CourseTaskVerificationsApi.prototype, 'createTaskVerification').mockRejectedValueOnce(
       generateAxiosError(403),
     );
@@ -218,7 +227,7 @@ describe('useCourseTaskSubmit', () => {
 
     // not an IpynbFile => uploadIpynbFile returns undefined (isIpynbFile false branch)
     await act(async () => {
-      await submit({} as unknown as IpynbFile);
+      await submit({} as IpynbFile);
     });
 
     expect(uploadFileMock).not.toHaveBeenCalled();
@@ -230,7 +239,7 @@ describe('useCourseTaskSubmit', () => {
 
   it('should ignore a second submit while a previous one is still loading', async () => {
     vi.clearAllMocks();
-    let resolveCreate: (value: unknown) => void = () => {};
+    let resolveCreate!: (value: unknown) => void;
     vi.spyOn(CourseTaskVerificationsApi.prototype, 'createTaskVerification').mockImplementationOnce(
       () => new Promise(resolve => (resolveCreate = resolve)),
     );
@@ -295,7 +304,7 @@ describe('useCourseTaskSubmit', () => {
       `and status code is 403 should trigger error notification`,
       async ({ isExpelled, perHour }: { isExpelled: boolean; perHour: number }) => {
         const error = generateAxiosError(403);
-        vi.spyOn(UserUtils, 'isExpelledStudent').mockImplementationOnce(() => isExpelled);
+        vi.mocked(isExpelledStudent).mockImplementationOnce(() => isExpelled);
         const createTaskVerificationSpy = vi
           .spyOn(CourseTaskVerificationsApi.prototype, 'createTaskVerification')
           .mockRejectedValueOnce(error);

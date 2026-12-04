@@ -1,4 +1,4 @@
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { renderHook, render, screen, act, waitFor } from '@testing-library/react';
 import { notification } from 'antd';
 import { ActiveCourseProvider, useActiveCourseContext } from './ActiveCourseContext';
 import { useRouter } from 'next/router';
@@ -18,10 +18,12 @@ vi.mock('@client/components/WelcomeCard', () => ({
 }));
 
 const getCourses = vi.fn();
+function MockUserService() {
+  return { getCourses };
+}
+
 vi.mock('@client/services/user', () => ({
-  UserService: function UserService() {
-    return { getCourses };
-  },
+  UserService: MockUserService,
 }));
 
 // A small consumer so we can assert the provided context value reaches children.
@@ -40,30 +42,32 @@ const course2 = { id: 2, alias: 'rs-2023', name: 'RS 2023' } as ProfileCourseDto
 
 const setStorage = vi.fn();
 
-function mockRouter(overrides: Record<string, unknown> = {}) {
-  vi.mocked(useRouter).mockReturnValue({
+function mockRouter<Overrides extends object>(overrides?: Overrides) {
+  vi.mocked(useRouter, { partial: true }).mockReturnValue({
     query: {},
     pathname: '/course',
     isReady: true,
     push: vi.fn(),
     ...overrides,
-  } as any);
+  });
 }
 
 // Mock useRequest to return resolved data synchronously and fire onSuccess on the
 // next microtask (after mount), so the component's setCourse useCallback is initialized.
-function mockResolved(data: unknown) {
-  vi.mocked(useRequest).mockImplementation((_fn, options: any) => {
-    queueMicrotask(() => act(() => options?.onSuccess?.(data)));
-    return { data, loading: false, refresh: vi.fn() } as any;
+type ResolvedCourse = [ProfileCourseDto | null, ProfileCourseDto[]];
+const mockCourseRequest = vi.mocked(useRequest<ResolvedCourse, []>, { partial: true });
+function mockResolved(data: ResolvedCourse) {
+  mockCourseRequest.mockImplementation((_fn, options) => {
+    queueMicrotask(() => act(() => options?.onSuccess?.(data, [])));
+    return { data, loading: false, refresh: vi.fn() };
   });
 }
 
 // Capture the resolver passed to useRequest so it can be invoked directly, and fire onError.
-function mockError(error: unknown) {
-  vi.mocked(useRequest).mockImplementation((_fn, options: any) => {
-    queueMicrotask(() => act(() => options?.onError?.(error)));
-    return { data: undefined, loading: false, refresh: vi.fn() } as any;
+function mockError(error: Error) {
+  mockCourseRequest.mockImplementation((_fn, options) => {
+    queueMicrotask(() => act(() => options?.onError?.(error, [])));
+    return { data: undefined, loading: false, refresh: vi.fn() };
   });
 }
 
@@ -76,7 +80,7 @@ describe('<ActiveCourseProvider />', () => {
 
   it('renders children directly on a public route once the router is ready', () => {
     mockRouter({ pathname: '/public/login', isReady: true });
-    vi.mocked(useRequest).mockReturnValue({ data: undefined, loading: false, refresh: vi.fn() } as any);
+    mockCourseRequest.mockReturnValue({ data: undefined, loading: false, refresh: vi.fn() });
 
     render(
       <ActiveCourseProvider publicRoutes={['/public/login']}>
@@ -88,7 +92,7 @@ describe('<ActiveCourseProvider />', () => {
   });
 
   it('shows the loading screen while resolving the course', () => {
-    vi.mocked(useRequest).mockReturnValue({ data: undefined, loading: true, refresh: vi.fn() } as any);
+    mockCourseRequest.mockReturnValue({ data: undefined, loading: true, refresh: vi.fn() });
 
     render(
       <ActiveCourseProvider publicRoutes={[]}>
@@ -146,7 +150,7 @@ describe('<ActiveCourseProvider />', () => {
     const push = vi.fn();
     mockRouter({ push });
     const notifySpy = vi.spyOn(notification, 'error').mockImplementation(() => {});
-    mockError({ status: 401 });
+    mockError(Object.assign(new Error('Unauthorized'), { status: 401 }));
 
     render(
       <ActiveCourseProvider publicRoutes={[]}>
@@ -162,7 +166,7 @@ describe('<ActiveCourseProvider />', () => {
     const push = vi.fn();
     mockRouter({ push });
     const notifySpy = vi.spyOn(notification, 'error').mockImplementation(() => {});
-    mockError({ status: 500 });
+    mockError(Object.assign(new Error('Server error'), { status: 500 }));
 
     render(
       <ActiveCourseProvider publicRoutes={[]}>
@@ -177,6 +181,20 @@ describe('<ActiveCourseProvider />', () => {
   });
 });
 
+function captureResolver() {
+  let resolver: (() => Promise<ResolvedCourse>) | undefined;
+  mockCourseRequest.mockImplementation(fn => {
+    resolver = fn;
+    return { data: undefined, loading: true, refresh: vi.fn() };
+  });
+  render(
+    <ActiveCourseProvider publicRoutes={[]}>
+      <div>Child</div>
+    </ActiveCourseProvider>,
+  );
+  return resolver!;
+}
+
 describe('resolveCourse (via the resolver passed to useRequest)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -184,24 +202,10 @@ describe('resolveCourse (via the resolver passed to useRequest)', () => {
     mockRouter();
   });
 
-  function captureResolver() {
-    let resolver: (() => Promise<unknown>) | undefined;
-    vi.mocked(useRequest).mockImplementation((fn: any) => {
-      resolver = fn;
-      return { data: undefined, loading: true, refresh: vi.fn() } as any;
-    });
-    render(
-      <ActiveCourseProvider publicRoutes={[]}>
-        <div>Child</div>
-      </ActiveCourseProvider>,
-    );
-    return resolver!;
-  }
-
   it('picks the course matching the route alias first', async () => {
     mockRouter({ query: { course: 'rs-2023' } });
     getCourses.mockResolvedValue([course1, course2]);
-    const [course, courses] = (await captureResolver()()) as [ProfileCourseDto, ProfileCourseDto[]];
+    const [course, courses] = await captureResolver()();
     expect(course).toEqual(course2);
     expect(courses).toHaveLength(2);
   });
@@ -209,7 +213,7 @@ describe('resolveCourse (via the resolver passed to useRequest)', () => {
   it('falls back to the stored course id, then the first course', async () => {
     vi.mocked(useLocalStorage).mockReturnValue(['2', setStorage, vi.fn()]);
     getCourses.mockResolvedValue([course1, course2]);
-    const [course] = (await captureResolver()()) as [ProfileCourseDto];
+    const [course] = await captureResolver()();
     expect(course).toEqual(course2);
   });
 
@@ -223,12 +227,8 @@ describe('resolveCourse (via the resolver passed to useRequest)', () => {
 
 describe('useActiveCourseContext default', () => {
   it('exposes empty defaults outside a provider', () => {
-    let captured: ReturnType<typeof useActiveCourseContext> | undefined;
-    function Probe() {
-      captured = useActiveCourseContext();
-      return null;
-    }
-    render(<Probe />);
+    const { result } = renderHook(useActiveCourseContext);
+    const captured = result.current;
     expect(captured?.courses).toEqual([]);
     // default setCourse/refresh are no-ops and should not throw.
     expect(() => captured?.refresh()).not.toThrow();

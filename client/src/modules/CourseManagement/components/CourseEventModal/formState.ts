@@ -12,7 +12,17 @@ dayjs.extend(timezone);
 
 const eventsApi = new EventsApi();
 
-const createRecord = (eventTemplateId: number, values: any): CreateCourseEventDto => {
+export type CourseEventValues = Partial<CreateEventDto> & {
+  event: string | number;
+  special?: string[];
+  dateTime?: dayjs.Dayjs;
+  endTime?: dayjs.Dayjs;
+  timeZone: string;
+  place?: string;
+  taskOwner?: { id: number };
+};
+
+const createRecord = (eventTemplateId: number, values: CourseEventValues): CreateCourseEventDto => {
   const record = {
     eventId: eventTemplateId,
     special: values.special ? values.special.join(',') : '',
@@ -24,7 +34,7 @@ const createRecord = (eventTemplateId: number, values: any): CreateCourseEventDt
   return record;
 };
 
-const submitTemplateEvent = async (values: any, eventTemplate?: EventDto) => {
+const submitTemplateEvent = async (values: CourseEventValues, eventTemplate?: EventDto) => {
   const templateEventData = {
     name: eventTemplate ? eventTemplate?.name : values.event,
     type: values.type,
@@ -51,14 +61,16 @@ const submitTemplateEvent = async (values: any, eventTemplate?: EventDto) => {
 };
 
 export async function submitEvent(
-  values: any,
+  values: CourseEventValues,
   eventTemplates: EventDto[],
   courseId: number,
   editableRecord?: Partial<CourseEvent>,
 ): Promise<void> {
   const currentEventTemplate = editableRecord?.event ?? eventTemplates.find(el => el.id === +values.event);
   const eventTemplateId = await submitTemplateEvent(values, currentEventTemplate as EventDto);
-  if (!eventTemplateId) return;
+  if (!eventTemplateId) {
+    return;
+  }
   const serviceCourse = new CourseService(courseId);
   const record = createRecord(eventTemplateId, values);
   if (editableRecord?.id) {

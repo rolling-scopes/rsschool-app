@@ -32,6 +32,18 @@ function makeProps(overrides: Partial<Parameters<typeof ManualSubmitTab>[0]> = {
   };
 }
 
+async function fillRow(taskLabel: string, score: string) {
+  fireEvent.change(screen.getByTestId('student-input'), { target: { value: 'alice' } });
+
+  fireEvent.mouseDown(screen.getByRole('combobox'));
+  const option = await within(document.body).findByText(taskLabel);
+  fireEvent.click(option);
+
+  const scoreInput = screen.getByRole('spinbutton');
+  fireEvent.change(scoreInput, { target: { value: score } });
+  fireEvent.blur(scoreInput);
+}
+
 describe('<ManualSubmitTab />', () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -100,17 +112,6 @@ describe('<ManualSubmitTab />', () => {
 
   // Fills the single initial row: student -> task option -> score. Returns when the
   // form value has settled so a subsequent submit sees a complete row.
-  async function fillRow(taskLabel: string, score: string) {
-    fireEvent.change(screen.getByTestId('student-input'), { target: { value: 'alice' } });
-
-    fireEvent.mouseDown(screen.getByRole('combobox'));
-    const option = await within(document.body).findByText(taskLabel);
-    fireEvent.click(option);
-
-    const scoreInput = screen.getByRole('spinbutton');
-    fireEvent.change(scoreInput, { target: { value: score } });
-    fireEvent.blur(scoreInput);
-  }
 
   it('submits a complete row: posts scores, reports aggregated results and toggles loading', async () => {
     const postMultipleScores = vi.fn().mockResolvedValue([{ status: 'created', value: undefined }]);
@@ -144,7 +145,7 @@ describe('<ManualSubmitTab />', () => {
     fireEvent.change(studentInputs[1], { target: { value: 'Alice' } }); // case-insensitive dup
     fireEvent.mouseDown(screen.getAllByRole('combobox')[1]);
     const options = await within(document.body).findAllByText('Task A (max 100)');
-    fireEvent.click(options[options.length - 1]);
+    fireEvent.click(options.at(-1));
     const scoreInputs = screen.getAllByRole('spinbutton');
     fireEvent.change(scoreInputs[1], { target: { value: '20' } });
     fireEvent.blur(scoreInputs[1]);

@@ -18,7 +18,7 @@ function LiquidChart({ count, total, color = Colors.Blue, background }: Props) {
     theme: {
       background: background || token.colorBgContainer,
     },
-    percent: percent,
+    percent,
     style: {
       fill: color,
       textFill: token.colorTextLabel,

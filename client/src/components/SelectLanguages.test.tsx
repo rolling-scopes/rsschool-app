@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
-import { getLanguageName, SelectLanguages } from './SelectLanguages';
+import { getLanguageCodes, getLanguageName, SelectLanguages } from './SelectLanguages';
 import { UpdateUserDtoLanguagesEnum } from '@client/api';
 
 describe('getLanguageName', () => {
@@ -8,6 +8,13 @@ describe('getLanguageName', () => {
     expect(getLanguageName(UpdateUserDtoLanguagesEnum.En)).toBe('English');
     expect(getLanguageName(UpdateUserDtoLanguagesEnum.Ru)).toBe('Russian');
   });
+});
+
+it('loads language codes from current and legacy profiles', () => {
+  expect(getLanguageCodes(['English', 'ru', 'unsupported'])).toEqual([
+    UpdateUserDtoLanguagesEnum.En,
+    UpdateUserDtoLanguagesEnum.Ru,
+  ]);
 });
 
 describe('SelectLanguages', () => {
@@ -31,11 +38,6 @@ describe('SelectLanguages', () => {
     expect(screen.getByTitle('English')).toBeInTheDocument();
     const optionLabels = options.map(option => option.textContent ?? '');
     const sortedLabels = [...optionLabels].sort((a, b) => a.localeCompare(b, 'en'));
-    // Options are produced from `languages`, which is sorted at module load by languagesSorter.
-    // This exercises the normal `localeCompare` path of the sorter.
-    // unreachable: the sorter's `if (!aName || !bName) return 0` guard (SelectLanguages.tsx:31)
-    // cannot fire because Intl.DisplayNames resolves every UpdateUserDtoLanguagesEnum value to a
-    // truthy name, and the sorter is a module-private function run once at import with no injection point.
     expect(optionLabels).toEqual(sortedLabels);
 
     fireEvent.click(screen.getByTitle('English'));

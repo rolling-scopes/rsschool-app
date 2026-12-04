@@ -1,3 +1,4 @@
+import type { TaskAttributes } from '@entities/task-attributes';
 import { TaskType } from '@entities/task';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
@@ -10,7 +11,7 @@ export class CreateTaskDto {
 
   @ApiProperty()
   @IsOptional()
-  attributes: Record<string, any>;
+  attributes: TaskAttributes;
 
   @IsString()
   @ApiProperty()

@@ -33,7 +33,7 @@ export function StudentInterview(props: {
     interviewId: interview.id,
     studentGithubId: student.githubId,
     studentId: student.id,
-    template: template,
+    template,
   });
 
   const handleButtonClick = () => {
@@ -46,8 +46,8 @@ export function StudentInterview(props: {
 
   const popconfirmTitle = (
     <div style={{ maxWidth: '270px', whiteSpace: 'pre-line' }}>
-      You can reject the interview with a result <strong>0</strong>, if student didn't connect with you, or for other
-      reasons.
+      You can reject the interview with a result <strong>0</strong>, if student didn&apos;t connect with you, or for
+      other reasons.
     </div>
   );
 

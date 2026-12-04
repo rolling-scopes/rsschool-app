@@ -39,9 +39,9 @@ export function TasksStatsModal(props: Props) {
             title: 'Task',
             fixed: 'left',
             dataIndex: 'name',
-            render: (task: string, { descriptionUrl }: any) =>
+            render: (task: string, { descriptionUrl }: TaskStat) =>
               descriptionUrl ? (
-                <a href={descriptionUrl} target="_blank">
+                <a href={descriptionUrl} target="_blank" rel="noreferrer">
                   {task}
                 </a>
               ) : (
@@ -52,7 +52,7 @@ export function TasksStatsModal(props: Props) {
             title: 'Score / Max',
             width: 120,
             dataIndex: 'score',
-            render: (score: string, { maxScore }: any) => (
+            render: (score: string, { maxScore }: TaskStat) => (
               <>
                 <Text strong>{score != null ? score : '-'}</Text> / {maxScore ? maxScore : '-'}
               </>
@@ -62,7 +62,7 @@ export function TasksStatsModal(props: Props) {
             title: 'Weight',
             width: 140,
             dataIndex: 'scoreWeight',
-            render: (scoreWeight: number, { score }: any) => (
+            render: (scoreWeight: number, { score }: TaskStat) => (
               <Text>
                 {Number(score)} * {scoreWeight}
                 {score ? (

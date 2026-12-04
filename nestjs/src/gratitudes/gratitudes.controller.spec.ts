@@ -7,14 +7,12 @@ import { GetGratitudesDto } from './dto';
 import { HeroesRadarDto } from './dto/heroes-radar.dto';
 import { CountryDto } from './dto/country.dto';
 
-const mockAdminUser = { id: 1, isAdmin: true, courses: {} } as Partial<
-  CurrentRequest['user']
-> as CurrentRequest['user'];
+const mockAdminUser = { id: 1, isAdmin: true, courses: {} } as CurrentRequest['user'];
 const mockNonAdminUser = {
   id: 2,
   isAdmin: false,
   courses: {},
-} as Partial<CurrentRequest['user']> as CurrentRequest['user'];
+} as CurrentRequest['user'];
 
 const mockBadge = { id: 'Thank_you', name: 'Thank you' };
 
@@ -43,10 +41,6 @@ describe('GratitudesController', () => {
     }).compile();
 
     controller = module.get<GratitudesController>(GratitudesController);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
   });
 
   describe('create', () => {

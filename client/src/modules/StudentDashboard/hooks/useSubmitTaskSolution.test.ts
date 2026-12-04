@@ -11,7 +11,7 @@ const resolvedMock = {
   headers: {},
   config: {},
   data: {},
-} as unknown as AxiosResponse;
+} as AxiosResponse;
 
 const rejectedMock: AxiosError = {
   message: 'Bad Response',
@@ -68,7 +68,7 @@ describe('useSubmitTaskSolution', () => {
           checker: 'mentor',
           taskSolutions: { '1': { url: 'https://github.com/pr/1' } },
         },
-      ] as unknown as CourseTaskDto[],
+      ] as CourseTaskDto[],
     });
     const { result } = renderHook(() => useSubmitTaskSolution(COURSE_ID));
 
@@ -85,7 +85,7 @@ describe('useSubmitTaskSolution', () => {
   it('falls back to an empty solution url when the task has no solutions', async () => {
     vi.spyOn(CoursesTasksApi.prototype, 'getCourseTasksWithStudentSolution').mockResolvedValue({
       ...resolvedMock,
-      data: [{ id: 100, checker: 'mentor' }] as unknown as CourseTaskDto[],
+      data: [{ id: 100, checker: 'mentor' }] as CourseTaskDto[],
     });
     const { result } = renderHook(() => useSubmitTaskSolution(COURSE_ID));
 
@@ -109,7 +109,7 @@ describe('useSubmitTaskSolution', () => {
           // taskSolutions present, but the solution's url is nullish -> `url ?? ''` right side.
           taskSolutions: { '1': { url: null } },
         },
-      ] as unknown as CourseTaskDto[],
+      ] as CourseTaskDto[],
     });
     const { result } = renderHook(() => useSubmitTaskSolution(COURSE_ID));
 
@@ -159,7 +159,7 @@ describe('useSubmitTaskSolution', () => {
 });
 
 function generateCourseTasks(count = 3): CourseTaskDto[] {
-  return new Array(count).fill({}).map((_, idx) => ({
+  return Array.from({ length: count }, () => ({})).map((_, idx) => ({
     id: idx,
     checker: 'mentor',
   })) as CourseTaskDto[];

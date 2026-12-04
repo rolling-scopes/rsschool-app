@@ -36,7 +36,7 @@ describe('CourseCrossCheckService.saveResult', () => {
   const criteria = body.criteria as never[];
 
   function createService() {
-    const qb: any = { where: vi.fn(), andWhere: vi.fn(), getOne: mockGetOne };
+    const qb = { where: vi.fn(), andWhere: vi.fn(), getOne: mockGetOne };
     qb.where.mockReturnValue(qb);
     qb.andWhere.mockReturnValue(qb);
     return new CourseCrossCheckService(
@@ -53,7 +53,7 @@ describe('CourseCrossCheckService.saveResult', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(Date, 'now').mockReturnValue(1700000000000);
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
   });
 
   afterEach(() => {
@@ -69,7 +69,7 @@ describe('CourseCrossCheckService.saveResult', () => {
 
     expect(mockUpdate).toHaveBeenCalledWith(81, {
       ...data,
-      historicalScores: [{ score: 10 }, { ...data, criteria, authorId: 102, dateTime: 1700000000000 }],
+      historicalScores: [{ score: 10 }, { ...data, criteria, authorId: 102, dateTime: 1_700_000_000_000 }],
     });
     expect(previous).toEqual({ ...existing, historicalScores: existing.historicalScores });
   });
@@ -94,7 +94,7 @@ describe('CourseCrossCheckService.saveResult', () => {
       studentId: 31,
       checkerId: 32,
       courseTaskId: 15,
-      historicalScores: [{ ...data, criteria, authorId: 102, dateTime: 1700000000000 }],
+      historicalScores: [{ ...data, criteria, authorId: 102, dateTime: 1_700_000_000_000 }],
       messages: [],
       ...data,
     });
@@ -107,7 +107,7 @@ describe('CourseCrossCheckService.saveSolutionComments', () => {
   const mockGetOne = vi.fn();
 
   function createService() {
-    const qb: any = { where: vi.fn(), andWhere: vi.fn(), getOne: mockGetOne };
+    const qb = { where: vi.fn(), andWhere: vi.fn(), getOne: mockGetOne };
     qb.where.mockReturnValue(qb);
     qb.andWhere.mockReturnValue(qb);
     return new CourseCrossCheckService(

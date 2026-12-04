@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { StudentStats } from '@common/models/profile';
 import { Modal, Table, Typography, Row, Col } from 'antd';
 
@@ -57,7 +57,7 @@ class StudentStatsModal extends React.PureComponent<Props> {
               dataIndex: 'name',
               render: (task: string, { descriptionUri }) =>
                 descriptionUri ? (
-                  <a href={descriptionUri} target="_blank">
+                  <a href={descriptionUri} target="_blank" rel="noreferrer">
                     {task}
                   </a>
                 ) : (

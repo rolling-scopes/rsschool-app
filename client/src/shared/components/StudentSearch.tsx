@@ -2,12 +2,12 @@ import { UserSearch, UserProps } from '@client/shared/components/UserSearch';
 import { useCallback, useMemo } from 'react';
 import { CourseService } from '@client/services/course';
 
-type Props = UserProps & {
+type Props<Value> = UserProps<Value> & {
   courseId: number;
   onlyStudentsWithoutMentorShown?: boolean;
 };
 
-export function StudentSearch(props: Props) {
+export function StudentSearch<Value = string>(props: Props<Value>) {
   const { courseId, ...otherProps } = props;
   const courseService = useMemo(() => new CourseService(courseId), [courseId]);
   const handleSearch = useCallback(

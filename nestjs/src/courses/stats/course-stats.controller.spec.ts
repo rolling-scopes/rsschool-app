@@ -1,3 +1,6 @@
+import type { PartialDeep } from 'type-fest';
+import type { AuthUser } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { ForbiddenException } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -21,14 +24,14 @@ const mockCourse = {
   discipline: { id: 1, name: 'JS' },
 };
 
-const mockExpelledStat = {
+const mockExpelledStat = Object.assign(new CourseLeaveSurveyResponse(), {
   id: 'survey-1',
   course: mockCourse,
   user: { id: 5, githubId: 'john-doe', firstName: 'John', lastName: 'Doe' },
   reasonForLeaving: ['no time'],
   otherComment: 'bye',
   submittedAt: new Date('2026-02-01T00:00:00.000Z'),
-} as unknown as CourseLeaveSurveyResponse;
+});
 
 const mockCountries = { countries: [{ countryName: 'Belarus', count: 3 }] };
 
@@ -53,7 +56,7 @@ const mockExpelledStatsService = {
   remove: vi.fn(),
 };
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('CourseStatsController', () => {
   let controller: CourseStatsController;
@@ -130,7 +133,7 @@ describe('CourseStatsController', () => {
 
   describe('getCourses', () => {
     it('returns CourseStatsDto when the user can access the course', async () => {
-      mockCourseAccessService.canAccessCourse.mockReturnValue(true);
+      mockCourseAccessService.canAccessCourse.mockResolvedValue(true);
       mockCourseStatsService.getStudents.mockResolvedValue({
         activeStudentsCount: 5,
         totalStudents: 10,
@@ -148,7 +151,7 @@ describe('CourseStatsController', () => {
     });
 
     it('throws ForbiddenException and never queries students when access is denied', async () => {
-      mockCourseAccessService.canAccessCourse.mockReturnValue(false);
+      mockCourseAccessService.canAccessCourse.mockResolvedValue(false);
 
       await expect(controller.getCourses(createReq({ id: 1 }), courseId)).rejects.toThrow(ForbiddenException);
       expect(mockCourseStatsService.getStudents).not.toHaveBeenCalled();

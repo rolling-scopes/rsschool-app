@@ -86,7 +86,7 @@ function renderDetails(value: string | null, row: Verification) {
     );
   }
 
-  return typeof value === 'string' ? value.split('\\n').map(str => <div key={str}>{str}</div>) : value;
+  return typeof value === 'string' ? value.split(String.raw`\n`).map(str => <div key={str}>{str}</div>) : value;
 }
 
 function renderScore(maxScore: number) {

@@ -2,6 +2,38 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import StudentStatsModal from '../StudentStatsModal';
 import { StudentStats } from '@common/models/profile';
 
+function baseStats(overrides: Partial<StudentStats> = {}): StudentStats {
+  return {
+    courseId: 1,
+    courseName: 'rs-2018-q1',
+    locationName: 'Minsk',
+    courseFullName: 'Rolling Scopes School 2018 Q1',
+    isExpelled: false,
+    isSelfExpelled: false,
+    expellingReason: '',
+    isCourseCompleted: true,
+    totalScore: 1201,
+    certificateId: 'asd',
+    rank: 32,
+    mentor: {
+      githubId: 'andrew123',
+      name: 'Andrey Andreev',
+    },
+    tasks: [
+      {
+        maxScore: 130,
+        scoreWeight: 1,
+        name: 'Task 1',
+        descriptionUri: 'https://description.com',
+        githubPrUri: 'https://description.com',
+        score: 120,
+        comment: 'test',
+      },
+    ],
+    ...overrides,
+  };
+}
+
 describe('StudentStatsModal', () => {
   it('Should render correctly', () => {
     const stats: StudentStats = {
@@ -63,36 +95,6 @@ describe('StudentStatsModal', () => {
     expect(screen.getByText('120.00')).toBeInTheDocument();
   });
 
-  const baseStats = (overrides: Partial<StudentStats> = {}): StudentStats => ({
-    courseId: 1,
-    courseName: 'rs-2018-q1',
-    locationName: 'Minsk',
-    courseFullName: 'Rolling Scopes School 2018 Q1',
-    isExpelled: false,
-    isSelfExpelled: false,
-    expellingReason: '',
-    isCourseCompleted: true,
-    totalScore: 1201,
-    certificateId: 'asd',
-    rank: 32,
-    mentor: {
-      githubId: 'andrew123',
-      name: 'Andrey Andreev',
-    },
-    tasks: [
-      {
-        maxScore: 130,
-        scoreWeight: 1,
-        name: 'Task 1',
-        descriptionUri: 'https://description.com',
-        githubPrUri: 'https://description.com',
-        score: 120,
-        comment: 'test',
-      },
-    ],
-    ...overrides,
-  });
-
   it('hides mentor link, rank, max score and expelling reason when absent/falsy', () => {
     const stats = baseStats({
       mentor: { githubId: '', name: 'No Github' },
@@ -107,7 +109,7 @@ describe('StudentStatsModal', () => {
           name: 'Plain Task',
           descriptionUri: '',
           githubPrUri: '',
-          score: null as unknown as number,
+          score: null,
           comment: '',
         },
       ],
@@ -130,7 +132,7 @@ describe('StudentStatsModal', () => {
           name: 'Plain Task',
           descriptionUri: '',
           githubPrUri: '',
-          score: null as unknown as number,
+          score: null,
           comment: 'a comment',
         },
       ],

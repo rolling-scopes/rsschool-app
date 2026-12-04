@@ -17,18 +17,22 @@ const { getTasks } = vi.hoisted(() => ({
   getTasks: vi.fn(),
 }));
 
+function MockTasksApi() {
+  return { getTasks };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  TasksApi: function TasksApi() {
-    return { getTasks };
-  },
+  TasksApi: MockTasksApi,
 }));
 
 // UserService backs the UserSearch remote search. Stubbed to a no-op resolver.
+function MockUserService() {
+  return { searchUser: vi.fn().mockResolvedValue([]) };
+}
+
 vi.mock('@client/services/user', () => ({
-  UserService: function UserService() {
-    return { searchUser: vi.fn().mockResolvedValue([]) };
-  },
+  UserService: MockUserService,
 }));
 
 // UserSearch is a remote-data Select (brittle). Replace with a minimal controlled
@@ -38,7 +42,7 @@ vi.mock('@client/shared/components/UserSearch', () => ({
   UserSearch: (props: {
     value?: number;
     onChange?: (v: number) => void;
-    searchFn?: (text: string) => Promise<unknown>;
+    searchFn?: NonNullable<import('@client/shared/components/UserSearch').UserProps['searchFn']>;
   }) => (
     <input
       data-testid="task-owner"
@@ -56,13 +60,15 @@ const tasks = [
   { id: 20, name: 'Interview', type: 'interview', tags: [] },
 ];
 
-function makeProps(overrides: Partial<Parameters<typeof CourseTaskModal>[0]> = {}) {
+type Props = Parameters<typeof CourseTaskModal>[0];
+
+function makeProps(overrides: Partial<Props> = {}) {
   return {
-    data: {} as Partial<Parameters<typeof CourseTaskModal>[0]>['data'],
-    onSubmit: vi.fn(),
-    onCancel: vi.fn(),
+    data: {},
+    onSubmit: vi.fn<Props['onSubmit']>(),
+    onCancel: vi.fn<Props['onCancel']>(),
     ...overrides,
-  };
+  } satisfies Props;
 }
 
 describe('<CourseTaskModal />', () => {
@@ -129,9 +135,14 @@ describe('<CourseTaskModal />', () => {
     expect(await screen.findByText('Registration Start Date')).toBeInTheDocument();
   });
 
-  it('submits the built record (taskId, checker, scores) when the form is valid', async () => {
+  it('submits task details with the date range normalized to UTC', async () => {
     const user = setupUser();
-    const props = makeProps();
+    const props = makeProps({
+      data: {
+        studentStartDate: '2024-01-03T08:00:00+02:00',
+        studentEndDate: '2024-01-10T18:00:00+02:00',
+      },
+    });
     render(<CourseTaskModal {...props} />);
 
     // Choose a task (required). Range/checker/scores are seeded by getInitialValues.
@@ -141,16 +152,18 @@ describe('<CourseTaskModal />', () => {
 
     await user.click(screen.getByRole('button', { name: /save/i }));
 
-    await waitFor(() => expect(props.onSubmit).toHaveBeenCalled());
-    const record = props.onSubmit.mock.calls[0][0];
-    expect(record).toMatchObject({
-      taskId: 10,
-      checker: 'auto-test',
-      maxScore: 100,
-      scoreWeight: 1,
-    });
-    expect(typeof record.studentStartDate).toBe('string');
-    expect(typeof record.studentEndDate).toBe('string');
+    await waitFor(() =>
+      expect(props.onSubmit).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          taskId: 10,
+          checker: 'auto-test',
+          maxScore: 100,
+          scoreWeight: 1,
+          studentStartDate: '2024-01-03T06:00:00Z',
+          studentEndDate: '2024-01-10T16:00:00Z',
+        }),
+      ),
+    );
   });
 
   it('blocks cross-check submit when the cross-check duration is under 3 days', async () => {

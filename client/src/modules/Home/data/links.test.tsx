@@ -54,7 +54,7 @@ describe('getCourseLinks', () => {
   });
 
   it('includes student-only links for an active student in a non-completed course', () => {
-    const session = makeSession({ courses: { 10: { roles: [CourseRole.Student], isExpelled: false } } as any });
+    const session = makeSession({ courses: { 10: { roles: [CourseRole.Student], isExpelled: false } } });
     const links = getCourseLinks(session, makeCourse());
     const names = links.map(l => l.name);
     expect(names).toContain('Dashboard');
@@ -63,7 +63,7 @@ describe('getCourseLinks', () => {
   });
 
   it('hides courseAccess-gated links once the course is completed', () => {
-    const session = makeSession({ courses: { 10: { roles: [CourseRole.Student], isExpelled: false } } as any });
+    const session = makeSession({ courses: { 10: { roles: [CourseRole.Student], isExpelled: false } } });
     const links = getCourseLinks(session, makeCourse({ completed: true }));
     const names = links.map(l => l.name);
     // Dashboard is gated by courseAccess (isCourseNotCompleted) -> dropped.
@@ -73,7 +73,7 @@ describe('getCourseLinks', () => {
   });
 
   it('builds urls from the active course alias', () => {
-    const session = makeSession({ courses: { 10: { roles: [CourseRole.Mentor], isExpelled: false } } as any });
+    const session = makeSession({ courses: { 10: { roles: [CourseRole.Mentor], isExpelled: false } } });
     const links = getCourseLinks(session, makeCourse({ alias: 'my-alias' }));
     const myStudents = links.find(l => l.name === 'My Students');
     expect(myStudents?.url).toBe('/course/mentor/students?course=my-alias');
@@ -92,13 +92,13 @@ describe('getNavigationItems', () => {
   it('maps links to menu items with label, key and onClick', () => {
     const items = getNavigationItems(makeSession({ isAdmin: true }), makeCourse());
     expect(items!.length).toBeGreaterThan(0);
-    const score = items!.find((i: any) => i.label === 'Score') as any;
+    const score = items.find(i => i.label === 'Score')!;
     expect(score.key).toBe('/course/score?course=tc');
   });
 
   it('navigates via Router.push when an item is clicked', () => {
     const items = getNavigationItems(makeSession({ isAdmin: true }), makeCourse());
-    const score = items!.find((i: any) => i.label === 'Score') as any;
+    const score = items.find(i => i.label === 'Score')!;
     score.onClick();
     expect(Router.push).toHaveBeenCalledWith('/course/score?course=tc');
   });

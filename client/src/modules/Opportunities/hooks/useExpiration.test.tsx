@@ -1,7 +1,7 @@
 import { ExpirationState } from '../constants';
 import { useExpiration } from './useExpiration';
 
-const mockCurrentTime = 1664564110455;
+const mockCurrentTime = 1_664_564_110_455;
 
 describe('useExpiration', () => {
   beforeAll(() => {

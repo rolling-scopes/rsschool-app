@@ -24,8 +24,14 @@ npm run dev
 npm run build
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+The build uses `vue-tsc` to check Vue scripts and templates. It loads a
+local TypeScript 6 compiler for the JavaScript API.
+
+### Lint
 
 ```sh
 npm run lint
 ```
+
+Oxlint checks scripts. Vue's essential lint rules check templates for missing
+`v-for` keys, invalid directives and other common errors.

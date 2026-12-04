@@ -6,17 +6,21 @@ const { getStudentSummary, getCourseTasks, CourseServiceCtor } = vi.hoisted(() =
   CourseServiceCtor: vi.fn(),
 }));
 
+function MockCourseService(courseId: number) {
+  CourseServiceCtor(courseId);
+  return { getStudentSummary };
+}
+
 vi.mock('@client/services/course', () => ({
-  CourseService: function CourseService(courseId: number) {
-    CourseServiceCtor(courseId);
-    return { getStudentSummary };
-  },
+  CourseService: MockCourseService,
 }));
 
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
 vi.mock('@client/api', () => ({
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 describe('loadHomeData', () => {

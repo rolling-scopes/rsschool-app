@@ -51,13 +51,13 @@ export function useSubmitTaskSolution(courseId: number) {
       const courseTasks = data.filter(
         item =>
           item.checker === CheckerEnum.Mentor &&
-          item.type != CourseTaskDtoTypeEnum.Selfeducation &&
-          item.type != CourseTaskDtoTypeEnum.StageInterview &&
-          item.type != CourseTaskDtoTypeEnum.Interview,
+          item.type !== CourseTaskDtoTypeEnum.Selfeducation &&
+          item.type !== CourseTaskDtoTypeEnum.StageInterview &&
+          item.type !== CourseTaskDtoTypeEnum.Interview,
       );
       dispatch({ type: 'open', state: { data: { courseTasks } } });
-    } catch (err) {
-      const error = err as AxiosError;
+    } catch (error_) {
+      const error = error_ as AxiosError;
       dispatch({ type: 'error', state: { errorText: (error.response?.data as Error)?.message ?? error.message } });
     }
   };
@@ -67,8 +67,8 @@ export function useSubmitTaskSolution(courseId: number) {
       const api = new CoursesTaskSolutionsApi();
       await api.createTaskSolution(courseId, values.courseTaskId, { url: values.url });
       dispatch({ type: 'submit' });
-    } catch (err) {
-      const error = err as AxiosError;
+    } catch (error_) {
+      const error = error_ as AxiosError;
       dispatch({ type: 'error', state: { errorText: (error.response?.data as Error)?.message ?? error.message } });
     }
   };

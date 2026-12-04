@@ -1,5 +1,5 @@
 import type { Mocked } from 'vitest';
-import { Readable } from 'stream';
+import { Readable } from 'node:stream';
 import { BadRequestException, NotFoundException, StreamableFile } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CertificatesController } from './certificates.controller';
@@ -38,10 +38,6 @@ describe('CertificatesController', () => {
     certificatesService = module.get(CertificationsService);
     notificationService = module.get(UserNotificationsService);
     studentsService = module.get(StudentsService);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
   });
 
   describe('getTemplates', () => {

@@ -1,9 +1,10 @@
+import type { CourseDto } from '@client/api';
 import { useRequest } from 'ahooks';
 import { Button, Layout, Table } from 'antd';
 import { CoursesApi, DisciplinesApi, DiscordServersApi } from '@client/api';
 import { AdminPageLayout } from '@client/shared/components/PageLayout';
 import { boolIconRenderer, dateUtcRenderer, stringSorter, stringTrimRenderer } from '@client/shared/components/Table';
-import { DEFAULT_COURSE_ICONS } from '@client/configs/course-icons';
+import { getCourseIcon } from '@client/configs/course-icons';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { isCourseManager } from '@client/domain/user';
@@ -66,7 +67,7 @@ function Page() {
   );
 }
 
-function getColumns(handleEditItem: any) {
+function getColumns(handleEditItem: (record: CourseDto) => void) {
   return [
     {
       title: 'Id',
@@ -75,7 +76,7 @@ function getColumns(handleEditItem: any) {
     {
       title: 'Logo',
       dataIndex: 'logo',
-      render: (logo: string) => <PublicSvgIcon size="25px" src={DEFAULT_COURSE_ICONS[logo]?.active} />,
+      render: (logo: string) => <PublicSvgIcon size="25px" src={getCourseIcon(logo)?.active} />,
     },
     {
       title: 'Name',
@@ -131,12 +132,12 @@ function getColumns(handleEditItem: any) {
     {
       title: 'Actions',
       dataIndex: 'actions',
-      render: (_: any, record: any) => <a onClick={() => handleEditItem(record)}>Edit</a>,
+      render: (_: unknown, record: CourseDto) => <a onClick={() => handleEditItem(record)}>Edit</a>,
     },
   ];
 }
 
-export default function () {
+export default function AdminCoursesRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager]} anyCoursePowerUser>
       <Page />

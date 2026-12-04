@@ -25,6 +25,7 @@
 </template>
 
 <script lang="ts">
+import isHtmlElement from '@/utils/html-element';
 import { defineComponent } from 'vue';
 import { storeToRefs } from 'pinia';
 import ModalWindow from '@/components/modal/ModalWindow.vue';
@@ -76,7 +77,9 @@ export default defineComponent({
       this.$emit('closeSlothInfo');
 
       const { uploadBtn } = this.$refs;
-      if (uploadBtn instanceof HTMLInputElement) uploadBtn.value = '';
+      if (isHtmlElement(uploadBtn, 'input')) {
+        uploadBtn.value = '';
+      }
       this.preview = CATALOG_SLOTH_PREVIEW;
       this.newFile = {} as File;
     },

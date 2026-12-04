@@ -11,7 +11,7 @@ const SECRET = 'test-secret-key';
 
 const mockConfig = {
   auth: { jwt: { secretKey: SECRET } },
-} as Partial<ConfigService> as ConfigService;
+} as ConfigService;
 
 const mockPayload: JwtToken = {
   id: 42,
@@ -58,15 +58,16 @@ describe('JwtStrategy', () => {
     authService = module.get(AuthService);
   });
 
-  it('should be defined', () => {
-    expect(strategy).toBeDefined();
-  });
+  function getExtractor() {
+    if (!('_jwtFromRequest' in strategy) || typeof strategy._jwtFromRequest !== 'function') {
+      throw new Error('Passport did not install a token extractor');
+    }
+    return strategy._jwtFromRequest as (request: unknown) => string | null;
+  }
 
   describe('jwtFromRequest (token extraction)', () => {
     // The extractor is the function passed to passport-jwt via super();
     // passport-jwt stores it on the instance as `_jwtFromRequest`.
-    const getExtractor = () =>
-      (strategy as unknown as { _jwtFromRequest: (req: unknown) => string | null })._jwtFromRequest;
 
     it('extracts the token from the auth cookie when present', () => {
       const req = {

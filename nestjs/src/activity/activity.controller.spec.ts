@@ -1,6 +1,6 @@
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as crypto from 'crypto';
+import { createHmac } from 'node:crypto';
 import { BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { User } from '@entities/user';
 import { CurrentRequest } from 'src/auth';
@@ -12,17 +12,21 @@ import { CreateActivityWebhookDto } from './dto/create-activity-webhook.dto';
 
 const WEBHOOK_SECRET = 'activity-webhook';
 
-const mockUser = {
+const mockUser = Object.assign(new User(), {
   id: 42,
   githubId: 'john-doe',
-  lastActivityTime: 1700000000000,
+  lastActivityTime: 1_700_000_000_000,
   isActive: true,
-} as Partial<User> as User;
+});
 
 const sign = (body: unknown) => {
-  const selfSignature = crypto.createHmac('sha1', WEBHOOK_SECRET).update(JSON.stringify(body)).digest('hex');
+  const selfSignature = createHmac('sha1', WEBHOOK_SECRET).update(JSON.stringify(body)).digest('hex');
   return `sha1=${selfSignature}`;
 };
+
+function buildReq(signature?: string) {
+  return { headers: signature ? { 'x-hub-signature': signature } : {} } as Pick<CurrentRequest, 'headers'>;
+}
 
 describe('ActivityController', () => {
   let controller: ActivityController;
@@ -53,10 +57,6 @@ describe('ActivityController', () => {
     userService = module.get(UsersService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getActivity', () => {
     it('returns the activity flags of the current user', async () => {
       userService.getUserByUserId.mockResolvedValue(mockUser);
@@ -65,13 +65,13 @@ describe('ActivityController', () => {
       const result = await controller.getActivity(req);
 
       expect(userService.getUserByUserId).toHaveBeenCalledWith(42);
-      expect(result).toEqual({ isActive: true, lastActivityTime: 1700000000000 });
+      expect(result).toEqual({ isActive: true, lastActivityTime: 1_700_000_000_000 });
     });
   });
 
   describe('createActivity', () => {
     it('updates the user activity and returns the new state', async () => {
-      vi.spyOn(Date, 'now').mockReturnValue(1234567890);
+      vi.spyOn(Date, 'now').mockReturnValue(1_234_567_890);
       userService.getUserByUserId.mockResolvedValue(mockUser);
       userService.updateUser.mockResolvedValue();
       const req = { user: { id: 42 } } as CurrentRequest;
@@ -81,19 +81,16 @@ describe('ActivityController', () => {
 
       expect(userService.getUserByUserId).toHaveBeenCalledWith(42);
       expect(userService.updateUser).toHaveBeenCalledWith(42, {
-        lastActivityTime: 1234567890,
+        lastActivityTime: 1_234_567_890,
         isActive: false,
       });
-      expect(result).toEqual({ isActive: false, lastActivityTime: 1234567890 });
+      expect(result).toEqual({ isActive: false, lastActivityTime: 1_234_567_890 });
 
       vi.restoreAllMocks();
     });
   });
 
   describe('createActivityWebhook', () => {
-    const buildReq = (signature?: string) =>
-      ({ headers: signature ? { 'x-hub-signature': signature } : {} }) as Pick<CurrentRequest, 'headers'>;
-
     it('throws Unauthorized when the signature header is missing', async () => {
       const body = { sender: { login: { githubId: 'john-doe' } } } as CreateActivityWebhookDto;
 
@@ -136,7 +133,7 @@ describe('ActivityController', () => {
     });
 
     it('updates activity and returns the new state for a valid signed payload', async () => {
-      vi.spyOn(Date, 'now').mockReturnValue(1234567890);
+      vi.spyOn(Date, 'now').mockReturnValue(1_234_567_890);
       const body = { sender: { login: { githubId: 'john-doe' } } } as CreateActivityWebhookDto;
       userService.getByGithubId.mockResolvedValue(mockUser);
       userService.updateUser.mockResolvedValue();
@@ -145,10 +142,10 @@ describe('ActivityController', () => {
 
       expect(userService.getByGithubId).toHaveBeenCalledWith('john-doe');
       expect(userService.updateUser).toHaveBeenCalledWith(42, {
-        lastActivityTime: 1234567890,
+        lastActivityTime: 1_234_567_890,
         isActive: true,
       });
-      expect(result).toEqual({ isActive: true, lastActivityTime: 1234567890 });
+      expect(result).toEqual({ isActive: true, lastActivityTime: 1_234_567_890 });
 
       vi.restoreAllMocks();
     });

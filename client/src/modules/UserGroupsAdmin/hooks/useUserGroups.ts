@@ -6,6 +6,10 @@ import { UserService } from '@client/services/user';
 const userGroupService = new UserGroupApi();
 const userService = new UserService();
 
+async function loadUsers(searchText: string) {
+  return userService.searchUser(searchText);
+}
+
 export function useUserGroups() {
   const [data, setData] = useState<UserGroupDto[]>([]);
 
@@ -15,10 +19,6 @@ export function useUserGroups() {
   };
 
   const { loading } = useAsync(loadData, []);
-
-  const loadUsers = async (searchText: string) => {
-    return userService.searchUser(searchText);
-  };
 
   const createUserGroup = async (values: UpdateUserGroupDto) => {
     await userGroupService.createUserGroup(values);

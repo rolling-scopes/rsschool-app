@@ -34,7 +34,9 @@ export function getAvailableTasksColumns(): ColumnType<CourseScheduleItemDto>[] 
 }
 
 function renderEndDate(value: string, row: CourseScheduleItemDto) {
-  if (!value && !row.endDate) return;
+  if (!value && !row.endDate) {
+    return;
+  }
 
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const date = coloredDateRenderer(timeZone, 'MMM DD HH:mm', 'end', 'Recommended deadline')(value, row);

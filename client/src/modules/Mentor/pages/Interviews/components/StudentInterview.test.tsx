@@ -70,7 +70,7 @@ describe('StudentInterview', () => {
     Object.defineProperty(window, 'location', {
       configurable: true,
       writable: true,
-      value: { ...originalLocation, href: '' },
+      value: { href: '' },
     });
   });
 
@@ -120,7 +120,7 @@ describe('StudentInterview', () => {
     // there are now two "Provide feedback" buttons: the trigger and the popconfirm
     // cancel button. The popconfirm cancel button is the last one rendered.
     const buttons = screen.getAllByRole('button', { name: 'Provide feedback' });
-    await user.click(buttons[buttons.length - 1]);
+    await user.click(buttons.at(-1));
 
     // the cancel ("Provide feedback") action redirects to the feedback url
     await waitFor(() => expect(window.location.href).toContain('/course/interview/'));

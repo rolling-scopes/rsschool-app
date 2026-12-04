@@ -14,7 +14,7 @@ import { useMessage } from '@client/hooks';
 type FormAnswer = {
   questionId: string;
   questionText: string;
-  answer: string;
+  answer?: string;
 };
 
 export function InterviewFeedback({ course, type, interviewTaskId, githubId }: FeedbackProps) {
@@ -30,9 +30,9 @@ export function InterviewFeedback({ course, type, interviewTaskId, githubId }: F
 
   const { message } = useMessage();
 
-  const questions = useMemo(() => template.categories.flatMap(c => c.questions), [type]);
+  const questions = useMemo(() => template.categories.flatMap(c => c.questions), [template.categories]);
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, string>) => {
     if (!githubId || loading) {
       return;
     }
@@ -48,8 +48,8 @@ export function InterviewFeedback({ course, type, interviewTaskId, githubId }: F
       await courseService.postStudentInterviewResult(githubId, interviewTaskId, body);
       message.success('You interview feedback has been submitted. Thank you.');
       form.resetFields();
-    } catch (e) {
-      const error = e as AxiosError<any>;
+    } catch (error_) {
+      const error = error_ as AxiosError<{ data?: { message?: string } }>;
       const response = error.response;
       const errorMessage = response?.data?.data?.message ?? 'An error occurred. Please try later.';
       message.error(errorMessage);

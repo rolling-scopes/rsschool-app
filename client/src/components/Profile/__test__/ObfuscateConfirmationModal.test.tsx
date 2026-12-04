@@ -7,9 +7,9 @@ const { obfuscateProfile } = vi.hoisted(() => ({
 }));
 
 vi.mock('@client/api', () => ({
-  ProfileApi: vi.fn(function () {
-    return { obfuscateProfile };
-  }),
+  ProfileApi: class {
+    obfuscateProfile = obfuscateProfile;
+  },
 }));
 
 const reload = vi.fn();
@@ -17,7 +17,7 @@ const originalLocation = Object.getOwnPropertyDescriptor(window, 'location')!;
 
 beforeAll(() => {
   Object.defineProperty(window, 'location', {
-    value: { ...window.location, reload },
+    value: { reload },
     writable: true,
   });
 });

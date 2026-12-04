@@ -134,7 +134,9 @@ export class InterviewsController {
               this.stageInterviewsService.queryMentorById(courseId, pair.mentorId),
               this.stageInterviewsService.queryStudentById(courseId, pair.studentId),
             ]);
-            if (!interviewer || !student) return;
+            if (!interviewer || !student) {
+              return;
+            }
             await this.userNotificationsService.sendEventNotification({
               userId: student.userId,
               notificationId: 'interviewerAssigned',
@@ -146,8 +148,8 @@ export class InterviewsController {
         }),
       );
       return result;
-    } catch (e) {
-      throw new BadRequestException((e as Error).message);
+    } catch (error) {
+      throw new BadRequestException((error as Error).message);
     }
   }
 
@@ -346,7 +348,14 @@ export class InterviewsController {
   }
 
   @Post('/:courseTaskId/interviewer/:interviewerGithubId/student/:studentGithubId')
-  @ApiOkResponse()
+  @ApiOkResponse({
+    schema: {
+      title: 'InterviewPairResult',
+      description: 'Result of assigning an interviewer to a student',
+      type: 'object',
+      properties: { id: { type: 'integer', description: 'ID of the assigned pair, when available' } },
+    },
+  })
   @ApiForbiddenResponse()
   @ApiOperation({ operationId: 'addInterviewPair' })
   @RequiredRoles([CourseRole.Mentor, CourseRole.Manager, Role.Admin], true)
@@ -403,7 +412,16 @@ export class InterviewsController {
   }
 
   @Get('/:interviewId/students/me/registration')
-  @ApiOkResponse()
+  @ApiOkResponse({
+    schema: {
+      title: 'InterviewRegistration',
+      description: 'Registration for the requested interview',
+      type: 'object',
+      properties: { id: { type: 'integer', description: 'Registration ID' } },
+      required: ['id'],
+      nullable: true,
+    },
+  })
   @ApiBadRequestResponse()
   @ApiOperation({ operationId: 'getInterviewRegistration' })
   @UseGuards(DefaultGuard, CourseGuard)
@@ -420,7 +438,7 @@ export class InterviewsController {
   }
 
   @Get('/students/me')
-  @ApiOkResponse()
+  @ApiOkResponse({ schema: { type: 'array', items: { type: 'object' } } })
   @ApiForbiddenResponse()
   @ApiOperation({ operationId: 'getStudentInterviews' })
   @UseGuards(DefaultGuard, CourseGuard)
@@ -429,7 +447,7 @@ export class InterviewsController {
   }
 
   @Get('/mentors/me')
-  @ApiOkResponse()
+  @ApiOkResponse({ schema: { type: 'array', items: { type: 'object' } } })
   @ApiForbiddenResponse()
   @ApiOperation({ operationId: 'getMentorInterviews' })
   @UseGuards(DefaultGuard, CourseGuard)
@@ -438,7 +456,7 @@ export class InterviewsController {
   }
 
   @Get('/:courseTaskId/interviewer/me/students')
-  @ApiOkResponse()
+  @ApiOkResponse({ schema: { type: 'array', items: { type: 'object' } } })
   @ApiForbiddenResponse()
   @ApiOperation({ operationId: 'getInterviewerStudents' })
   @RequiredRoles([CourseRole.Mentor, Role.Admin], true)

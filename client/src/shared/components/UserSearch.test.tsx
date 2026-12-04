@@ -22,7 +22,9 @@ async function finishSearch() {
 
 describe('UserSearch', () => {
   afterEach(() => {
-    if (vi.isFakeTimers()) vi.clearAllTimers();
+    if (vi.isFakeTimers()) {
+      vi.clearAllTimers();
+    }
     vi.useRealTimers();
   });
   it('renders a searchable combobox', () => {
@@ -78,7 +80,7 @@ describe('UserSearch', () => {
         githubId: 'carol',
         name: 'Carol C',
         mentor: { id: 9, githubId: 'mentor-x', name: 'Mentor X' },
-      } as unknown as SearchStudent,
+      } as SearchStudent,
     ];
     const searchFn = vi.fn().mockResolvedValue(withMentor);
     render(<UserSearch searchFn={searchFn} showMentor />);

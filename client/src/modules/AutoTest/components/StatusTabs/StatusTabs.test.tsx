@@ -33,7 +33,7 @@ function generateStatuses(count = 3, statusTypeAndCount: Record<string, number> 
     const statuses: CourseTaskStatus[] = [];
 
     for (const statusType in statusTypeAndCount) {
-      if (Object.prototype.hasOwnProperty.call(statusTypeAndCount, statusType)) {
+      if (Object.hasOwn(statusTypeAndCount, statusType)) {
         const statusCount = statusTypeAndCount[statusType];
         statuses.push(...new Array(statusCount).fill(statusType));
       }

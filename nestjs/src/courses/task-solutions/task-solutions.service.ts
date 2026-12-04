@@ -17,8 +17,8 @@ export class TaskSolutionsService {
     const solution = await this.taskSolutionRepository.findOne({ where: { courseTaskId, studentId } });
     const { id } = await this.taskSolutionRepository.save({
       id: solution?.id ?? undefined,
-      courseTaskId: courseTaskId,
-      studentId: studentId,
+      courseTaskId,
+      studentId,
       url: data.url,
     });
     return this.taskSolutionRepository.findOneByOrFail({ id });

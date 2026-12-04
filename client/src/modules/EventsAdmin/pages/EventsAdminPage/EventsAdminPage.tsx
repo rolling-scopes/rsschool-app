@@ -10,6 +10,10 @@ import { CreateEventDto } from '@client/api';
 
 const { Content } = Layout;
 
+function getInitialValues(modalData: Partial<EventDto>) {
+  return { ...modalData, disciplineId: modalData.discipline?.id };
+}
+
 export function EventsAdminPage() {
   const { courses } = useActiveCourseContext();
   const { data, disciplines, loading, createEvent, updateEvent, deleteEvent } = useEvents();
@@ -35,7 +39,7 @@ export function EventsAdminPage() {
   };
 
   const handleModalSubmit = useCallback(
-    async (values: any) => {
+    async (values: CreateEventDto) => {
       try {
         const record: CreateEventDto = {
           name: values.name,
@@ -50,17 +54,12 @@ export function EventsAdminPage() {
           await createEvent(record);
         }
         setModalData(null);
-      } catch (e) {
-        console.error(e);
+      } catch {
         message.error('An error occurred. Cannot save event.');
       }
     },
     [modalAction, modalData, createEvent, updateEvent],
   );
-
-  function getInitialValues(modalData: Partial<EventDto>) {
-    return { ...modalData, disciplineId: modalData.discipline?.id };
-  }
 
   return (
     <AdminPageLayout title="Manage Events" loading={loading} courses={courses}>

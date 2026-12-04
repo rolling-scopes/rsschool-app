@@ -1,9 +1,9 @@
+import type { MentorRegistryDto } from '@client/api';
 import { Col, Modal, Spin, Typography } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import { MentorRegistryDto } from '@client/api';
 
 interface MentorRegistryModalProps {
-  modalData: any;
+  modalData: { record: MentorRegistryDto };
   modalLoading?: boolean;
   resendConfirmation: (record: MentorRegistryDto) => void;
   onCancel: () => void;

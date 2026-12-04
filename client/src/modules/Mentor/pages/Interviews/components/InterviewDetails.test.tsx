@@ -24,7 +24,7 @@ function makeTask(startDate: string): InterviewDto {
     type: TaskDtoTypeEnum.Interview,
     startDate,
     endDate: '2030-01-01',
-  } as unknown as InterviewDto;
+  } as InterviewDto;
 }
 
 function details(startDate: string) {

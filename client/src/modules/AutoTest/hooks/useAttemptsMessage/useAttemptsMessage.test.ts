@@ -15,9 +15,9 @@ function renderUseAttemptsMessage({
   task?: CourseTaskVerifications;
   verificationCreatedDate?: string;
 }) {
-  const verifications = new Array(verificationsCount).fill({
+  const verifications = Array.from({ length: verificationsCount }, () => ({
     createdDate: dayjs(verificationCreatedDate).add(2, 'h').format(),
-  }) as Verification[];
+  })) as Verification[];
 
   let courseTask = {
     publicAttributes: {

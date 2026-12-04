@@ -25,7 +25,7 @@ const INTERVIEWS = [
     id: 22,
     student: { id: 2, githubId: 'bob', name: '' },
   },
-] as unknown as MentorInterview[];
+] as MentorInterview[];
 
 function renderModal(props: Partial<Parameters<typeof SelectMentorModal>[0]> = {}) {
   const onOk = vi.fn();

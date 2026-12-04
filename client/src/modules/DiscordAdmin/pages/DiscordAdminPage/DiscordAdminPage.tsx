@@ -14,6 +14,10 @@ enum ModalAction {
   create = 'create',
 }
 
+function getInitialValues(modalData: Partial<DiscordServerDto>) {
+  return modalData;
+}
+
 export function DiscordAdminPage() {
   const { courses } = useActiveCourseContext();
   const { data, loading, createServer, updateServer, deleteServer } = useDiscordServers();
@@ -60,10 +64,6 @@ export function DiscordAdminPage() {
     },
     [modalAction, modalData, modalLoading, createServer, updateServer],
   );
-
-  function getInitialValues(modalData: Partial<DiscordServerDto>) {
-    return modalData;
-  }
 
   return (
     <AdminPageLayout title="Manage Discord/Telegram" loading={loading} courses={courses}>

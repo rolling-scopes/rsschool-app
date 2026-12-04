@@ -45,20 +45,20 @@ const savedResult = {
   status: 'completed',
 };
 
-describe('TaskVerificationsService AWS methods', () => {
-  function createFakeQueryBuilder(content: unknown[]) {
-    const calls: Record<string, unknown[][]> = {};
-    const qb: any = {};
-    for (const method of ['select', 'innerJoin', 'addSelect', 'where', 'andWhere', 'orderBy']) {
-      qb[method] = vi.fn((...args: unknown[]) => {
-        (calls[method] ??= []).push(args);
-        return qb;
-      });
-    }
-    qb.getMany = vi.fn(async () => content);
-    return { qb, calls };
+function createFakeQueryBuilder(content: unknown[]) {
+  const calls: Record<string, unknown[][]> = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
+  for (const method of ['select', 'innerJoin', 'addSelect', 'where', 'andWhere', 'orderBy']) {
+    qb[method] = vi.fn((...args: unknown[]) => {
+      (calls[method] ??= []).push(args);
+      return qb;
+    });
   }
+  qb.getMany = vi.fn(async () => content);
+  return { qb, calls };
+}
 
+describe('TaskVerificationsService AWS methods', () => {
   it('getCourseTasksVerifications builds the legacy query and maps the payload', async () => {
     const { qb, calls } = createFakeQueryBuilder(rawVerifications);
     const service = new TaskVerificationsService(

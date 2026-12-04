@@ -10,11 +10,13 @@ vi.mock('ahooks', () => ({ useRequest: vi.fn() }));
 
 // API boundary: stub getCoursesStats so we can assert the service the hook builds.
 const { getCoursesStats } = vi.hoisted(() => ({ getCoursesStats: vi.fn() }));
+function MockCourseStatsApi() {
+  return { getCoursesStats };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CourseStatsApi: function CourseStatsApi() {
-    return { getCoursesStats };
-  },
+  CourseStatsApi: MockCourseStatsApi,
 }));
 
 // useMessage is aliased to the mock in vitest.config; capture the error spy.
@@ -33,7 +35,10 @@ const mockedUseRequest = vi.mocked(useRequest);
 
 function lastCall() {
   const calls = mockedUseRequest.mock.calls;
-  const [service, options] = calls[calls.length - 1] as [() => Promise<unknown>, UseRequestOptions];
+  const [service, options] = calls.at(-1) as [
+    () => Promise<import('@client/api').CourseAggregateStatsDto | undefined>,
+    UseRequestOptions,
+  ];
   return { service, options };
 }
 

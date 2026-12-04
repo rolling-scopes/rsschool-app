@@ -17,8 +17,11 @@ const DragSortTableRow = ({ children, ...props }: RowProps) => {
     ...props.style,
     transform: CSS.Transform.toString(transform),
     transition,
-    ...(isDragging ? { position: 'relative', zIndex: 9999 } : {}),
   };
+  if (isDragging) {
+    style.position = 'relative';
+    style.zIndex = 9999;
+  }
 
   return (
     <tr {...props} ref={setNodeRef} style={style} {...attributes}>
@@ -34,7 +37,7 @@ export const DragSortTable = <T extends object>(props: TableProps<T>) => {
       components={{
         ...props.components,
         body: {
-          ...props.components?.body,
+          ...(typeof props.components?.body === 'object' && props.components.body),
           row: DragSortTableRow,
         },
       }}

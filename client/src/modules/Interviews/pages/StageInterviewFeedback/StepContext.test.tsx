@@ -2,6 +2,7 @@
 // reach into the DOM by class — direct node access is intentional and unavoidable here.
 /* eslint-disable testing-library/no-node-access */
 import { render, screen, waitFor } from '@testing-library/react';
+import { message } from 'antd';
 import { ReactNode, useContext } from 'react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { StepContextProvider, StepContext } from './StepContext';
@@ -13,21 +14,20 @@ import { InterviewFeedbackDto, ProfileCourseDto } from '@client/api';
 
 // Brittle-widget stub: antd v6 `Form.useWatch` on a `Form.List` field returns the
 // internal watch-store object (not the array) on first paint in jsdom, which crashes
-// QuestionList's `formQuestions?.some(...)` on the Theory/Practice steps. Everything
-// else in antd stays real; we only repair useWatch by reading the live field value
-// from the form instance (preserving the value/onChange contract).
+// QuestionList's `formQuestions?.some(...)` on the Theory/Practice steps. Read the
+// live value from the form instance to preserve the value/onChange contract.
 vi.mock('antd', async () => {
   const actual = (await vi.importActual('antd')) as typeof import('antd');
   const RealForm = actual.Form;
   const realUseWatch = RealForm.useWatch;
   // Only intervene when a concrete form instance is passed (QuestionList does this);
   // otherwise defer to the real useWatch so nothing else recurses.
-  function useWatch(this: unknown, ...args: unknown[]) {
+  function useWatch(...args: Parameters<typeof realUseWatch>) {
     const opts = args[1] as { form?: import('antd').FormInstance } | undefined;
     if (opts?.form) {
       return opts.form.getFieldValue(args[0] as string | string[]);
     }
-    return (realUseWatch as (...a: unknown[]) => unknown).apply(this, args);
+    return realUseWatch(...args);
   }
   // Clone the Form component object (forwardRef render object + static members) so we
   // never mutate the shared antd.Form — mutation would make realUseWatch point back at
@@ -37,7 +37,8 @@ vi.mock('antd', async () => {
     Object.getOwnPropertyDescriptors(RealForm),
   ) as typeof RealForm;
   (Form as { useWatch: typeof useWatch }).useWatch = useWatch;
-  return { ...actual, Form };
+  // The global error toast owns a timer that can outlive jsdom.
+  return { ...actual, Form, message: { ...actual.message, error: vi.fn() } };
 });
 
 // The only network boundary: CoursesInterviewsApi.createInterviewFeedback.
@@ -46,11 +47,13 @@ const { createInterviewFeedback } = vi.hoisted(() => ({
   createInterviewFeedback: vi.fn().mockResolvedValue(undefined),
 }));
 
+function MockCoursesInterviewsApi() {
+  return { createInterviewFeedback };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesInterviewsApi: function CoursesInterviewsApi() {
-    return { createInterviewFeedback };
-  },
+  CoursesInterviewsApi: MockCoursesInterviewsApi,
 }));
 
 // Controllable override for the template handler: by default delegate to the real
@@ -72,8 +75,9 @@ vi.mock('./feedbackTemplateHandler', async () => {
 });
 
 // next/router is aliased to src/__mocks__/next/router by vitest config. Grab its push spy.
-import { useRouter } from 'next/router';
-const routerPush = (useRouter() as unknown as { push: ReturnType<typeof vi.fn> }).push;
+
+const routerPush = vi.hoisted(() => vi.fn());
+vi.mock('next/router', () => ({ useRouter: () => ({ push: routerPush }) }));
 
 // --- Fixtures --------------------------------------------------------------
 
@@ -119,6 +123,18 @@ function ContextProbe() {
 // Helper: select the "Yes, it's ok." radio on the Introduction step.
 async function answerIntroductionAsConducted(user: ReturnType<typeof setupUser>) {
   await user.click(screen.getByRole('radio', { name: /Yes, it's ok\./i }));
+}
+
+function PrevProbe() {
+  const { prev, activeStepIndex } = useContext(StepContext);
+  return (
+    <div>
+      <span data-testid="idx">{activeStepIndex}</span>
+      <button type="button" onClick={prev}>
+        go-prev
+      </button>
+    </div>
+  );
 }
 
 describe('<StepContextProvider /> (multi-step feedback container)', () => {
@@ -235,7 +251,8 @@ describe('<StepContextProvider /> (multi-step feedback container)', () => {
     await answerIntroductionAsConducted(user);
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    await waitFor(() => expect(createInterviewFeedback).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith('An unexpected error occurred. Please try later.'));
+    expect(createInterviewFeedback).toHaveBeenCalledTimes(1);
     // Did NOT advance — still on Introduction because saveFeedback rejected.
     expect(await screen.findByRole('heading', { level: 3, name: 'Introduction' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 3, name: 'Theory' })).not.toBeInTheDocument();
@@ -288,17 +305,6 @@ describe('<StepContextProvider /> (multi-step feedback container)', () => {
   it('keeps the index at 0 when prev() is invoked on the first step (clamp guard)', async () => {
     const user = setupUser();
     // A consumer that exposes the context `prev` action via a button and reports the index.
-    function PrevProbe() {
-      const { prev, activeStepIndex } = useContext(StepContext);
-      return (
-        <div>
-          <span data-testid="idx">{activeStepIndex}</span>
-          <button type="button" onClick={prev}>
-            go-prev
-          </button>
-        </div>
-      );
-    }
 
     render(
       <StepContextProvider
@@ -319,6 +325,19 @@ describe('<StepContextProvider /> (multi-step feedback container)', () => {
   });
 });
 
+function EmptyProbe() {
+  const { isFinalStep, onValuesChange, steps } = useContext(StepContext);
+  return (
+    <div>
+      <span data-testid="final">{String(isFinalStep)}</span>
+      <span data-testid="count">{steps.length}</span>
+      <button type="button" onClick={() => onValuesChange({}, {} as never)}>
+        change
+      </button>
+    </div>
+  );
+}
+
 describe('StepContextProvider with no template steps (defensive guards)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -331,18 +350,6 @@ describe('StepContextProvider with no template steps (defensive guards)', () => 
   it('treats an empty-steps feedback as not-finished and no-ops onValuesChange', async () => {
     const user = setupUser();
     // Consumer that surfaces isFinalStep and lets us fire onValuesChange when activeStep is undefined.
-    function EmptyProbe() {
-      const { isFinalStep, onValuesChange, steps } = useContext(StepContext);
-      return (
-        <div>
-          <span data-testid="final">{String(isFinalStep)}</span>
-          <span data-testid="count">{steps.length}</span>
-          <button type="button" onClick={() => onValuesChange({}, {} as never)}>
-            change
-          </button>
-        </div>
-      );
-    }
 
     render(
       <StepContextProvider
@@ -372,7 +379,7 @@ describe('StepContext loading spinner', () => {
 
   it('disables the form via Spin while the save request is in flight', async () => {
     const user = setupUser();
-    let resolveSave: (v?: unknown) => void = () => {};
+    let resolveSave!: (v?: unknown) => void;
     createInterviewFeedback.mockReturnValueOnce(
       new Promise(resolve => {
         resolveSave = resolve;

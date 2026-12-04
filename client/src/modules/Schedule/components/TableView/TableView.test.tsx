@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import TableView from './TableView';
-import * as ReactUse from 'react-use';
+import { useLocalStorage } from 'react-use';
+
+vi.mock('react-use', { spy: true });
 import { ALL_TAB_KEY, ColumnKey, ColumnName } from '@client/modules/Schedule/constants';
 import {
   CourseScheduleItemDto,
@@ -68,7 +70,7 @@ describe('TableView', () => {
 
   describe('should filter data', () => {
     it('by selected tag', () => {
-      vi.spyOn(ReactUse, 'useLocalStorage')
+      vi.mocked(useLocalStorage)
         // Mock useLocalStorage for combinedFilter
         .mockReturnValueOnce([{ types: [TagsEnum.Test], statuses: [], tags: [] }, vi.fn(), vi.fn()]);
       const data = generateCourseData();
@@ -155,7 +157,7 @@ describe('TableView', () => {
   });
 
   it('should check the selected type filters in the dropdown', async () => {
-    vi.spyOn(ReactUse, 'useLocalStorage')
+    vi.mocked(useLocalStorage)
       // Mock useLocalStorage for combinedFilter
       .mockReturnValueOnce([
         { types: [TagsEnum.Coding, TagsEnum.Test, TagsEnum.Interview], statuses: [], tags: [] },
@@ -178,7 +180,7 @@ describe('TableView', () => {
   });
 
   it('should not render filtered tags when tags is empty', () => {
-    vi.spyOn(ReactUse, 'useLocalStorage')
+    vi.mocked(useLocalStorage)
       // Mock useLocalStorage for combinedFilter
       .mockReturnValueOnce([{ tags: [] }, vi.fn(), vi.fn()]);
     render(<TableView settings={PROPS_SETTINGS_MOCK} data={generateCourseData()} />);
@@ -191,7 +193,7 @@ describe('TableView', () => {
   it('should remove tags when "Clear all" button was clicked', async () => {
     const setFilterMock = vi.fn();
     const types = [TagsEnum.Coding, TagsEnum.Test, TagsEnum.Interview];
-    vi.spyOn(ReactUse, 'useLocalStorage')
+    vi.mocked(useLocalStorage)
       // Mock useLocalStorage for combinedFilter
       .mockReturnValueOnce([
         {
@@ -212,7 +214,7 @@ describe('TableView', () => {
 
   it('removes a single Type tag (and its value) when its close icon is clicked', () => {
     const setFilterMock = vi.fn();
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValueOnce([
+    vi.mocked(useLocalStorage).mockReturnValueOnce([
       {
         types: [TagsEnum.Coding],
         statuses: [],
@@ -230,7 +232,7 @@ describe('TableView', () => {
 
   it('removes a single Status tag (and its value) when its close icon is clicked', () => {
     const setFilterMock = vi.fn();
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValueOnce([
+    vi.mocked(useLocalStorage).mockReturnValueOnce([
       {
         types: [],
         statuses: [StatusEnum.Done],
@@ -247,7 +249,7 @@ describe('TableView', () => {
   });
 
   it('shows an error when closing a tag with an unrecognized tag type', () => {
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValueOnce([
+    vi.mocked(useLocalStorage).mockReturnValueOnce([
       {
         types: [],
         statuses: [],
@@ -266,7 +268,7 @@ describe('TableView', () => {
   it('clears stored statuses when navigating to a non-"all" status tab', () => {
     const setFilterMock = vi.fn();
     // statusFilter != ALL and stored statuses present → the effect resets statuses + status tags.
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValue([
+    vi.mocked(useLocalStorage).mockReturnValue([
       {
         types: [],
         statuses: [StatusEnum.Done],
@@ -285,7 +287,7 @@ function generateCourseData(
   count = 3,
   statusMock: StatusEnum[] = [StatusEnum.Missed, StatusEnum.Archived, StatusEnum.Done],
 ): CourseScheduleItemDto[] {
-  return new Array(count).fill({}).map((_, idx) => {
+  return Array.from({ length: count }, () => ({})).map((_, idx) => {
     return {
       id: idx,
       type: CourseScheduleItemDtoTypeEnum.CourseTask,

@@ -1,4 +1,5 @@
-import * as React from 'react';
+import type { LeaveCourseRequestDto } from '@client/api';
+import React from 'react';
 import isEqual from 'lodash/isEqual';
 import { List } from '@client/shared/components/List';
 import { Typography, Button, Progress } from 'antd';
@@ -124,8 +125,10 @@ class StudentStatsCard extends React.Component<Props, State> {
     });
   };
 
-  private selfExpelStudent = async (courseId: number | undefined, surveyData: any) => {
-    if (!courseId) return;
+  private selfExpelStudent = async (courseId: number | undefined, surveyData: LeaveCourseRequestDto) => {
+    if (!courseId) {
+      return;
+    }
 
     this.setState({ isLoading: true });
 
@@ -142,8 +145,8 @@ class StudentStatsCard extends React.Component<Props, State> {
     window.location.reload();
   };
 
-  private countScoredTasks = (tasks: { score: number }[]) => tasks.filter(({ score }) => score !== null).length;
-  private countCourseCompletionPercentage = (tasks: { score: number }[]) =>
+  private countScoredTasks = (tasks: StudentStats['tasks']) => tasks.filter(({ score }) => score !== null).length;
+  private countCourseCompletionPercentage = (tasks: StudentStats['tasks']) =>
     Number(((tasks.filter(({ score }) => score !== null).length / tasks.length) * 100).toFixed(1));
 
   componentDidMount() {

@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CourseUsersService } from './course-users.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -60,7 +61,7 @@ const mockUsersToUpdate = [
 
 const mockCourseUsersWithRoles = [...mockUsersToInsert, ...mockUsersToUpdate];
 
-const mockFindResponse = [mockCourseUser, { ...mockCourseUser, userId: mockUserId2 }];
+const mockFindResponse = [mockCourseUser, Object.assign(new CourseUser(), mockCourseUser, { userId: mockUserId2 })];
 const mockFindOneResponse = mockCourseUser;
 const mockInsertResponse = { a: 1 };
 const mockUpdateResponse = { b: 2 };
@@ -149,7 +150,7 @@ describe('CourseUsersService', () => {
 
       expect(usersToInsert).toStrictEqual(mockUsersToInsert.map(user => ({ ...user, courseId: mockCourseId })));
       expect(usersToUpdate).toStrictEqual(
-        mockFindResponse.map((user, index) => ({ ...user, ...mockUsersToUpdate[index] })),
+        mockFindResponse.map((user, index) => Object.assign(clone(user), mockUsersToUpdate[index])),
       );
     });
   });

@@ -5,6 +5,6 @@ export const buildMenuItem = (title: string, icon: React.ReactNode, isVisible: b
     ? {
         key: title,
         label: title,
-        icon: icon,
+        icon,
       }
     : null;

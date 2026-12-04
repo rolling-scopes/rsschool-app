@@ -11,7 +11,7 @@ import { UserNotificationsService } from 'src/users-notifications';
 
 const courseId = 5;
 
-const buildCourseTask = (overrides: Record<string, unknown> = {}) => ({
+const buildCourseTask = <Overrides extends object>(overrides?: Overrides) => ({
   id: 70,
   type: TaskType.Interview,
   studentStartDate: '2026-01-01',
@@ -301,7 +301,7 @@ describe('InterviewsController', () => {
 
     it('rejects registration before the registration start date', async () => {
       interviewsService.getById.mockResolvedValue(
-        buildCourseTask({ studentRegistrationStartDate: new Date(Date.now() + 86400000) }),
+        buildCourseTask({ studentRegistrationStartDate: new Date(Date.now() + 86_400_000) }),
       );
 
       await expect(controller.registerToInterview(courseId, 70, req)).rejects.toThrow(

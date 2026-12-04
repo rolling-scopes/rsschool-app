@@ -40,7 +40,7 @@ export function HomePage() {
   const [preselectedCourses, setPreselectedCourses] = useState<Course[]>([]);
   const [alerts, setAlerts] = useState<AlertDto[]>([]);
 
-  const courseLinks = useMemo(() => getCourseLinks(session, course), [course]);
+  const courseLinks = useMemo(() => getCourseLinks(session, course), [course, session]);
   const [approvedCourse] = preselectedCourses.filter(course => !session.courses?.[course.id]);
 
   useAsync(async () => {

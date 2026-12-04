@@ -11,31 +11,34 @@ vi.mock('next/router', () => ({
   useRouter: vi.fn().mockImplementation(() => ({ asPath: '/course/mentor/' })),
 }));
 
+function dashboard() {
+  return (
+    <SessionContext.Provider
+      value={
+        {
+          id: 1,
+          isActivist: false,
+          isAdmin: true,
+          isHirer: false,
+          githubId: 'github-id',
+          courses: {
+            '400': {
+              mentorId: 1,
+              roles: ['mentor'],
+            } as CourseInfo,
+          },
+        } as Session
+      }
+    >
+      <MentorDashboard />
+    </SessionContext.Provider>
+  );
+}
+
 describe('MentorDashboard', () => {
   it('renders instructions without students and the table with students', async () => {
     vi.mocked(useMentorDashboard).mockReturnValue([[], false, vi.fn()]);
 
-    const dashboard = () => (
-      <SessionContext.Provider
-        value={
-          {
-            id: 1,
-            isActivist: false,
-            isAdmin: true,
-            isHirer: false,
-            githubId: 'github-id',
-            courses: {
-              '400': {
-                mentorId: 1,
-                roles: ['mentor'],
-              } as CourseInfo,
-            },
-          } as Session
-        }
-      >
-        <MentorDashboard />
-      </SessionContext.Provider>
-    );
     const { rerender } = render(dashboard());
 
     const instructionsTitle = await screen.findByText(INSTRUCTIONS_TEXT.title);

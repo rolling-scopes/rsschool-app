@@ -5,6 +5,15 @@ import { Repository } from 'typeorm';
 import { Feedback, Mentor, Student, Certificate, Course, User } from '@entities/index';
 import { MentorCourseStatsDto, TopMentorDto } from './dto';
 
+type MentorRow = {
+  githubId: string;
+  firstName: string | null;
+  lastName: string | null;
+  totalStudents: string | number;
+  totalGratitudes: string | number;
+  courseStatsRaw: { courseName: string; studentId: number }[] | null;
+};
+
 const ONCE_A_DAY_AT_01_00 = '0 1 * * *';
 
 @Injectable()
@@ -83,7 +92,7 @@ export class MentorsHallOfFameService implements OnModuleInit {
       .groupBy('user.id')
       .orderBy('COUNT(DISTINCT student.id)', 'DESC')
       .addOrderBy('user.githubId', 'ASC')
-      .getRawMany();
+      .getRawMany<MentorRow>();
 
     if (allMentors.length === 0) {
       return [];
@@ -93,7 +102,7 @@ export class MentorsHallOfFameService implements OnModuleInit {
     return this.filterTop100Mentors(allMentors);
   }
 
-  private filterTop100Mentors(rawMentors: Record<string, unknown>[]): TopMentorDto[] {
+  private filterTop100Mentors(rawMentors: MentorRow[]): TopMentorDto[] {
     const TOP_MENTORS_COUNT = 100;
 
     if (rawMentors.length <= TOP_MENTORS_COUNT) {
@@ -111,19 +120,17 @@ export class MentorsHallOfFameService implements OnModuleInit {
     return this.mapToTopMentorDtos(filteredMentors);
   }
 
-  private mapToTopMentorDtos(rawMentors: Record<string, unknown>[]): TopMentorDto[] {
+  private mapToTopMentorDtos(rawMentors: MentorRow[]): TopMentorDto[] {
     return rawMentors.map((raw, index) => {
       const totalStudents = this.toNumberOrZero(raw.totalStudents);
       const totalGratitudes = this.toNumberOrZero(raw.totalGratitudes);
-      const firstName = raw.firstName as string | null;
-      const lastName = raw.lastName as string | null;
-      const githubId = raw.githubId as string;
+      const firstName = raw.firstName;
+      const lastName = raw.lastName;
+      const githubId = raw.githubId;
       const name = [firstName, lastName].filter(Boolean).join(' ') || githubId;
 
       // Aggregate course stats from raw JSON
-      const courseStatsRaw = Array.isArray(raw.courseStatsRaw)
-        ? (raw.courseStatsRaw as { courseName: string; studentId: number }[])
-        : [];
+      const courseStatsRaw = Array.isArray(raw.courseStatsRaw) ? raw.courseStatsRaw : [];
       const courseStatsMap = new Map<string, Set<number>>();
 
       for (const item of courseStatsRaw) {

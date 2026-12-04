@@ -303,7 +303,7 @@ export class StageInterviewsService {
         studentsPreference: mentor.studentsPreference ?? 'any',
         studentsCount: students.length,
         screenings: { total: 0 },
-      } as unknown as MentorDetails;
+      } as MentorDetails;
     });
   }
 

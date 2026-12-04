@@ -22,7 +22,7 @@ function makeTask(overrides: Partial<InterviewDto> = {}): InterviewDto {
     description: 'Interview description',
     descriptionUrl: 'https://docs.rs.school/interview',
     ...overrides,
-  } as unknown as InterviewDto;
+  } as InterviewDto;
 }
 
 function renderCard(task = makeTask()) {

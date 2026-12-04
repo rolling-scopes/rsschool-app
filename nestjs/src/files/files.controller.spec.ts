@@ -47,7 +47,7 @@ describe('files upload', () => {
     mockPost.mockReturnValue(of({ data: mockAwsResponse }));
     const req = { user: { githubId: 'john-doe' } } as never;
 
-    await controller.uploadFile(req, mockBody, undefined as unknown as string);
+    await controller.uploadFile(req, mockBody, undefined);
 
     expect(mockPost).toHaveBeenCalledWith(
       'https://aws.example.com/upload?key=&githubId=john-doe',

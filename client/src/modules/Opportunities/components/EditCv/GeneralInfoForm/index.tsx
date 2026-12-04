@@ -24,34 +24,34 @@ type Props = {
   userData: UserData;
 };
 
-export const GeneralInfoForm = forwardRef((props: Props, ref: ForwardedRef<FormInstance>) => {
+export const GeneralInfoForm = forwardRef(function GeneralInfoForm(props: Props, ref: ForwardedRef<FormInstance>) {
   const { userData } = props;
-
-  const { avatarLink, name, desiredPosition, selfIntroLink, englishLevel, militaryService, notes, locations } =
-    userData;
-
-  const startFrom = userData.startFrom ? dayjs(userData.startFrom, 'YYYY.MM.DD') : undefined;
-  const fullTime = userData.fullTime ?? false;
-
-  const formValues = {
-    avatarLink,
-    name,
-    desiredPosition,
-    selfIntroLink,
-    englishLevel,
-    militaryService,
-    notes,
-    startFrom,
-    fullTime,
-    locations,
-  };
 
   const [form] = Form.useForm();
 
   useEffect(() => {
+    const { avatarLink, name, desiredPosition, selfIntroLink, englishLevel, militaryService, notes, locations } =
+      userData;
+
+    const startFrom = userData.startFrom ? dayjs(userData.startFrom, 'YYYY.MM.DD') : undefined;
+    const fullTime = userData.fullTime ?? false;
+
+    const formValues = {
+      avatarLink,
+      name,
+      desiredPosition,
+      selfIntroLink,
+      englishLevel,
+      militaryService,
+      notes,
+      startFrom,
+      fullTime,
+      locations,
+    };
+
     form.setFieldsValue(formValues);
     form.validateFields();
-  }, [userData]);
+  }, [userData, form]);
 
   const inputStyle = {
     maxWidth: '400px',

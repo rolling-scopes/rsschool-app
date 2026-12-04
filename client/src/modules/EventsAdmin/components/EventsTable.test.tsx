@@ -20,7 +20,7 @@ const data = [
     description: 'Beta description',
     discipline: { id: 20, name: 'Backend' },
   },
-] as unknown as EventDto[];
+] as EventDto[];
 
 function eventRow(name: string) {
   // Resolve by event text to avoid computing accessible names for every row.
@@ -72,7 +72,7 @@ describe('<EventsTable />', () => {
     // Confirm the filter via the dropdown's "Search" button (rendered after the
     // input; the last matching button is the confirm action).
     const searchButtons = screen.getAllByRole('button', { name: /search/i });
-    await user.click(searchButtons[searchButtons.length - 1]);
+    await user.click(searchButtons.at(-1));
 
     await waitFor(() => expect(screen.queryByText('Beta')).not.toBeInTheDocument());
     expect(screen.getByText('Alpha')).toBeInTheDocument();

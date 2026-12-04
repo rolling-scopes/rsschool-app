@@ -67,7 +67,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function CourseStudentDashboardRoute() {
   return (
     <SessionProvider allowedRoles={['student']}>
       <Page />

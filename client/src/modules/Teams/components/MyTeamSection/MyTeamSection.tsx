@@ -10,7 +10,7 @@ const { Text, Title } = Typography;
 
 type Props = {
   distribution: TeamDistributionDetailedDto;
-  toggleTeamModal: (data?: Partial<TeamDto> | undefined) => void;
+  toggleTeamModal: (data?: Partial<TeamDto>) => void;
   studentId?: number;
   copyPassword: (teamId: number) => Promise<void>;
   changePassword: (teamId: number) => Promise<void>;

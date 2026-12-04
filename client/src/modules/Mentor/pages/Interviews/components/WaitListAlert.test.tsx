@@ -15,7 +15,7 @@ vi.mock('antd', () => ({
     <div role="alert">
       <span>{title}</span>
       {description}
-      <button aria-label="close" onClick={onClose} />
+      <button type="button" aria-label="close" onClick={onClose} />
     </div>
   ),
   theme: { useToken: () => ({ token: { blue7: '#00f' } }) },

@@ -44,7 +44,7 @@ function Exercise({ githubId, courseId, courseTask, finishTask }: ExerciseProps)
         setValidationError(true);
       },
     );
-  }, [values]);
+  }, [values, form]);
 
   const getExercise = () => {
     switch (courseTask?.type) {

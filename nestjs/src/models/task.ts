@@ -1,3 +1,4 @@
+import type { TaskAttributes } from '@entities/task-attributes';
 import {
   Entity,
   Column,
@@ -90,7 +91,7 @@ export class Task {
   disciplineId: number | null;
 
   @Column({ type: 'json', default: {} })
-  attributes: Record<string, any>;
+  attributes: TaskAttributes;
 
   @OneToOne(() => TaskCriteria, (taskCriteria: TaskCriteria) => taskCriteria.taskId, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'criteriaId' })

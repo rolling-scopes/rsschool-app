@@ -5,13 +5,13 @@ import { ContributorsController } from './contributors.controller';
 import { ContributorsService } from './contributors.service';
 import { ContributorDto, CreateContributorDto, UpdateContributorDto } from './dto';
 
-const mockContributor = {
+const mockContributor = Object.assign(new Contributor(), {
   id: 1,
   description: 'Core maintainer',
   createdDate: '2026-01-01T00:00:00.000Z',
   updatedDate: '2026-01-02T00:00:00.000Z',
   user: { id: 11, githubId: 'john-doe', firstName: 'John', lastName: 'Doe' },
-} as Partial<Contributor> as Contributor;
+});
 
 describe('ContributorsController', () => {
   let controller: ContributorsController;
@@ -36,10 +36,6 @@ describe('ContributorsController', () => {
 
     controller = module.get<ContributorsController>(ContributorsController);
     service = module.get(ContributorsService);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
   });
 
   describe('create', () => {

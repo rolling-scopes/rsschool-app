@@ -956,7 +956,24 @@
           { "name": "interviewerGithubId", "required": true, "in": "path", "schema": { "type": "string" } },
           { "name": "studentGithubId", "required": true, "in": "path", "schema": { "type": "string" } }
         ],
-        "responses": { "200": { "description": "" }, "403": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InterviewPairResult",
+                  "description": "Result of assigning an interviewer to a student",
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "integer", "description": "ID of the assigned pair, when available" }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "" }
+        },
         "summary": "",
         "tags": ["courses interviews"]
       }
@@ -981,7 +998,24 @@
           { "name": "courseId", "required": true, "in": "path", "schema": { "type": "number" } },
           { "name": "interviewId", "required": true, "in": "path", "schema": { "type": "string" } }
         ],
-        "responses": { "200": { "description": "" }, "400": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InterviewRegistration",
+                  "description": "Registration for the requested interview",
+                  "type": "object",
+                  "properties": { "id": { "type": "integer", "description": "Registration ID" } },
+                  "required": ["id"],
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "400": { "description": "" }
+        },
         "summary": "",
         "tags": ["courses interviews"]
       }
@@ -990,7 +1024,13 @@
       "get": {
         "operationId": "getStudentInterviews",
         "parameters": [{ "name": "courseId", "required": true, "in": "path", "schema": { "type": "number" } }],
-        "responses": { "200": { "description": "" }, "403": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          },
+          "403": { "description": "" }
+        },
         "summary": "",
         "tags": ["courses interviews"]
       }
@@ -999,7 +1039,13 @@
       "get": {
         "operationId": "getMentorInterviews",
         "parameters": [{ "name": "courseId", "required": true, "in": "path", "schema": { "type": "number" } }],
-        "responses": { "200": { "description": "" }, "403": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          },
+          "403": { "description": "" }
+        },
         "summary": "",
         "tags": ["courses interviews"]
       }
@@ -1011,7 +1057,13 @@
           { "name": "courseId", "required": true, "in": "path", "schema": { "type": "number" } },
           { "name": "courseTaskId", "required": true, "in": "path", "schema": { "type": "number" } }
         ],
-        "responses": { "200": { "description": "" }, "403": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          },
+          "403": { "description": "" }
+        },
         "summary": "",
         "tags": ["courses interviews"]
       }
@@ -1909,11 +1961,7 @@
         "responses": {
           "200": {
             "description": "",
-            "content": {
-              "application/json": {
-                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TeamDistributionStudentDto" } }
-              }
-            }
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StudentsWithoutTeamDto" } } }
           }
         },
         "summary": "",
@@ -2347,7 +2395,14 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateStudentDto" } } }
         },
-        "responses": { "200": { "description": "" }, "400": { "description": "" }, "403": { "description": "" } },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": { "application/json": { "schema": { "type": "object", "nullable": true } } }
+          },
+          "400": { "description": "" },
+          "403": { "description": "" }
+        },
         "summary": "",
         "tags": ["students"]
       }
@@ -4792,7 +4847,7 @@
           "dateTime": { "type": "string" },
           "endTime": { "type": "string" },
           "duration": { "type": "number" },
-          "place": { "type": "string" },
+          "place": { "type": "string", "nullable": true },
           "organizer": { "$ref": "#/components/schemas/Organizer" },
           "organizerId": { "type": "number" },
           "broadcastUrl": { "type": "string" },
@@ -4808,7 +4863,7 @@
           "dateTime": { "type": "string" },
           "endTime": { "type": "string" },
           "duration": { "type": "number" },
-          "place": { "type": "string" },
+          "place": { "type": "string", "nullable": true },
           "organizer": { "$ref": "#/components/schemas/Organizer" },
           "organizerId": { "type": "number" },
           "broadcastUrl": { "type": "string" },
@@ -5159,7 +5214,7 @@
           "id": { "type": "number" },
           "comment": { "type": "string" },
           "url": { "type": "string" },
-          "reviewedDate": { "type": "string" },
+          "reviewedDate": { "oneOf": [{ "type": "number" }, { "type": "string" }] },
           "submittedDate": { "type": "string" },
           "historicalScores": { "type": "array", "items": { "$ref": "#/components/schemas/HistoricalScoreDto" } },
           "messages": { "type": "array", "items": { "$ref": "#/components/schemas/CrossCheckMessageDto" } }
@@ -5172,7 +5227,6 @@
           "id",
           "comment",
           "url",
-          "reviewedDate",
           "submittedDate",
           "historicalScores",
           "messages"
@@ -5880,7 +5934,6 @@
           "solutionUrl",
           "submittedAt",
           "checker",
-          "score",
           "maxScore",
           "student",
           "studentId",
@@ -7424,6 +7477,22 @@
           "student": { "type": "array", "items": { "type": "number" } }
         },
         "required": ["id", "githubId", "mentor", "student"]
+      },
+      "StudentsWithoutTeamDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "description": "Students on this page",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TeamDistributionStudentDto" }
+          },
+          "pagination": {
+            "description": "Page size and totals",
+            "allOf": [{ "$ref": "#/components/schemas/PaginationMetaDto" }]
+          }
+        },
+        "description": "A page of students who have no team",
+        "required": ["content", "pagination"]
       }
     }
   }

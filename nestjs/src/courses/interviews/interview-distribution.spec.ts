@@ -18,8 +18,8 @@ import { UserNotificationsService } from 'src/users-notifications';
 
 // A chained QueryBuilder mock: every builder method returns the builder; the
 // chosen terminal (getMany/getOne/getRawMany/getRawAndEntities) resolves rows.
-function createQb(terminals: Record<string, unknown>) {
-  const qb: Record<string, unknown> = {};
+function createQb<Terminals extends object>(terminals: Terminals) {
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   const chained = [
     'innerJoin',
     'innerJoinAndSelect',
@@ -35,7 +35,7 @@ function createQb(terminals: Record<string, unknown>) {
   for (const m of chained) {
     qb[m] = vi.fn(() => qb);
   }
-  for (const [name, value] of Object.entries(terminals)) {
+  for (const [name, value] of Object.entries(terminals ?? {})) {
     qb[name] = vi.fn(async () => value);
   }
   return qb;
@@ -73,6 +73,35 @@ async function buildService() {
     ],
   }).compile();
   return module.get(InterviewsService);
+}
+
+function mockMentorsQuery(rows: unknown[]) {
+  repos.mentor.createQueryBuilder.mockReturnValue(createQb({ getMany: rows }));
+}
+
+function baseStudent<Overrides extends object>(overrides?: Overrides) {
+  return {
+    id: 42,
+    totalScore: 50,
+    user: { githubId: 'john-doe', firstName: 'John', lastName: 'Doe', cityName: 'Minsk', countryName: 'BY' },
+    stageInterviews: [],
+    ...overrides,
+  };
+}
+
+function rawRecord(score: number | null) {
+  return {
+    tc_id: 1,
+    tir_score: score,
+    mentorUser_id: 200,
+    mentorUser_githubId: 'mentor-x',
+    mentorUser_firstName: 'Mentor',
+    mentorUser_lastName: 'X',
+    studentUser_id: 100,
+    studentUser_githubId: 'john-doe',
+    studentUser_firstName: 'John',
+    studentUser_lastName: 'Doe',
+  };
 }
 
 describe('InterviewsService (distribution, lookups, registration)', () => {
@@ -158,19 +187,6 @@ describe('InterviewsService (distribution, lookups, registration)', () => {
   });
 
   describe('getInterviewPairs', () => {
-    const rawRecord = (score: number | null) => ({
-      tc_id: 1,
-      tir_score: score,
-      mentorUser_id: 200,
-      mentorUser_githubId: 'mentor-x',
-      mentorUser_firstName: 'Mentor',
-      mentorUser_lastName: 'X',
-      studentUser_id: 100,
-      studentUser_githubId: 'john-doe',
-      studentUser_firstName: 'John',
-      studentUser_lastName: 'Doe',
-    });
-
     it('marks pairs with a numeric score as completed (including a zero score)', async () => {
       repos.taskChecker.createQueryBuilder.mockReturnValue(createQb({ getRawMany: [rawRecord(0)] }));
 
@@ -206,14 +222,6 @@ describe('InterviewsService (distribution, lookups, registration)', () => {
   });
 
   describe('getStageInterviewAvailableStudents', () => {
-    const baseStudent = (overrides: Record<string, unknown> = {}) => ({
-      id: 42,
-      totalScore: 50,
-      user: { githubId: 'john-doe', firstName: 'John', lastName: 'Doe', cityName: 'Minsk', countryName: 'BY' },
-      stageInterviews: [],
-      ...overrides,
-    });
-
     it('includes a student with no stage interviews and reflects registration date', async () => {
       const entities = [baseStudent()];
       const raw = [{ student_id: 42, sis_createdDate: '2024-03-03' }];
@@ -502,7 +510,7 @@ describe('InterviewsService (distribution, lookups, registration)', () => {
     });
 
     it('returns false when the start date is in the future', async () => {
-      repos.courseTask.findOne.mockResolvedValue({ studentStartDate: new Date(Date.now() + 100000) });
+      repos.courseTask.findOne.mockResolvedValue({ studentStartDate: new Date(Date.now() + 100_000) });
       expect(await service.isInterviewStarted(7)).toBe(false);
     });
 
@@ -517,10 +525,6 @@ describe('InterviewsService (distribution, lookups, registration)', () => {
 
   describe('distributeInterviewPairs', () => {
     const mentors = [{ id: 8, user: { id: 200, githubId: 'mentor-x', firstName: 'Mentor', lastName: 'X' } }];
-
-    function mockMentorsQuery(rows: unknown[]) {
-      repos.mentor.createQueryBuilder.mockReturnValue(createQb({ getMany: rows }));
-    }
 
     it('returns null when the course task does not exist', async () => {
       repos.courseTask.findOne.mockResolvedValue(null);

@@ -25,10 +25,6 @@ describe('DevtoolsController', () => {
     service = module.get(DevtoolsService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getDevUsers', () => {
     it('returns the users produced by the service', async () => {
       const users = [{ id: 1, githubId: 'john-doe', mentor: [], student: [], students: [] }];

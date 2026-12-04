@@ -4,7 +4,7 @@ import { ExpirationState } from '@client/modules/Opportunities/constants';
 
 dayjs.extend(duration);
 
-export const useExpiration = (expires: string) => {
+export const useExpiration = (expires: string | number | null) => {
   const expirationDate = dayjs(Number(expires));
   const expirationDateFormatted = expirationDate.format('YYYY-MM-DD');
   const diff = expirationDate.diff(Date.now());

@@ -1,5 +1,6 @@
+import { message } from 'antd';
 import { Button, Flex, Table, Typography } from 'antd';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useCallback, useMemo, useState } from 'react';
 import { DevtoolsApi, DevtoolsUserDto } from '@client/api';
 import { useRouter } from 'next/navigation';
 
@@ -11,14 +12,17 @@ export default function DevToolsUsers() {
   const [users, setUsers] = useState<DevtoolsUserDto[]>([]);
   const router = useRouter();
 
-  async function loginWithUser(user: DevtoolsUserDto) {
-    try {
-      await devToolsApi.getDevUserLogin(user.githubId);
-      router.push('/api/v2/auth/github/login');
-    } catch {
-      console.error('Failed to login user');
-    }
-  }
+  const loginWithUser = useCallback(
+    async (user: DevtoolsUserDto) => {
+      try {
+        await devToolsApi.getDevUserLogin(user.githubId);
+        router.push('/api/v2/auth/github/login');
+      } catch {
+        message.error('Failed to log in.');
+      }
+    },
+    [router],
+  );
 
   const tableColumns = useMemo(
     () => [
@@ -72,7 +76,7 @@ export default function DevToolsUsers() {
       .then(res => {
         setUsers(res.data);
       })
-      .catch(console.error);
+      .catch(() => message.error('Failed to load users.'));
   }, []);
 
   return (

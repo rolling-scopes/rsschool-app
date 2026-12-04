@@ -1,7 +1,7 @@
 import get from 'lodash/get';
 import mapValues from 'lodash/mapValues';
 import mergeWith from 'lodash/mergeWith';
-import cloneDeep from 'lodash/cloneDeep';
+
 import { IUserSession, isManager, isSupervisor } from '@entities/session';
 import { defaultProfilePermissionsSettings } from '@entities/profilePermissions';
 import { ConfigurableProfilePermissions } from '@common/models/profile';
@@ -80,6 +80,55 @@ export const defineRole = ({
   return 'all';
 };
 
+function accessToProfile(permission: string, role?: RelationRole) {
+  return ['isProfileVisible'].includes(permission) && role && ['student'].includes(role);
+}
+
+function accessToFeedbacks(permission: string, role?: RelationRole) {
+  return (
+    [
+      'isStageInterviewFeedbackVisible',
+      'isStudentStatsVisible',
+      'isCoreJsFeedbackVisible',
+      'isProfileVisible',
+      'isExpellingReasonVisible',
+    ].includes(permission) &&
+    role &&
+    ['mentor', 'coursementor', 'coursemanager'].includes(role)
+  );
+}
+
+function defaultAccessToContacts(permission: string, role?: RelationRole) {
+  return (
+    [
+      'isEmailVisible',
+      'isWhatsAppVisible',
+      'isTelegramVisible',
+      'isSkypeVisible',
+      'isPhoneVisible',
+      'isContactsNodesVisible',
+    ].includes(permission) &&
+    role &&
+    ['student'].includes(role)
+  );
+}
+
+function accessToContacts(permission: string, role?: RelationRole) {
+  return (
+    [
+      'isEmailVisible',
+      'isTelegramVisible',
+      'isSkypeVisible',
+      'isPhoneVisible',
+      'isWhatsAppVisible',
+      'isContactsNodesVisible',
+      'isEnglishVisible',
+    ].includes(permission) &&
+    role &&
+    ['mentor', 'coursemanager', 'coursesupervisor'].includes(role)
+  );
+}
+
 export const getPermissions = ({ isAdmin, isProfileOwner, role, permissions }: PermissionsSetup): Permissions => {
   const defaultPermissions: Permissions = {
     isProfileVisible: false,
@@ -101,54 +150,6 @@ export const getPermissions = ({ isAdmin, isProfileOwner, role, permissions }: P
     isConsentsVisible: false,
     isExpellingReasonVisible: false,
   };
-
-  const accessToContacts = (permission: string, role?: RelationRole) => {
-    return (
-      [
-        'isEmailVisible',
-        'isTelegramVisible',
-        'isSkypeVisible',
-        'isPhoneVisible',
-        'isWhatsAppVisible',
-        'isContactsNodesVisible',
-        'isEnglishVisible',
-      ].includes(permission) &&
-      role &&
-      ['mentor', 'coursemanager', 'coursesupervisor'].includes(role)
-    );
-  };
-
-  const defaultAccessToContacts = (permission: string, role?: RelationRole) => {
-    return (
-      [
-        'isEmailVisible',
-        'isWhatsAppVisible',
-        'isTelegramVisible',
-        'isSkypeVisible',
-        'isPhoneVisible',
-        'isContactsNodesVisible',
-      ].includes(permission) &&
-      role &&
-      ['student'].includes(role)
-    );
-  };
-
-  const accessToFeedbacks = (permission: string, role?: RelationRole) => {
-    return (
-      [
-        'isStageInterviewFeedbackVisible',
-        'isStudentStatsVisible',
-        'isCoreJsFeedbackVisible',
-        'isProfileVisible',
-        'isExpellingReasonVisible',
-      ].includes(permission) &&
-      role &&
-      ['mentor', 'coursementor', 'coursemanager'].includes(role)
-    );
-  };
-
-  const accessToProfile = (permission: string, role?: RelationRole) =>
-    ['isProfileVisible'].includes(permission) && role && ['student'].includes(role);
 
   return mapValues(defaultPermissions, (_, permission) => {
     if (isAdmin || role === 'coursemanager') {
@@ -185,7 +186,7 @@ export const getPermissions = ({ isAdmin, isProfileOwner, role, permissions }: P
 };
 
 export const getProfilePermissionsSettings = (permissions: ConfigurableProfilePermissions) => {
-  const newPermissions = cloneDeep(permissions);
+  const newPermissions = structuredClone(permissions);
 
   mergeWith(newPermissions, defaultProfilePermissionsSettings, (setting, defaultSetting) =>
     mapValues(defaultSetting, (value, key) => get(setting, key, value)),

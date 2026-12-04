@@ -2,11 +2,29 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import EducationCard from '../EducationCard';
 
+async function fillNewUniversity(
+  user: ReturnType<typeof setupUser>,
+  { university, faculty, graduationYear }: { university: string; faculty: string; graduationYear: string },
+) {
+  const dialog = screen.getByRole('dialog');
+  const inputs = within(dialog).getAllByRole('textbox') as HTMLInputElement[];
+  await user.type(inputs[0], university);
+  await user.type(inputs[1], faculty);
+  await user.type(inputs[2], graduationYear);
+}
+
+function openSettings(user: ReturnType<typeof setupUser>) {
+  return user.click(screen.getByRole('img', { name: 'edit' }));
+}
+
+function makeData() {
+  return [{ graduationYear: 2002, faculty: 'POIT', university: 'MIT' }];
+}
+
 describe('EducationCard', () => {
   // NOTE: EducationCard mutates university objects in place (handleChange writes
   // `university[field] = value` on objects shared with the original `data` array),
   // so each test must own a *fresh* data array to avoid cross-test contamination.
-  const makeData = () => [{ graduationYear: 2002, faculty: 'POIT', university: 'MIT' }];
 
   describe('Should render correctly', () => {
     it('if editing mode is disabled', () => {
@@ -40,19 +58,7 @@ describe('EducationCard', () => {
     });
   });
 
-  const openSettings = (user: ReturnType<typeof setupUser>) => user.click(screen.getByRole('img', { name: 'edit' }));
-
   // Fill all three fields of the (single) university in an open dialog.
-  const fillNewUniversity = async (
-    user: ReturnType<typeof setupUser>,
-    { university, faculty, graduationYear }: { university: string; faculty: string; graduationYear: string },
-  ) => {
-    const dialog = screen.getByRole('dialog');
-    const inputs = within(dialog).getAllByRole('textbox') as HTMLInputElement[];
-    await user.type(inputs[0], university);
-    await user.type(inputs[1], faculty);
-    await user.type(inputs[2], graduationYear);
-  };
 
   it('adds a new university, fills it, saves and reflects it on success', async () => {
     const user = setupUser();

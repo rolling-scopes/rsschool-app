@@ -1,3 +1,4 @@
+import type { CourseTaskDetails } from '@client/services/course';
 import { Alert, theme } from 'antd';
 import {
   CourseDto,
@@ -34,7 +35,7 @@ export function SchedulePage() {
   const mobileView = useMedia('(max-width: 768px)');
 
   const [cipher, setCipher] = useState('');
-  const [courseTask, setCourseTask] = useState<null | Record<string, any>>(null);
+  const [courseTask, setCourseTask] = useState<Partial<CourseTaskDetails> | null>(null);
   const [courseEvent, setCourseEvent] = useState<Partial<CourseEvent> | null>(null);
   const [copyModal, setCopyModal] = useState<{ id?: number } | null>(null);
   const [selectedTab, setSelectedTab] = useLocalStorage<string>(LocalStorageKeys.StatusFilter, ALL_TAB_KEY);

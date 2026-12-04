@@ -52,8 +52,8 @@ export class ScoreController {
   public async getScore(@Query() query: ScoreQueryDto, @Param('courseId', ParseIntPipe) courseId: number) {
     const orderBy: OrderField = query.orderBy ?? 'totalScore';
     const orderDirection: OrderDirection = (query.orderDirection?.toUpperCase() as OrderDirection) ?? 'DESC';
-    const page = parseInt(query.current);
-    const limit = parseInt(query.pageSize);
+    const page = Number.parseInt(query.current);
+    const limit = Number.parseInt(query.pageSize);
 
     const score = await this.scoreService.getScore({
       courseId,
@@ -119,7 +119,7 @@ export class ScoreController {
           studentGithubId: item.studentGithubId,
           courseTaskId,
           score: Math.round(Number(item.score)),
-          comment: (item.comment || '').substring(0, 8 * 1024),
+          comment: (item.comment || '').slice(0, 8 * 1024),
           githubPrUrl: item.githubPrUrl || '',
         };
 
@@ -146,8 +146,8 @@ export class ScoreController {
         } else {
           result.push({ status: 'updated', value: undefined });
         }
-      } catch (e) {
-        result.push({ status: 'failed', value: (e as Error).message });
+      } catch (error) {
+        result.push({ status: 'failed', value: (error as Error).message });
       }
     }
 
@@ -177,7 +177,7 @@ export class ScoreController {
     }
     const data = {
       score: Math.round(Number(inputData.score)),
-      comment: (inputData.comment || '').substring(0, 8 * 1024),
+      comment: (inputData.comment || '').slice(0, 8 * 1024),
       githubPrUrl: inputData.githubPrUrl,
     };
 
@@ -208,8 +208,8 @@ export class ScoreController {
           resultLink: `${this.configService.host}/course/student/dashboard?course=${courseTask.course.alias}&statType=completed`,
         },
       });
-    } catch (e) {
-      this.logger.error(`Failed to publish notification ${(e as Error).message}`);
+    } catch (error) {
+      this.logger.error(`Failed to publish notification ${(error as Error).message}`);
     }
   }
 

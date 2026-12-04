@@ -2,7 +2,7 @@ import { ExecutionContext } from '@nestjs/common';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import { StudentId } from './student-id.decorator';
 
-type ParamFactory = (data: unknown, ctx: ExecutionContext) => unknown;
+type ParamFactory = (data: unknown, ctx: ExecutionContext) => number;
 
 // `createParamDecorator` hides its factory; recover it from the route-args metadata
 // it writes when the decorator is applied to a parameter.
@@ -21,7 +21,7 @@ const buildContext = (request: unknown): ExecutionContext =>
     switchToHttp: () => ({
       getRequest: () => request,
     }),
-  }) as unknown as ExecutionContext;
+  }) as ExecutionContext;
 
 describe('StudentId decorator', () => {
   const factory = getParamDecoratorFactory(StudentId);

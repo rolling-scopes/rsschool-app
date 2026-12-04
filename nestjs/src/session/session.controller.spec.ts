@@ -13,14 +13,10 @@ describe('SessionController', () => {
     controller = module.get(SessionController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getSession', () => {
     it('returns the authenticated user from the request', () => {
       const user = { id: 1, githubId: 'johndoe' };
-      const req = { user } as unknown as CurrentRequest;
+      const req = { user } as CurrentRequest;
 
       const result = controller.getSession(req);
 

@@ -16,7 +16,7 @@ export function StatScopeSelector({
   handleStatScope,
   selectedYear,
 }: StatScopeSelectorProps) {
-  const date = selectedYear ? dayjs(String(selectedYear)) : dayjs(new Date());
+  const date = selectedYear ? dayjs(String(selectedYear)) : dayjs();
   return (
     <Flex
       wrap="wrap"

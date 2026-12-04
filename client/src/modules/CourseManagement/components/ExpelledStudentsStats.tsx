@@ -1,8 +1,9 @@
+import get from 'lodash/get';
 import { Table, Typography, Tag, Button, Row } from 'antd';
 import { ColumnsType, ColumnType } from 'antd/es/table';
 import React, { useMemo } from 'react';
 import { PublicSvgIcon } from '@client/shared/components/Icons';
-import { DEFAULT_COURSE_ICONS } from '@client/configs/course-icons';
+import { getCourseIcon } from '@client/configs/course-icons';
 import { dateUtcRenderer } from '@client/shared/components/Table';
 import { useExpelledStats } from '@client/modules/CourseManagement/hooks/useExpelledStats';
 import { ExpelledStatsDto } from '@client/api';
@@ -20,7 +21,7 @@ const getColumns = (handleDelete: (id: string) => void, isDeleting: boolean): Co
     key: 'courseName',
     render: (_text, record) => (
       <div>
-        <PublicSvgIcon size="25px" src={DEFAULT_COURSE_ICONS[record.course.logo]?.active} />
+        <PublicSvgIcon size="25px" src={getCourseIcon(record.course.logo)?.active} />
         <Text strong style={{ marginLeft: 15 }}>
           {record.course.alias}
         </Text>
@@ -46,7 +47,7 @@ const getColumns = (handleDelete: (id: string) => void, isDeleting: boolean): Co
     render: (reasons?: string[]) => (
       <>
         {reasons?.map(reason => (
-          <Tag key={reason}>{reason.replace(/_/g, ' ')}</Tag>
+          <Tag key={reason}>{reason.replaceAll('_', ' ')}</Tag>
         ))}
       </>
     ),
@@ -73,6 +74,59 @@ const getColumns = (handleDelete: (id: string) => void, isDeleting: boolean): Co
   },
 ];
 
+function getSpecialColumnValue(row: ExpelledStatsDto, columnKey: string): string {
+  switch (columnKey) {
+    case 'reasons':
+      return row.reasonForLeaving ? row.reasonForLeaving.map(r => r.replaceAll('_', ' ')).join('; ') : '';
+    case 'date':
+      return row.submittedAt ? new Date(row.submittedAt).toLocaleString() : '';
+    case 'courseName':
+      return row.course ? row.course.alias : '';
+    case 'githubId':
+      return row.user ? row.user.githubId : '';
+    default:
+      return '';
+  }
+}
+
+function getValueFromDataIndex(row: ExpelledStatsDto, dataIndex: unknown): string {
+  if (Array.isArray(dataIndex)) {
+    const current = get(row, dataIndex.map(String));
+
+    return current !== undefined && current !== null ? String(current) : '';
+  }
+
+  if (typeof dataIndex === 'string' || typeof dataIndex === 'number') {
+    const value = row[dataIndex as keyof ExpelledStatsDto];
+    return value !== undefined && value !== null ? String(value) : '';
+  }
+
+  return '';
+}
+
+function escapeCSVValue(value: string): string {
+  if (value.includes(',') || value.includes('"')) {
+    return `"${value.replaceAll('"', '""')}"`;
+  }
+  return value;
+}
+
+function formatRowToCsv(row: ExpelledStatsDto, exportableColumns: ColumnType<ExpelledStatsDto>[]): string {
+  return exportableColumns
+    .map(col => {
+      let value = '';
+
+      if (col.dataIndex) {
+        value = getValueFromDataIndex(row, col.dataIndex);
+      } else if (col.key) {
+        value = getSpecialColumnValue(row, String(col.key));
+      }
+
+      return escapeCSVValue(value);
+    })
+    .join(',');
+}
+
 const ExpelledStudentsStats: React.FC<Props> = ({ courseId }) => {
   const { data, error, loading, isDeleting, handleDelete } = useExpelledStats(courseId);
   const [csvUrl, setCsvUrl] = React.useState<string | null>(null);
@@ -83,64 +137,6 @@ const ExpelledStudentsStats: React.FC<Props> = ({ courseId }) => {
   if (error) {
     return <Typography.Paragraph>Failed to load statistics.</Typography.Paragraph>;
   }
-
-  const escapeCSVValue = (value: string): string => {
-    if (value.includes(',') || value.includes('"')) {
-      return `"${value.replace(/"/g, '""')}"`;
-    }
-    return value;
-  };
-
-  const getValueFromDataIndex = (row: ExpelledStatsDto, dataIndex: unknown): string => {
-    if (Array.isArray(dataIndex)) {
-      let current: unknown = row;
-
-      for (const key of dataIndex) {
-        const keyAsString = String(key);
-        current = current ? (current as Record<string, unknown>)[keyAsString] : undefined;
-      }
-
-      return current !== undefined && current !== null ? String(current) : '';
-    }
-
-    if (typeof dataIndex === 'string' || typeof dataIndex === 'number') {
-      const value = row[dataIndex as keyof ExpelledStatsDto];
-      return value !== undefined && value !== null ? String(value) : '';
-    }
-
-    return '';
-  };
-
-  const getSpecialColumnValue = (row: ExpelledStatsDto, columnKey: string): string => {
-    switch (columnKey) {
-      case 'reasons':
-        return row.reasonForLeaving ? row.reasonForLeaving.map(r => r.replace(/_/g, ' ')).join('; ') : '';
-      case 'date':
-        return row.submittedAt ? new Date(row.submittedAt).toLocaleString() : '';
-      case 'courseName':
-        return row.course ? row.course.alias : '';
-      case 'githubId':
-        return row.user ? row.user.githubId : '';
-      default:
-        return '';
-    }
-  };
-
-  const formatRowToCsv = (row: ExpelledStatsDto, exportableColumns: ColumnType<ExpelledStatsDto>[]): string => {
-    return exportableColumns
-      .map(col => {
-        let value = '';
-
-        if (col.dataIndex) {
-          value = getValueFromDataIndex(row, col.dataIndex);
-        } else if (col.key) {
-          value = getSpecialColumnValue(row, String(col.key));
-        }
-
-        return escapeCSVValue(value);
-      })
-      .join(',');
-  };
 
   const handleExportCsv = () => {
     if (!data || data.length === 0) {

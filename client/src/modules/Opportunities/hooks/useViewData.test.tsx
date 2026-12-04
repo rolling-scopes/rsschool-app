@@ -1,15 +1,16 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { act, renderHook } from '@testing-library/react';
 import { ResumeDtoEnglishLevelEnum, ResumeDto, ResumeDtoMilitaryServiceEnum } from '@client/api';
 import { useViewData } from './useViewData';
 
-const mockResume = {
-  id: 12345,
+const mockResume = fromPartial<ResumeDto>({
+  id: 12_345,
   uuid: '0882dc34-415d-4fa2-919d-37cab831db3a',
   avatarLink: 'https://example.com/avatar.png',
   desiredPosition: 'Senior Cookie Manager',
   email: 'example@gmail.com',
   englishLevel: ResumeDtoEnglishLevelEnum.A2,
-  expires: '1666626604224',
+  expires: 1_666_626_604_224,
   fullTime: true,
   githubUsername: null,
   linkedin: null,
@@ -32,7 +33,7 @@ const mockResume = {
   ],
   courses: [],
   feedbacks: [],
-} as unknown as ResumeDto;
+});
 
 describe('useViewData', () => {
   test('should split data if provided', async () => {

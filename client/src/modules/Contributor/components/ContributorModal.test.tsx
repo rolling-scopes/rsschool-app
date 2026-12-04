@@ -13,13 +13,17 @@ const { getContributor, createContributor, updateContributor, searchUsers } = vi
   searchUsers: vi.fn(),
 }));
 
+function MockUsersApi() {
+  return { searchUsers };
+}
+
+function MockContributorsApi() {
+  return { getContributor, createContributor, updateContributor };
+}
+
 vi.mock('@client/api', () => ({
-  ContributorsApi: function ContributorsApi() {
-    return { getContributor, createContributor, updateContributor };
-  },
-  UsersApi: function UsersApi() {
-    return { searchUsers };
-  },
+  ContributorsApi: MockContributorsApi,
+  UsersApi: MockUsersApi,
 }));
 
 // Stub remote-search UserSearch with a control bound to the form field (user.id).

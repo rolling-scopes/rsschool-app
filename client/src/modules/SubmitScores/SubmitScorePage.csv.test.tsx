@@ -32,10 +32,12 @@ const { getCourseTasks } = vi.hoisted(() => ({
   }),
 }));
 
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
 vi.mock('@client/api', () => ({
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 const { showError } = vi.hoisted(() => ({ showError: vi.fn() }));
@@ -45,10 +47,12 @@ vi.mock('@client/hooks', () => ({
 
 const { postMultipleScores } = vi.hoisted(() => ({ postMultipleScores: vi.fn() }));
 
+function MockCourseService() {
+  return { postMultipleScores, searchStudents: vi.fn().mockResolvedValue([]) };
+}
+
 vi.mock('@client/services/course', () => ({
-  CourseService: function CourseService() {
-    return { postMultipleScores, searchStudents: vi.fn().mockResolvedValue([]) };
-  },
+  CourseService: MockCourseService,
 }));
 
 vi.mock('@client/shared/components/StudentSearch', () => ({
@@ -71,34 +75,42 @@ vi.mock('@client/shared/components/PageLayout', () => ({
 // (real) FileReader stub can read it back. We render the current fileList length for assertions.
 const uploadTextByUid = new Map<string, string>();
 
+function MockUpload(props: UploadProps & { children?: ReactNode }) {
+  const { fileList = [], onChange, children } = props;
+  return (
+    <div data-testid="upload">
+      <span data-testid="upload-count">{fileList.length}</span>
+      <button
+        type="button"
+        onClick={() => {
+          // Pull the text registered by the test via the global queue.
+          const next = (globalThis as { __nextUpload?: { uid: string; text: string }[] }).__nextUpload ?? [];
+          next.forEach(({ uid, text }) => uploadTextByUid.set(uid, text));
+          const newFileList = next.map(({ uid, text }) => ({
+            uid,
+            name: `${uid}.csv`,
+            originFileObj: Object.assign(new File([text], `${uid}.csv`), {
+              uid,
+              __uid: uid,
+              lastModifiedDate: new Date(),
+            }),
+          }));
+          const file = newFileList[0];
+          if (file) {
+            onChange?.({ file, fileList: newFileList });
+          }
+        }}
+      >
+        mock-select
+      </button>
+      {children}
+    </div>
+  );
+}
+
 vi.mock('antd', async () => {
   const antd = await vi.importActual<typeof import('antd')>('antd');
-  const MockUpload = (props: UploadProps & { children?: ReactNode }) => {
-    const { fileList = [], onChange, children } = props;
-    return (
-      <div data-testid="upload">
-        <span data-testid="upload-count">{fileList.length}</span>
-        <button
-          type="button"
-          onClick={() => {
-            // Pull the text registered by the test via the global queue.
-            const next =
-              (globalThis as unknown as { __nextUpload?: { uid: string; text: string }[] }).__nextUpload ?? [];
-            next.forEach(({ uid, text }) => uploadTextByUid.set(uid, text));
-            const newFileList = next.map(({ uid }) => ({
-              uid,
-              name: `${uid}.csv`,
-              originFileObj: { __uid: uid } as unknown as File,
-            }));
-            onChange?.({ fileList: newFileList } as Parameters<NonNullable<UploadProps['onChange']>>[0]);
-          }}
-        >
-          mock-select
-        </button>
-        {children}
-      </div>
-    );
-  };
+
   return { ...antd, Upload: MockUpload };
 });
 
@@ -120,7 +132,7 @@ class MockFileReader {
 }
 
 function queueUpload(files: { uid: string; text: string }[]) {
-  (globalThis as unknown as { __nextUpload?: { uid: string; text: string }[] }).__nextUpload = files;
+  (globalThis as { __nextUpload?: { uid: string; text: string }[] }).__nextUpload = files;
 }
 
 // --- Tests -----------------------------------------------------------------
@@ -131,11 +143,11 @@ describe('<SubmitScorePage /> CSV upload flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     uploadTextByUid.clear();
-    (globalThis as unknown as { FileReader: unknown }).FileReader = MockFileReader;
+    (globalThis as { FileReader: unknown }).FileReader = MockFileReader;
   });
 
   afterEach(() => {
-    (globalThis as unknown as { FileReader: unknown }).FileReader = OriginalFileReader;
+    (globalThis as { FileReader: unknown }).FileReader = OriginalFileReader;
   });
 
   it('registers chosen files in the Upload fileList', async () => {

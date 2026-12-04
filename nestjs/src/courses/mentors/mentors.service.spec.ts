@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -36,7 +37,7 @@ function createQueryBuilderMock(terminal: { method: string; value: unknown }) {
 }
 
 // A fully-populated mentor entity as loaded with the user/students/stageInterviews relations.
-const mockMentor = {
+const mockMentor = Object.assign(new Mentor(), {
   id: 7,
   isExpelled: false,
   maxStudentsLimit: 5,
@@ -54,7 +55,7 @@ const mockMentor = {
     { id: 3, isExpelled: false, isFailed: true },
   ],
   stageInterviews: [{ id: 10 }, { id: 11 }],
-} as Partial<Mentor> as Mentor;
+});
 
 describe('MentorsService', () => {
   let service: MentorsService;
@@ -93,10 +94,6 @@ describe('MentorsService', () => {
     taskCheckerRepository = module.get(getRepositoryToken(TaskChecker));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('convertMentorToMentorBasic', () => {
     it('maps user + active students (excludes expelled and failed)', () => {
       const result = MentorsService.convertMentorToMentorBasic(mockMentor);
@@ -113,10 +110,9 @@ describe('MentorsService', () => {
     });
 
     it('marks expelled mentor as inactive', () => {
-      const result = MentorsService.convertMentorToMentorBasic({
-        ...mockMentor,
-        isExpelled: true,
-      } as Mentor);
+      const result = MentorsService.convertMentorToMentorBasic(
+        Object.assign(clone(mockMentor), { isExpelled: true }) as Mentor,
+      );
 
       expect(result.isActive).toBe(false);
     });
@@ -161,7 +157,7 @@ describe('MentorsService', () => {
         isExpelled: false,
         maxStudentsLimit: 2,
         user: { githubId: 'x', firstName: 'A', lastName: 'B', cityName: null, countryName: null },
-      } as Partial<Mentor> as Mentor);
+      } as Mentor);
 
       expect(result).toMatchObject({
         studentsPreference: PreferredStudentsLocation.ANY,

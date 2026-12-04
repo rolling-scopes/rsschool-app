@@ -3,17 +3,17 @@ import { render, screen } from '@testing-library/react';
 import { message, notification } from 'antd';
 import { MessageContext, MessageProvider } from './MessageProvider';
 
-describe('MessageProvider', () => {
-  function Consumer() {
-    const ctx = useContext(MessageContext);
-    return (
-      <div>
-        <span data-testid="has-message">{String(typeof ctx.message?.success === 'function')}</span>
-        <span data-testid="has-notification">{String(typeof ctx.notification?.success === 'function')}</span>
-      </div>
-    );
-  }
+function Consumer() {
+  const ctx = useContext(MessageContext);
+  return (
+    <div>
+      <span data-testid="has-message">{String(typeof ctx.message?.success === 'function')}</span>
+      <span data-testid="has-notification">{String(typeof ctx.notification?.success === 'function')}</span>
+    </div>
+  );
+}
 
+describe('MessageProvider', () => {
   it('provides hook instances and renders children', () => {
     const spyMessage = vi.spyOn(message, 'useMessage');
     const spyNotification = vi.spyOn(notification, 'useNotification');

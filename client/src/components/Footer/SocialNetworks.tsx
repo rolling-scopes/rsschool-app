@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { Row, Col, Space } from 'antd';
 import YoutubeFilled from '@ant-design/icons/YoutubeFilled';
 import GithubFilled from '@ant-design/icons/GithubFilled';

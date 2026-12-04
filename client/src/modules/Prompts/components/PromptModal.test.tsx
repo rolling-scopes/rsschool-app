@@ -11,13 +11,15 @@ const { createPrompt, updatePrompt } = vi.hoisted(() => ({
   updatePrompt: vi.fn(),
 }));
 
+function MockPromptsApi() {
+  return { createPrompt, updatePrompt };
+}
+
 vi.mock('@client/api', () => ({
-  PromptsApi: function PromptsApi() {
-    return { createPrompt, updatePrompt };
-  },
+  PromptsApi: MockPromptsApi,
 }));
 
-const editPrompt = { id: 4, type: 'summary', temperature: 0.7, text: 'Existing text' } as unknown as PromptDto;
+const editPrompt = { id: 4, type: 'summary', temperature: 0.7, text: 'Existing text' } as PromptDto;
 
 function makeProps(overrides: Partial<Parameters<typeof PromptModal>[0]> = {}) {
   return {

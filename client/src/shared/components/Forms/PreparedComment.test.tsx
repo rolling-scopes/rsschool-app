@@ -12,7 +12,7 @@ vi.mock('antd', () => ({
 }));
 
 describe('PreparedComment', () => {
-  it('renders plain, markdown, empty, and undefined initial text', () => {
+  it('renders plain and markdown comments and treats missing comments as empty', () => {
     render(
       <>
         <section data-testid="plain">
@@ -25,7 +25,10 @@ describe('PreparedComment', () => {
           <PreparedComment text="" />
         </section>
         <section data-testid="undefined">
-          <PreparedComment text={undefined as unknown as string} />
+          <PreparedComment text={undefined} />
+        </section>
+        <section data-testid="missing">
+          <PreparedComment text={null} />
         </section>
       </>,
     );
@@ -43,5 +46,6 @@ describe('PreparedComment', () => {
 
     expect(within(screen.getByTestId('empty')).queryByTestId('markdown')).not.toBeInTheDocument();
     expect(within(screen.getByTestId('undefined')).queryByTestId('markdown')).not.toBeInTheDocument();
+    expect(screen.getByTestId('missing')).toHaveTextContent(/^$/);
   });
 });

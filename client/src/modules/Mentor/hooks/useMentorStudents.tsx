@@ -1,30 +1,28 @@
 import { message } from 'antd';
-import { MentorsApi, MentorStudentDto } from '@client/api';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { MentorsApi } from '@client/api';
+import { useRequest } from 'ahooks';
+import { useCallback } from 'react';
+
+const service = new MentorsApi();
 
 export function useMentorStudents(mentorId: number | null) {
-  const service = useMemo(() => new MentorsApi(), []);
-
-  const [students, setStudents] = useState<MentorStudentDto[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const fetchStudents = useCallback(async () => {
-    if (mentorId) {
-      setLoading(true);
-      try {
-        const { data = [] } = await service.getMentorStudents(mentorId);
-        setStudents(data);
-      } catch {
-        message.error('Failed to fetch students');
-      } finally {
-        setLoading(false);
+  const {
+    data: students = [],
+    loading,
+    refreshAsync,
+  } = useRequest(
+    async () => {
+      if (!mentorId) {
+        return [];
       }
-    }
-  }, [mentorId, service]);
-
-  useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
-
-  return { students, loading, reload: fetchStudents };
+      const { data } = await service.getMentorStudents(mentorId);
+      return data ?? [];
+    },
+    { ready: !!mentorId, refreshDeps: [mentorId], onError: () => message.error('Failed to fetch students') },
+  );
+  const reload = useCallback(async () => {
+    // onError already reports the failure. Callers may have saved feedback successfully.
+    await refreshAsync().catch(() => undefined);
+  }, [refreshAsync]);
+  return { students, loading, reload };
 }

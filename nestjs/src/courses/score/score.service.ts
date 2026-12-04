@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Repository, DataSource } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import * as _ from 'lodash';
+import { values, groupBy, first, orderBy } from 'lodash';
 
 import { Student } from '@entities/student';
 import { CourseTask } from '@entities/courseTask';
@@ -26,10 +26,10 @@ const defaultFilter: Partial<ScoreQueryDto> = {
   cityName: '',
 };
 
-const defaultOrder: { field: OrderField; direction: OrderDirection } = {
+const defaultOrder = {
   field: 'rank',
   direction: 'asc',
-};
+} satisfies { field: OrderField; direction: OrderDirection };
 
 @Injectable()
 export class ScoreService {
@@ -145,8 +145,8 @@ export class ScoreService {
       const resumeUuid = student.user.resume?.find(r => r.userId === user.id)?.uuid;
       const cvLink = resumeUuid ? `${this.configService.host}/cv/${resumeUuid}` : '';
 
-      const interviews = _.values(_.groupBy(student.taskInterviewResults ?? [], 'courseTaskId'))
-        .map(arr => _.first(_.orderBy(arr, 'updatedDate', 'desc'))!)
+      const interviews = values(groupBy(student.taskInterviewResults ?? [], 'courseTaskId'))
+        .map(arr => first(orderBy(arr, 'updatedDate', 'desc'))!)
         .map(({ courseTaskId, score = 0 }) => ({ courseTaskId, score }));
 
       let taskResults =
@@ -157,7 +157,7 @@ export class ScoreService {
 
       // we have a case when technical screening score are set as task result.
       taskResults = taskResults.concat(
-        preScreningInterviews.filter(i => !taskResults.find(tr => tr.courseTaskId === i.courseTaskId)),
+        preScreningInterviews.filter(i => !taskResults.some(tr => tr.courseTaskId === i.courseTaskId)),
       );
 
       const mentorUser = student.mentor?.user;
@@ -379,8 +379,8 @@ export class ScoreService {
       : undefined;
 
     const user = student.user;
-    const interviews = _.values(_.groupBy(student.taskInterviewResults ?? [], 'courseTaskId'))
-      .map(arr => _.orderBy(arr, 'updatedDate', 'desc')[0]!)
+    const interviews = values(groupBy(student.taskInterviewResults ?? [], 'courseTaskId'))
+      .map(arr => orderBy(arr, 'updatedDate', 'desc')[0]!)
       .map(({ courseTaskId, score = 0 }) => ({ courseTaskId, score }));
 
     const taskResults =
@@ -392,7 +392,7 @@ export class ScoreService {
     // we have a case when technical screening score are set as task result.
     if (
       preScreeningInterviewWithScore &&
-      !taskResults.find(tr => tr.courseTaskId === preScreeningInterviewWithScore.courseTaskId)
+      !taskResults.some(tr => tr.courseTaskId === preScreeningInterviewWithScore.courseTaskId)
     ) {
       taskResults.push(preScreeningInterviewWithScore);
     }

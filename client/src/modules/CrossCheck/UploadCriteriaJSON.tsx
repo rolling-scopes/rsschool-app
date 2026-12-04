@@ -20,10 +20,10 @@ export type CriteriaJSONType = {
 export const UploadCriteriaJSON = ({ onLoad }: IUploadCriteriaJSON) => {
   const { message } = useMessage();
 
-  const handleChange = (info: UploadChangeParam<UploadFile<any>>) => {
+  const handleChange = (info: UploadChangeParam<UploadFile<unknown>>) => {
     if (info.file.status === 'done') {
       const fileReader = new FileReader();
-      fileReader.readAsText(info.file.originFileObj as Blob, 'UTF-8');
+      fileReader.readAsText(info.file.originFileObj as Blob, 'utf8');
       fileReader.onload = (e: Event) => {
         const target = e.target as Element & { result: string };
         const { criteria } = JSON.parse(target.result) as { criteria: CriteriaDto[] };

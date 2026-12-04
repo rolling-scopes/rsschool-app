@@ -43,11 +43,11 @@ export class UsersService {
           const user = await this.userRepository.save(item);
           result.push({ status: 'created', value: `GithubId: ${item.githubId}, UserId: ${user.id}` });
         } else {
-          const user = await this.userRepository.save({ ...entity, ...item });
+          const user = await this.userRepository.save(Object.assign(entity, item));
           result.push({ status: 'updated', value: `GithubId: ${item.githubId}, UserId: ${user.id}` });
         }
-      } catch (e) {
-        result.push({ status: 'failed', value: `GithubId: ${item.githubId}. Error: ${(e as Error).message}` });
+      } catch (error) {
+        result.push({ status: 'failed', value: `GithubId: ${item.githubId}. Error: ${(error as Error).message}` });
       }
     }
 

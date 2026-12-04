@@ -1,3 +1,4 @@
+import type { TaskAttributes } from '@entities/task-attributes';
 import { Task, TaskType } from '@entities/task';
 import { ApiProperty } from '@nestjs/swagger';
 import { uniqBy } from 'lodash';
@@ -75,7 +76,7 @@ export class TaskDto {
   public skills: string[];
 
   @ApiProperty()
-  public attributes: Record<string, unknown>;
+  public attributes: TaskAttributes;
 
   @ApiProperty({ type: [UsedCourseDto] })
   public courses: UsedCourseDto[];

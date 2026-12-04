@@ -5,7 +5,7 @@ import { GithubAvatar } from '@client/shared/components/GithubAvatar';
 import Link from 'next/link';
 import HeroesCountBadge from './HeroesCountBadge';
 import useWindowDimensions from '@client/shared/hooks/useWindowDimensions';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import type { LayoutType } from './HeroesRadarTab';
 import { getTableWidth } from '@client/modules/Score/components/ScoreTable';
 import heroesBadges from '@client/configs/heroes-badges';
@@ -29,7 +29,7 @@ const initColumns: ColumnType<HeroRadarDto>[] = [
     width: 50,
     defaultSortOrder: 'ascend',
     sorter: (a, b) => a.rank - b.rank,
-    render: (value: number) => (value >= 999999 ? 'New' : value),
+    render: (value: number) => (value >= 999_999 ? 'New' : value),
   },
   {
     title: 'GitHub',
@@ -85,30 +85,14 @@ const initColumns: ColumnType<HeroRadarDto>[] = [
 
 function HeroesRadarTable({ heroes, onChange, setFormLayout }: HeroesRadarTableProps) {
   const { width } = useWindowDimensions();
-  const [fixedColumn, setFixedColumn] = useState<boolean>(true);
-  const [columns, setColumns] = useState(initColumns);
+  const compact = width < XS_BREAKPOINT_IN_PX;
+  const columns = initColumns.map(column =>
+    column.key === 'githubId' ? { ...column, fixed: compact ? (false as const) : ('left' as const) } : column,
+  );
 
   useEffect(() => {
-    if (width < XS_BREAKPOINT_IN_PX) {
-      setFixedColumn(false);
-      setFormLayout('vertical');
-      return;
-    }
-
-    setFixedColumn(true);
-    setFormLayout('inline');
-  }, [width]);
-
-  useEffect(() => {
-    setColumns(prevColumns => {
-      const githubColumn = prevColumns.find(el => el.key === 'githubId');
-      if (githubColumn) {
-        githubColumn.fixed = fixedColumn ? 'left' : false;
-      }
-
-      return prevColumns;
-    });
-  }, [fixedColumn]);
+    setFormLayout(compact ? 'vertical' : 'inline');
+  }, [compact, setFormLayout]);
 
   return (
     <Table

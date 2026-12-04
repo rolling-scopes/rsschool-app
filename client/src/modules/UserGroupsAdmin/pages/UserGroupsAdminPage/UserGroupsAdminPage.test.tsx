@@ -46,17 +46,21 @@ const { getUserGroups, createUserGroup, updateUserGroup, deleteUserGroup } = vi.
   deleteUserGroup: vi.fn(),
 }));
 
+function MockUserGroupApi() {
+  return { getUserGroups, createUserGroup, updateUserGroup, deleteUserGroup };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  UserGroupApi: function UserGroupApi() {
-    return { getUserGroups, createUserGroup, updateUserGroup, deleteUserGroup };
-  },
+  UserGroupApi: MockUserGroupApi,
 }));
 
+function MockUserService() {
+  return { searchUser: vi.fn().mockResolvedValue([]) };
+}
+
 vi.mock('@client/services/user', () => ({
-  UserService: function UserService() {
-    return { searchUser: vi.fn().mockResolvedValue([]) };
-  },
+  UserService: MockUserService,
 }));
 
 const groups = [
@@ -66,7 +70,7 @@ const groups = [
     users: [{ id: 11, githubId: 'gh-a', name: 'Alice' }],
     roles: ['manager'],
   },
-] as unknown as UserGroupDto[];
+] as UserGroupDto[];
 
 function getGroupRow(name: string) {
   // eslint-disable-next-line testing-library/no-node-access -- Avoid computing accessible names for every table row.

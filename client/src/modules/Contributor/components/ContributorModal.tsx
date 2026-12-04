@@ -15,6 +15,11 @@ type FormData = {
   description: string;
 };
 
+async function loadUsers(searchText: string) {
+  const { data } = await usersApi.searchUsers(searchText);
+  return data;
+}
+
 export function ContributorModal(props: Props) {
   const [form] = Form.useForm<FormData>();
 
@@ -42,11 +47,6 @@ export function ContributorModal(props: Props) {
     } catch {
       message.error('Something went wrong. Please try again later.');
     }
-  };
-
-  const loadUsers = async (searchText: string) => {
-    const { data } = await usersApi.searchUsers(searchText);
-    return data;
   };
 
   const user = initial.data?.user

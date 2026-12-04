@@ -1,3 +1,6 @@
+import type { PartialDeep } from 'type-fest';
+import type { AuthUser } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TaskSolutionsController } from './task-solutions.controller';
@@ -13,7 +16,7 @@ const mockTaskSolutionsService = {
   saveTaskSolution: vi.fn(),
 };
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('TaskSolutionsController', () => {
   let controller: TaskSolutionsController;
