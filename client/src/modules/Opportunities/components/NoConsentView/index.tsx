@@ -84,7 +84,7 @@ export const NoConsentView = (props: Props) => {
       {isOwner ? (
         <Result
           icon={<span></span>}
-          title={<Title>You don't have a CV yet.</Title>}
+          title={<Title>You don&apos;t have a CV yet.</Title>}
           subTitle={
             <Text style={{ fontSize: '24px' }}>You can create a public CV that can be shared with employers.</Text>
           }

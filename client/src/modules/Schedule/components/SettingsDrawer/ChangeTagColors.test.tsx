@@ -9,15 +9,19 @@ import { TAG_NAME_MAP } from '../../constants';
 // antd ColorPicker mounts a full color popover (canvas/sliders) that is heavy and
 // awkward to drive in jsdom. Replace it with a minimal controlled input that emits
 // a Color-like object exposing toHexString() — exactly what ChangeTagColors consumes.
-vi.mock('antd', async () => {
-  const actual = await vi.importActual<typeof import('antd')>('antd');
-  const ColorPicker = (props: { defaultValue?: string; onChange?: (color: { toHexString: () => string }) => void }) => (
+function ColorPicker(props: { defaultValue?: string; onChange?: (color: { toHexString: () => string }) => void }) {
+  return (
     <input
       data-testid="color-picker"
       defaultValue={props.defaultValue}
       onChange={e => props.onChange?.({ toHexString: () => e.target.value })}
     />
   );
+}
+
+vi.mock('antd', async () => {
+  const actual = await vi.importActual<typeof import('antd')>('antd');
+
   return { ...actual, ColorPicker };
 });
 

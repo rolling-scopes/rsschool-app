@@ -1,7 +1,9 @@
 import { screen, render, fireEvent } from '@testing-library/react';
 import { Notification } from '.';
 import { INFO_MESSAGE } from '@client/modules/Mentor/constants';
-import * as ReactUse from 'react-use';
+import { useLocalStorage } from 'react-use';
+
+vi.mock('react-use', { spy: true });
 
 describe('Notification', () => {
   it('should render alert', () => {
@@ -11,7 +13,7 @@ describe('Notification', () => {
   });
 
   it('should not render alert when it was hide previously', () => {
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValueOnce([false, vi.fn(), vi.fn()]);
+    vi.mocked(useLocalStorage).mockReturnValueOnce([false, vi.fn(), vi.fn()]);
     render(<Notification />);
 
     expect(screen.queryByText(INFO_MESSAGE)).not.toBeInTheDocument();
@@ -19,7 +21,7 @@ describe('Notification', () => {
 
   it('should hide alert when close icon was clicked', () => {
     const setIsShowMock = vi.fn();
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValueOnce([true, setIsShowMock, vi.fn()]);
+    vi.mocked(useLocalStorage).mockReturnValueOnce([true, setIsShowMock, vi.fn()]);
     render(<Notification />);
 
     const closeIcon = screen.getByRole('img', { name: 'close' });

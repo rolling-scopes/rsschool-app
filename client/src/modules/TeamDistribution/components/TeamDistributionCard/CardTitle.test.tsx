@@ -7,7 +7,7 @@ const distribution = {
   startDate: '2023-01-24T00:00:00.000Z',
   endDate: '2023-01-31T23:59:00.000Z',
   strictTeamSize: 3,
-  minTotalScore: 100500,
+  minTotalScore: 100_500,
   registrationStatus: TeamDistributionDtoRegistrationStatusEnum.Available,
 } as TeamDistributionDto;
 

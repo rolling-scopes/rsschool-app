@@ -45,7 +45,7 @@ describe('getStudentCoreJSInterviews', () => {
           },
         ],
       },
-    ] as unknown as StudentStats[];
+    ] as StudentStats[];
 
     const result = getStudentCoreJSInterviews(stats);
 
@@ -76,7 +76,7 @@ describe('getStudentCoreJSInterviews', () => {
         locationName: 'Loc',
         tasks: [{ score: 1, comment: '', name: 'task', interviewDate: '2023-01-01' }],
       },
-    ] as unknown as StudentStats[];
+    ] as StudentStats[];
 
     const result = getStudentCoreJSInterviews(stats);
 

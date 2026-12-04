@@ -88,7 +88,7 @@ describe('AutoTests page', () => {
       ...task(1, 'Available Task', CourseTaskStatus.Available),
       verifications: [{ score: 90 }],
       publicAttributes: { maxAttemptsNumber: 2, tresholdPercentage: 80 },
-    } as unknown as CourseTaskVerifications;
+    } as CourseTaskVerifications;
     useCourseTaskVerifications.mockReturnValue({ tasks: [passedTask], markTaskAsDone });
     render(<AutoTests />);
 

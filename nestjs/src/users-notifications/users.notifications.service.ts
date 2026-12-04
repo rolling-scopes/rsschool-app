@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Notification, NotificationType } from '@entities/notification';
 import { NotificationUserSettings } from '@entities/notificationUserSettings';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -59,7 +60,7 @@ export class UserNotificationsService {
           notificationId: notification.notificationId,
           channelId: notification.channelId,
           enabled: notification.enabled,
-          userId: userId,
+          userId,
         })),
       )
       .orUpdate(['enabled'], ['channelId', 'userId', 'notificationId'])
@@ -68,7 +69,9 @@ export class UserNotificationsService {
 
   public getUserConnection(info: NotificationConnectionExistsDto) {
     const { channelId, externalId, userId } = info;
-    if (!userId && !externalId) return;
+    if (!userId && !externalId) {
+      return;
+    }
     const config = externalId ? { externalId } : { userId };
     return this.notificationUserConnectionRepository.findOne({
       where: {
@@ -139,11 +142,7 @@ export class UserNotificationsService {
             channelId !== 'discord' ? userSettings.get(channelId) !== false : userSettings.get(channelId) === true;
           const enabled = connectionMap.get(channelId)?.enabled && settingEnabled;
 
-          return {
-            ...channel,
-            enabled,
-            externalId,
-          };
+          return Object.assign(new NotificationChannelSettings(), channel, { enabled, externalId });
         })
         .filter(channel => !!channel.externalId && channel.enabled) ?? []
     );
@@ -170,12 +169,7 @@ export class UserNotificationsService {
           const { channelId, connection } = channel;
           const { externalId, enabled } = connection;
 
-          return {
-            ...channel,
-            // we have to account on the flag for other channels, email can be send with no constrains
-            enabled: enabled || channelId === 'email',
-            externalId,
-          };
+          return Object.assign(clone(channel), { enabled: enabled || channelId === 'email', externalId });
         })
         .filter(channel => !!channel.externalId && channel.enabled) ?? []
     );
@@ -187,15 +181,19 @@ export class UserNotificationsService {
   public async sendEventNotification(notificationDto: SendUserNotificationDto) {
     const { userId, data, notificationId, expireDate } = notificationDto;
     const notification = await this.notificationsService.getNotification(notificationId);
-    if (!notification || !notification.enabled) return;
+    if (!notification || !notification.enabled) {
+      return;
+    }
 
-    const channels = await (notification.type == NotificationType.event
+    const channels = await (notification.type === NotificationType.event
       ? this.getUserNotificationSettings(userId, notificationId)
       : this.getUserConnectionsSettings(userId, notificationId));
 
     const channelMap = new Map<NotificationChannelId, NotificationData>();
     channels.forEach(channel => {
-      if (channel.channelId === 'discord') return;
+      if (channel.channelId === 'discord') {
+        return;
+      }
       const message = this.notificationsService.buildChannelMessage(channel, data);
       if (message) {
         const { channelId, template, to } = message;
@@ -203,7 +201,9 @@ export class UserNotificationsService {
       }
     });
 
-    if (channelMap.size === 0) return;
+    if (channelMap.size === 0) {
+      return;
+    }
 
     await this.notificationsService.publishNotification({
       notificationId,
@@ -221,9 +221,13 @@ export class UserNotificationsService {
       this.getUserConnections(userId),
     ]);
     const email = user.contactsEmail;
-    if (!email) return;
+    if (!email) {
+      return;
+    }
 
-    if (connections.find(connection => connection.channelId === 'email' && connection.enabled)) return;
+    if (connections.some(connection => connection.channelId === 'email' && connection.enabled)) {
+      return;
+    }
 
     if (checkTimeLimit && lastLink && differenceInMilliseconds(new Date(), lastLink.createdDate) < 1000 * 60) {
       throw new BadRequestException('Link was just sent. Please try later');

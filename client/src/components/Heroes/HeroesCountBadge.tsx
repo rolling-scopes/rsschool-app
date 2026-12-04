@@ -1,4 +1,4 @@
-import heroesBadges from '@client/configs/heroes-badges';
+import { getHeroBadge } from '@client/configs/heroes-badges';
 import { Avatar, Badge, Tooltip } from 'antd';
 import { HeroesRadarBadgeDto } from '@client/api';
 import dayjs from 'dayjs';
@@ -15,7 +15,7 @@ function HeroesCountBadge({ badge: { badgeId, count = 0, comment, date } }: Hero
         <Tooltip
           title={
             <>
-              {heroesBadges[badgeId]?.name ?? ''}
+              {getHeroBadge(badgeId)?.name ?? ''}
               {comment && date && (
                 <>
                   <br />
@@ -27,7 +27,7 @@ function HeroesCountBadge({ badge: { badgeId, count = 0, comment, date } }: Hero
             </>
           }
         >
-          <Avatar src={`/static/svg/badges/${heroesBadges[badgeId]?.url ?? ''}`} alt={`${badgeId} badge`} size={48} />
+          <Avatar src={`/static/svg/badges/${getHeroBadge(badgeId)?.url ?? ''}`} alt={`${badgeId} badge`} size={48} />
         </Tooltip>
       </Badge>
     </div>

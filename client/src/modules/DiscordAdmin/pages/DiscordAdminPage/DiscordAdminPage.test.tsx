@@ -31,10 +31,12 @@ const { getDiscordServers, createDiscordServer, updateDiscordServer, deleteDisco
   deleteDiscordServer: vi.fn(),
 }));
 
+function MockDiscordServersApi() {
+  return { getDiscordServers, createDiscordServer, updateDiscordServer, deleteDiscordServer };
+}
+
 vi.mock('@client/api', () => ({
-  DiscordServersApi: function DiscordServersApi() {
-    return { getDiscordServers, createDiscordServer, updateDiscordServer, deleteDiscordServer };
-  },
+  DiscordServersApi: MockDiscordServersApi,
 }));
 
 const servers: DiscordServerDto[] = [

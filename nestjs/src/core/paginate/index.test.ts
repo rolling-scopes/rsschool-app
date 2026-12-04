@@ -1,12 +1,13 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { paginate } from './index';
 import { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 const createMockQueryBuilder = (items: ObjectLiteral[], total: number) => {
-  const mockQueryBuilder = {
+  const mockQueryBuilder = fromPartial<SelectQueryBuilder<ObjectLiteral>>({
     take: vi.fn().mockReturnThis(),
     skip: vi.fn().mockReturnThis(),
     getManyAndCount: vi.fn().mockResolvedValue([items, total]),
-  } as unknown as SelectQueryBuilder<ObjectLiteral>;
+  });
 
   return mockQueryBuilder;
 };

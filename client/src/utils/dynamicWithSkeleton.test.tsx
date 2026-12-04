@@ -3,13 +3,14 @@ import { Skeleton } from 'antd';
 import dynamic from 'next/dynamic';
 import { dynamicWithSkeleton } from './dynamicWithSkeleton';
 
+function Stub() {
+  return <div data-testid="dynamic-stub" />;
+}
+
 vi.mock('next/dynamic', () => ({
   default: vi.fn((importFn, options) => {
-    const Stub = () => <div data-testid="dynamic-stub" />;
     // expose what dynamic was called with for assertions
-    (Stub as unknown as { __importFn: unknown }).__importFn = importFn;
-    (Stub as unknown as { __options: unknown }).__options = options;
-    return Stub;
+    return Object.assign(Stub, { __importFn: importFn, __options: options });
   }),
 }));
 

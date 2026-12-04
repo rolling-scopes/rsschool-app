@@ -126,14 +126,18 @@ const paginationList = defineComponent({
 
     goNext() {
       if (!this.bottom) {
-        if (this.currPageNumber < this.pagesCount) this.currPageNumber += 1;
+        if (this.currPageNumber < this.pagesCount) {
+          this.currPageNumber += 1;
+        }
         this.getPage();
       }
     },
 
     goPrev() {
       if (!this.top) {
-        if (this.currPageNumber > 1) this.currPageNumber -= 1;
+        if (this.currPageNumber > 1) {
+          this.currPageNumber -= 1;
+        }
         this.getPage();
       }
     },

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useRequest } from 'ahooks';
 import { Col, Empty, Flex, Row, Segmented, Space, Spin, Typography } from 'antd';
 import { TrophyOutlined } from '@ant-design/icons';
-import { TopMentorDto } from '@client/api';
+
 import { MentorCard } from '../components/MentorCard/MentorCard';
 import { MentorsHallOfFameService } from '../services/mentors-hall-of-fame.service';
 
@@ -12,28 +13,15 @@ const service = new MentorsHallOfFameService();
 type TimePeriod = 'lastYear' | 'allTime';
 
 export function MentorsHallOfFamePage() {
-  const [mentors, setMentors] = useState<TopMentorDto[]>([]);
-  const [loading, setLoading] = useState(true);
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('lastYear');
 
   const allTime = timePeriod === 'allTime';
 
-  const fetchMentors = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await service.getTopMentors(allTime);
-      setMentors(data);
-    } catch (error) {
-      console.error('Failed to fetch top mentors:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [allTime]);
-
-  useEffect(() => {
-    fetchMentors();
-  }, [fetchMentors]);
-
+  const {
+    data: mentors = [],
+    loading,
+    error,
+  } = useRequest(() => service.getTopMentors(allTime), { refreshDeps: [allTime] });
   const description = allTime
     ? 'Celebrating our top mentors who guided the most students to receive certificates'
     : 'Celebrating our top mentors who guided the most students to receive certificates in the last year';
@@ -64,6 +52,8 @@ export function MentorsHallOfFamePage() {
             <Spin size="large" />
             <Paragraph type="secondary">Loading top mentors...</Paragraph>
           </Flex>
+        ) : error ? (
+          <Empty description="Failed to load top mentors" />
         ) : mentors.length === 0 ? (
           <Empty description="No mentors found" />
         ) : (

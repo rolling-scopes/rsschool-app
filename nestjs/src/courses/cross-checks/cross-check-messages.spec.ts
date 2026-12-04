@@ -16,7 +16,7 @@ describe('CourseCrossCheckService.saveMessage / updateMessage', () => {
   const mockGetOne = vi.fn();
 
   function createService() {
-    const qb: any = { where: vi.fn(), getOne: mockGetOne };
+    const qb = { where: vi.fn(), getOne: mockGetOne };
     qb.where.mockReturnValue(qb);
     return new CourseCrossCheckService(
       {} as never,

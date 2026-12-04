@@ -34,6 +34,6 @@ export async function paginate<T extends ObjectLiteral>(
 
   return {
     items,
-    meta: { itemCount: items.length, total: total, current: page, pageSize: limit, totalPages },
+    meta: { itemCount: items.length, total, current: page, pageSize: limit, totalPages },
   };
 }

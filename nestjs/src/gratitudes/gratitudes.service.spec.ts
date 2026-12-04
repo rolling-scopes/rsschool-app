@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -65,42 +66,42 @@ const createQueryBuilderMock = (): QueryBuilderMock => {
 };
 
 // Type-erased helper for feeding the mock builder where a real QueryBuilder is expected.
-const asQb = (qb: QueryBuilderMock) => qb as unknown as never;
+const asQb = (qb: QueryBuilderMock) => qb as never;
 
-const mockRepository = {
+const mockRepository = fromPartial<Repository<Feedback>>({
   createQueryBuilder: vi.fn(),
   save: vi.fn(),
   findOneOrFail: vi.fn(),
-} as Partial<Repository<Feedback>> as Repository<Feedback>;
+});
 
-const mockDataSource = {
+const mockDataSource = fromPartial<DataSource>({
   createQueryBuilder: vi.fn(),
-} as Partial<DataSource> as DataSource;
+});
 
-const mockDiscordService = {
+const mockDiscordService = fromPartial<DiscordService>({
   sendGratitudeMessage: vi.fn(),
-} as Partial<DiscordService> as DiscordService;
+});
 
 // Minimal AuthUser shapes; only id/courses/isAdmin are read by the service.
-const adminUser = { id: 1, isAdmin: true, courses: {} } as Partial<AuthUser> as AuthUser;
+const adminUser = { id: 1, isAdmin: true, courses: {} } as AuthUser;
 
-const regularUser = {
+const regularUser = fromPartial<AuthUser>({
   id: 10,
   isAdmin: false,
   courses: { 100: { roles: [CourseRole.Student] } },
-} as Partial<AuthUser> as AuthUser;
+});
 
-const managerUser = {
+const managerUser = fromPartial<AuthUser>({
   id: 11,
   isAdmin: false,
   courses: { 100: { roles: [CourseRole.Manager] } },
-} as Partial<AuthUser> as AuthUser;
+});
 
-const supervisorUser = {
+const supervisorUser = fromPartial<AuthUser>({
   id: 12,
   isAdmin: false,
   courses: { 100: { roles: [CourseRole.Supervisor] } },
-} as Partial<AuthUser> as AuthUser;
+});
 
 describe('GratitudesService', () => {
   let service: GratitudesService;
@@ -190,7 +191,7 @@ describe('GratitudesService', () => {
     });
 
     it('treats an undefined courses map as no roles', () => {
-      const userWithoutCourses = { id: 5, isAdmin: false, courses: undefined } as Partial<AuthUser> as AuthUser;
+      const userWithoutCourses = fromPartial<AuthUser>({ id: 5, isAdmin: false, courses: undefined });
 
       const badges = service.getBadges(userWithoutCourses, 100);
 
@@ -246,7 +247,7 @@ describe('GratitudesService', () => {
             toUser: { githubId: 'recipient', discord: { id: 'disc-1' } },
             fromUser: { githubId: 'sender' },
             ...savedFeedback,
-          }) as unknown as Feedback) as never,
+          }) as Feedback) as never,
       );
       discordService.sendGratitudeMessage.mockResolvedValue(undefined);
 
@@ -291,8 +292,8 @@ describe('GratitudesService', () => {
         toUser: { githubId: 'recipient' },
         fromUser: { githubId: 'sender' },
         course: undefined,
-      } as unknown as Feedback);
-      const warnSpy = vi.spyOn((service as unknown as { logger: { warn: (m: string) => void } }).logger, 'warn');
+      } as Feedback);
+      const warnSpy = vi.spyOn(service['logger'], 'warn');
 
       await service.create(regularUser, { ...validData, userIds: [20] });
 
@@ -308,7 +309,7 @@ describe('GratitudesService', () => {
         toUser: { githubId: 'recipient', discord: null },
         fromUser: { githubId: 'sender' },
         course: { discordServer: { gratitudeUrl: 'https://hook' } },
-      } as unknown as Feedback);
+      } as Feedback);
       discordService.sendGratitudeMessage.mockResolvedValue(undefined);
 
       await service.create(regularUser, { ...validData, userIds: [20] });
@@ -331,7 +332,7 @@ describe('GratitudesService', () => {
         toUser: { githubId: 'r' },
         fromUser: { githubId: 's' },
         course: undefined,
-      } as unknown as Feedback);
+      } as Feedback);
 
       await expect(
         service.create(adminUser, { ...validData, userIds: [20], badgeId: Badge.Mentor }),

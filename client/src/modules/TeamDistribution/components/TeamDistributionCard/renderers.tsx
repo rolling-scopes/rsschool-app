@@ -27,7 +27,9 @@ type MinScoreProps = {
 };
 
 export const RenderMinTotalScore = ({ score }: MinScoreProps) => {
-  if (!score) return null;
+  if (!score) {
+    return null;
+  }
   return (
     <Text style={{ fontSize: 14 }} type="secondary">
       Min score {score}

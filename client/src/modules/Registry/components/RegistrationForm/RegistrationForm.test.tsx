@@ -9,7 +9,9 @@ import { RegistrationForm } from './RegistrationForm';
 // own breakpoint→layout logic is covered separately in useFormLayout.test.ts.
 const { layoutState } = vi.hoisted(() => ({ layoutState: { isSmallScreen: false } }));
 vi.mock('@client/modules/Registry/hooks', async () => {
-  const actual = (await vi.importActual('@client/modules/Registry/hooks')) as Record<string, unknown>;
+  const actual = await vi.importActual<typeof import('@client/modules/Registry/hooks')>(
+    '@client/modules/Registry/hooks',
+  );
   return {
     ...actual,
     useFormLayout: () => ({
@@ -94,8 +96,14 @@ describe('RegistrationForm', () => {
 
     const Wrapper = () => {
       const [form] = Form.useForm();
-      form.scrollToField = scrollToField;
-      return <RegistrationForm form={form} handleSubmit={vi.fn()} steps={stepsWithRequired} currentStep={0} />;
+      return (
+        <RegistrationForm
+          form={{ ...form, scrollToField }}
+          handleSubmit={vi.fn()}
+          steps={stepsWithRequired}
+          currentStep={0}
+        />
+      );
     };
 
     render(<Wrapper />);

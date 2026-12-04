@@ -30,7 +30,7 @@ describe('<MainStatsCard />', () => {
     expect(screen.getByText('7')).toBeInTheDocument();
     expect(screen.getByText('50')).toBeInTheDocument();
 
-    rerender(<MainStatsCard {...makeProps({ position: 999999 })} />);
+    rerender(<MainStatsCard {...makeProps({ position: 999_999 })} />);
 
     expect(screen.getByText('New')).toBeInTheDocument();
   });

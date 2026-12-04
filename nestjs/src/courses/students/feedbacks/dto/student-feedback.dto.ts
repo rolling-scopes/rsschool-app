@@ -1,3 +1,4 @@
+import { User } from '@entities/user';
 import { Recommendation, StudentFeedback } from '@entities/student-feedback';
 import { ApiProperty, ApiResponse } from '@nestjs/swagger';
 import { LanguageLevel } from '@entities/data';
@@ -11,7 +12,7 @@ export class StudentFeedbackDto {
     this.recommendation = studentFeedback.recommendation;
     this.author = new PersonDto(studentFeedback.author);
     this.mentor = studentFeedback.mentor
-      ? new PersonDto({ ...studentFeedback.mentor.user, id: studentFeedback.mentor.id })
+      ? new PersonDto(Object.assign(new User(), studentFeedback.mentor.user, { id: studentFeedback.mentor.id }))
       : null;
     this.id = studentFeedback.id;
     this.createdDate = studentFeedback.createdDate;

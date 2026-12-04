@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { ConfigService as NestConfigService } from '@nestjs/config';
 import { ConfigService } from './config.service';
 
@@ -6,13 +7,15 @@ import { ConfigService } from './config.service';
  * resolves from `values`, mirroring @nestjs/config semantics: when the key is
  * absent and a default is provided, the default is returned; otherwise undefined.
  */
-function makeNestConfig(values: Record<string, unknown>): NestConfigService {
-  return {
+function makeNestConfig(values: Record<string, string | boolean | number>): NestConfigService {
+  return fromPartial<NestConfigService>({
     get: vi.fn((key: string, defaultValue?: unknown) => {
-      if (key in values) return values[key];
+      if (key in values) {
+        return values[key];
+      }
       return defaultValue;
     }),
-  } as unknown as NestConfigService;
+  });
 }
 
 describe('ConfigService', () => {

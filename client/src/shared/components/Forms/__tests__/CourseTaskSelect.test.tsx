@@ -180,7 +180,7 @@ const FutureTaskData: CourseTaskDto[] = [
     taskOwner: null,
     validations: {},
   },
-] as unknown as CourseTaskDto[];
+] as CourseTaskDto[];
 
 const ReviewTaskData: CourseTaskDto[] = [
   {

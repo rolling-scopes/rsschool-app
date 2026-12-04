@@ -70,9 +70,9 @@ export class CourseTasksService {
 
     const { mentors: crossMentors } = this.crossMentorDistributionService.distribute(mentors, existingPairs);
 
-    const taskCheckPairs = crossMentors
-      .map(stm => stm.students?.map(s => ({ courseTaskId, mentorId: stm.id, studentId: s.id })) ?? [])
-      .reduce((acc, student) => acc.concat(student), []);
+    const taskCheckPairs = crossMentors.flatMap(
+      stm => stm.students?.map(s => ({ courseTaskId, mentorId: stm.id, studentId: s.id })) ?? [],
+    );
 
     await checkerRepository.insert(taskCheckPairs);
 
@@ -81,7 +81,7 @@ export class CourseTasksService {
 
   public getAll(courseId: number, status?: 'started' | 'inprogress' | 'finished', useCache = false, checker?: Checker) {
     return this.courseTaskRepository.find({
-      where: { courseId, disabled: false, ...this.getFindConditionForStatus(status), checker: checker },
+      where: { courseId, disabled: false, ...this.getFindConditionForStatus(status), checker },
       relations: ['task', 'taskOwner'],
       order: {
         studentEndDate: 'ASC',
@@ -105,7 +105,7 @@ export class CourseTasksService {
 
     const studentCourseTaskSolutions = courseTasks.map(courseTask => {
       const taskSolution = taskSolutions.find(({ courseTaskId }) => courseTaskId === courseTask.id);
-      return { ...courseTask, ...(taskSolution && { taskSolutions: [taskSolution] }) };
+      return Object.assign(new CourseTask(), courseTask, taskSolution && { taskSolutions: [taskSolution] });
     });
 
     return studentCourseTaskSolutions;
@@ -135,12 +135,11 @@ export class CourseTasksService {
     ]);
     return courseTasks.map(courseTask => {
       const result = courseTaskResults.find(({ id }) => id === courseTask.id);
-      return {
-        ...courseTask,
+      return Object.assign(new CourseTask(), courseTask, {
         resultsCount: Number(result?.resultsCount || 0),
         interviewResultsCount: Number(result?.interviewResultsCount || 0),
         stageInterviewResultsCount: Number(result?.stageInterviewResultsCount ?? 0),
-      };
+      });
     });
   }
 

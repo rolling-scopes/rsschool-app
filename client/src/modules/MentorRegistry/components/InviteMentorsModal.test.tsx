@@ -28,17 +28,21 @@ const { getDisciplines, inviteMentors } = vi.hoisted(() => ({
   inviteMentors: vi.fn(),
 }));
 
+function MockDisciplinesApi() {
+  return { getDisciplines };
+}
+
 vi.mock('@client/api', () => ({
-  DisciplinesApi: function DisciplinesApi() {
-    return { getDisciplines };
-  },
+  DisciplinesApi: MockDisciplinesApi,
 }));
 
 // Service class used inside the modal: mock only its inviteMentors boundary.
+function MockMentorRegistryService() {
+  return { inviteMentors };
+}
+
 vi.mock('@client/services/mentorRegistry', () => ({
-  MentorRegistryService: function MentorRegistryService() {
-    return { inviteMentors };
-  },
+  MentorRegistryService: MockMentorRegistryService,
 }));
 
 const disciplines = [

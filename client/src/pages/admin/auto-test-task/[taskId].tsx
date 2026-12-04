@@ -27,7 +27,7 @@ function Page() {
     if (selectedTask === null) {
       router.push('/404');
     }
-  }, [selectedTask]);
+  }, [selectedTask, router]);
 
   return (
     <AdminPageLayout title="Auto test task" courses={courses} loading={false}>
@@ -116,7 +116,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function AdminAutoTestTaskTaskIdRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager]}>
       <Page />

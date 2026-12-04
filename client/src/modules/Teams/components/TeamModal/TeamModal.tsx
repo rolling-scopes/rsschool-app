@@ -33,9 +33,9 @@ export default function TeamModal({ onCancel, onSubmit, data, courseId, isManage
     studentIds = [] as number[],
   }): CreateTeamDto => {
     return {
-      name: name,
-      description: description,
-      chatLink: chatLink,
+      name,
+      description,
+      chatLink,
       studentIds: isManager ? studentIds : undefined,
     };
   };
@@ -84,7 +84,7 @@ export default function TeamModal({ onCancel, onSubmit, data, courseId, isManage
       }}
     >
       <Form {...layout} form={form} initialValues={data}>
-        <Text>You're creating the team for solving a group task. Fill out the form to invite new members.</Text>
+        <Text>You&apos;re creating the team for solving a group task. Fill out the form to invite new members.</Text>
         <Form.Item name="name" label="Name" rules={[{ required: true, message: 'Please enter team name' }]}>
           <Input />
         </Form.Item>
@@ -122,7 +122,7 @@ export default function TeamModal({ onCancel, onSubmit, data, courseId, isManage
                 validator: (_, value) =>
                   (value?.length ?? 0) <= maxStudentsCount
                     ? Promise.resolve()
-                    : Promise.reject(`You can only select a maximum of ${maxStudentsCount} students.`),
+                    : Promise.reject(new Error(`You can only select a maximum of ${maxStudentsCount} students.`)),
                 message: `You can only select a maximum of ${maxStudentsCount} students.`,
               },
             ]}
@@ -130,7 +130,7 @@ export default function TeamModal({ onCancel, onSubmit, data, courseId, isManage
             initialValue={mode === 'edit' ? data?.students?.map(s => s.id) : undefined}
           >
             <StudentSearch
-              onChange={handleChangeStudents as any}
+              onChange={handleChangeStudents}
               keyField="id"
               courseId={courseId}
               mode="multiple"

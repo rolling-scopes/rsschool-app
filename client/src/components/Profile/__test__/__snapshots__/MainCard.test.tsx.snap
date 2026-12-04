@@ -89,6 +89,7 @@ exports[`MainCard > Should render correctly > if editing mode is disabled 1`] = 
       >
         <a
           href="public-url"
+          rel="noreferrer"
           target="_blank"
         >
           Public CV
@@ -209,6 +210,7 @@ exports[`MainCard > Should render correctly > if editing mode is enabled 1`] = `
       >
         <a
           href="public-url"
+          rel="noreferrer"
           target="_blank"
         >
           Public CV

@@ -16,10 +16,14 @@ const userGroupService = new UserGroupApi();
 const userService = new UserService();
 const courseUserService = new CourseUsersApi();
 
-const rolesColors: Record<string, string> = {
-  supervisor: 'purple',
-  manager: 'volcano',
-};
+const rolesColors = new Map([
+  ['supervisor', 'purple'],
+  ['manager', 'volcano'],
+]);
+
+async function loadUsers(searchText: string) {
+  return userService.searchUser(searchText);
+}
 
 function Page() {
   const { course, courses } = useActiveCourseContext();
@@ -40,14 +44,14 @@ function Page() {
         courseUserService.getCourseUsers(courseId),
         session.isAdmin ? userGroupService.getUserGroups() : Promise.resolve({ data: null }),
       ]);
-      setCourseUsers(users.data as any);
+      setCourseUsers(users.data);
       setUserGroups(groups);
     } catch {
       message.error('Something went wrong, please try reloading the page later');
     } finally {
       setLoading(false);
     }
-  }, [courseId]);
+  }, [courseId, session.isAdmin]);
 
   useAsync(loadData, [courseId]);
 
@@ -63,9 +67,7 @@ function Page() {
     setUserModalData(record);
   };
 
-  const loadUsers = async (searchText: string) => userService.searchUser(searchText);
-
-  const handleUserModalSubmit = async (values: any) => {
+  const handleUserModalSubmit = async (values: CourseUserDto) => {
     const record = createRecord(values);
     await courseUserService.putCourseUser(courseId, values.githubId, record);
 
@@ -123,67 +125,6 @@ function Page() {
     );
   };
 
-  const GroupModal = ({ modalData }: { modalData: UserGroupDto[] }) => {
-    const [selectedGroups, setSelectedGroups] = useState<UserGroupDto[] | null>(null);
-    return (
-      groupModalData && (
-        <Modal
-          width={800}
-          style={{ top: 20 }}
-          open={true}
-          onCancel={() => setGroupModalData(null)}
-          onOk={() => handleGroupModalSubmit(selectedGroups!)}
-          okButtonProps={{ disabled: !selectedGroups }}
-        >
-          <Table
-            rowSelection={{
-              onChange: (_: React.Key[], selectedRows: any[]) => {
-                setSelectedGroups(selectedRows);
-              },
-              type: 'checkbox',
-            }}
-            columns={[
-              {
-                title: 'Name',
-                dataIndex: 'name',
-              },
-              {
-                title: 'Users',
-                dataIndex: 'users',
-                render: (_: any, record: UserGroupDto) => (
-                  <>
-                    {record.users.map(user => (
-                      <Tag key={user.id} style={{ padding: 3, margin: 3 }}>
-                        <GithubAvatar size={24} githubId={user.githubId} />
-                        &nbsp;{user.name} ({user.githubId})
-                      </Tag>
-                    ))}
-                  </>
-                ),
-              },
-              {
-                title: 'Roles',
-                dataIndex: 'roles',
-                render: (_: any, record: UserGroupDto) => (
-                  <>
-                    {record.roles.map(role => (
-                      <Tag key={role} style={{ padding: 3, margin: 3 }} color={rolesColors[role]}>
-                        {role}
-                      </Tag>
-                    ))}
-                  </>
-                ),
-              },
-            ]}
-            dataSource={modalData}
-            rowKey="id"
-            pagination={false}
-          />
-        </Modal>
-      )
-    );
-  };
-
   return (
     <AdminPageLayout loading={loading} courses={courses} showCourseName>
       {session.isAdmin && (
@@ -202,18 +143,91 @@ function Page() {
         columns={getColumns(handleEditItem)}
       />
       {renderUserModal(userModalData)}
-      <GroupModal modalData={groupModalData!} />
+      {groupModalData && (
+        <GroupModal
+          modalData={groupModalData}
+          onCancel={() => setGroupModalData(null)}
+          onSubmit={handleGroupModalSubmit}
+        />
+      )}
     </AdminPageLayout>
   );
 }
 
-function getColumns(handleEditItem: any) {
+const GroupModal = ({
+  modalData,
+  onCancel,
+  onSubmit,
+}: {
+  modalData: UserGroupDto[];
+  onCancel: () => void;
+  onSubmit: (groups: UserGroupDto[]) => void;
+}) => {
+  const [selectedGroups, setSelectedGroups] = useState<UserGroupDto[] | null>(null);
+  return (
+    <Modal
+      width={800}
+      style={{ top: 20 }}
+      open={true}
+      onCancel={onCancel}
+      onOk={() => onSubmit(selectedGroups!)}
+      okButtonProps={{ disabled: !selectedGroups }}
+    >
+      <Table
+        rowSelection={{
+          onChange: (_: React.Key[], selectedRows: UserGroupDto[]) => {
+            setSelectedGroups(selectedRows);
+          },
+          type: 'checkbox',
+        }}
+        columns={[
+          {
+            title: 'Name',
+            dataIndex: 'name',
+          },
+          {
+            title: 'Users',
+            dataIndex: 'users',
+            render: (_: unknown, record: UserGroupDto) => (
+              <>
+                {record.users.map(user => (
+                  <Tag key={user.id} style={{ padding: 3, margin: 3 }}>
+                    <GithubAvatar size={24} githubId={user.githubId} />
+                    &nbsp;{user.name} ({user.githubId})
+                  </Tag>
+                ))}
+              </>
+            ),
+          },
+          {
+            title: 'Roles',
+            dataIndex: 'roles',
+            render: (_: unknown, record: UserGroupDto) => (
+              <>
+                {record.roles.map(role => (
+                  <Tag key={role} style={{ padding: 3, margin: 3 }} color={rolesColors.get(role)}>
+                    {role}
+                  </Tag>
+                ))}
+              </>
+            ),
+          },
+        ]}
+        dataSource={modalData}
+        rowKey="id"
+        pagination={false}
+      />
+    </Modal>
+  );
+};
+
+function getColumns(handleEditItem: (record: CourseUserDto) => void) {
   return [
     { title: 'User Id', dataIndex: 'id' },
     {
       title: 'User',
       dataIndex: 'name',
-      render: (_: any, record: any) => <PersonCell value={record} />,
+      render: (_: unknown, record: CourseUserDto) => <PersonCell value={record} />,
       ...getColumnSearchProps(['githubId', 'name']),
     },
 
@@ -240,7 +254,7 @@ function getColumns(handleEditItem: any) {
     {
       title: 'Actions',
       dataIndex: 'actions',
-      render: (_: any, record: CourseUserDto) => (
+      render: (_: unknown, record: CourseUserDto) => (
         <>
           <a onClick={() => handleEditItem(record)}>Edit</a>{' '}
         </>
@@ -249,7 +263,7 @@ function getColumns(handleEditItem: any) {
   ];
 }
 
-function createRecord(values: any) {
+function createRecord(values: CourseUserDto) {
   const data = {
     isManager: values.isManager,
     isSupervisor: values.isSupervisor,
@@ -287,7 +301,7 @@ function getInitialValues(modalData: Partial<CourseUserDto> | UserGroupDto[]) {
   return modalData;
 }
 
-export default function () {
+export default function CourseAdminUsersRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager]}>
       <Page />

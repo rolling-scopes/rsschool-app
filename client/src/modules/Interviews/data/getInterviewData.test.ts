@@ -3,11 +3,13 @@ import { getInterviewData } from './getInterviewData';
 
 const { getInterviews } = vi.hoisted(() => ({ getInterviews: vi.fn() }));
 
+function MockCoursesInterviewsApi() {
+  return { getInterviews };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesInterviewsApi: function CoursesInterviewsApi() {
-    return { getInterviews };
-  },
+  CoursesInterviewsApi: MockCoursesInterviewsApi,
 }));
 
 describe('getInterviewData', () => {

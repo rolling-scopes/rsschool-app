@@ -167,7 +167,7 @@ export default defineComponent({
 
     changeScrollHidden(val = '') {
       const mainEl: HTMLElement | null = document.querySelector('.main');
-      if (mainEl instanceof HTMLElement) {
+      if (mainEl) {
         mainEl.style.overflowY = val;
       }
     },
@@ -233,9 +233,13 @@ export default defineComponent({
     },
 
     gameHandler(i: number) {
-      if (this.startTime === 0) this.startTime = Date.now();
+      if (this.startTime === 0) {
+        this.startTime = Date.now();
+      }
 
-      if (!this.checkGameHandler(i)) return;
+      if (!this.checkGameHandler(i)) {
+        return;
+      }
 
       playAudio(audioFlip);
       this.openCard(i);
@@ -244,7 +248,9 @@ export default defineComponent({
       if (this.activeCard === Infinity) {
         this.activeCard = i;
       } else if (this.cards[i].id === this.cards[this.activeCard].id) {
-        if (!this.isWin()) this.cardsMatched(i, this.changeActiveCard());
+        if (!this.isWin()) {
+          this.cardsMatched(i, this.changeActiveCard());
+        }
       } else {
         this.cardsNotMatched(i, this.changeActiveCard());
       }
@@ -270,8 +276,10 @@ export default defineComponent({
     },
 
     pushTwoCards(img: string, id: number, index: number) {
-      this.cards.push({ img, id, index, open: false, success: false });
-      this.cards.push({ img, id, index: index + 1, open: false, success: false });
+      this.cards.push(
+        { img, id, index, open: false, success: false },
+        { img, id, index: index + 1, open: false, success: false },
+      );
     },
 
     changeActiveCard(): number {

@@ -1,3 +1,4 @@
+import { message } from 'antd';
 import { DislikeOutlined, HourglassOutlined, LikeOutlined } from '@ant-design/icons';
 import { Button, Col, Row, Select, Statistic, Table, Typography } from 'antd';
 import { RegistryApi, UpdateRegistrationsDtoStatusEnum } from '@client/api';
@@ -23,7 +24,9 @@ type Stats = {
 interface Registration {
   id: number;
   status: string;
-  lastName: string;
+  city: string | null;
+  maxStudentsLimit?: number;
+  isFromEpam: boolean;
   user: {
     name: string;
     profileUrl: string;
@@ -34,14 +37,14 @@ interface Registration {
 function Page() {
   const { courses } = useActiveCourseContext();
   const [activeCourses] = useState((courses || []).filter((course: Course) => !course.completed && !course.inviteOnly));
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<Registration[]>([]);
   const [stats, setStats] = useState(DEFAULT_STATISTICS as Stats);
   const [courseId, setCourseId] = useState(null as number | null);
 
-  const changeSelection = (_: any, selectedRows: any) => {
-    setSelectedIds(selectedRows.map((row: any) => row.id));
+  const changeSelection = (_: unknown, selectedRows: Registration[]) => {
+    setSelectedIds(selectedRows.map(row => row.id));
   };
 
   const handleCourseChange = async (id: number | string) => {
@@ -65,13 +68,8 @@ function Page() {
       }
     }
     setLoading(false);
-    const data = registrations.map((registration: any) => {
-      const {
-        user,
-        id,
-        status,
-        attributes: { maxStudentsLimit },
-      } = registration;
+    const data = registrations.map(registration => {
+      const { user, id, status, attributes } = registration;
       const {
         firstName,
         lastName,
@@ -90,7 +88,10 @@ function Page() {
         id,
         status,
         githubId,
-        maxStudentsLimit,
+        maxStudentsLimit:
+          'maxStudentsLimit' in attributes && typeof attributes.maxStudentsLimit === 'number'
+            ? attributes.maxStudentsLimit
+            : undefined,
         user: { name: `${firstName} ${lastName}`, profileUrl: `/profile?githubId=${githubId}` },
         isFromEpam: !!contactsEpamEmail,
         city,
@@ -101,23 +102,23 @@ function Page() {
     setStats(statistics);
   };
 
-  const handleSubmit = async (_: any, status: UpdateRegistrationsDtoStatusEnum) => {
+  const handleSubmit = async (status: UpdateRegistrationsDtoStatusEnum) => {
     if (selectedIds.length) {
       try {
         setLoading(true);
         await registryApi.updateRegistrations({ ids: selectedIds, status });
         await handleCourseChange(courseId as number);
-      } catch (e) {
-        console.error(e);
+      } catch {
+        message.error('Failed to update registrations.');
       } finally {
         setLoading(false);
       }
     }
   };
 
-  const handleApprove = (e: any) => handleSubmit(e, 'approved');
+  const handleApprove = () => handleSubmit('approved');
 
-  const handleReject = async (e: any) => handleSubmit(e, 'rejected');
+  const handleReject = () => handleSubmit('rejected');
 
   const [description] = activeCourses.filter(c => c.id === courseId).map(c => c.description);
   const rowSelection = { onChange: changeSelection };
@@ -187,7 +188,7 @@ function Page() {
                 key: 'lastName',
                 width: 150,
                 sorter: stringSorter('lastName'),
-                render: (_: any, record: Registration) => <a href={record.user.profileUrl}>{record.user.name}</a>,
+                render: (_: unknown, record: Registration) => <a href={record.user.profileUrl}>{record.user.name}</a>,
               },
               {
                 title: 'GitHub',
@@ -231,7 +232,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function AdminRegistrationsRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager, CourseRole.Supervisor]}>
       <Page />

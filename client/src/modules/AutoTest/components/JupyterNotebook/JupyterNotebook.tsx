@@ -4,7 +4,7 @@ import { UploadOutlined } from '@ant-design/icons';
 
 function JupyterNotebook() {
   const [uploadFile, setUploadFile] = useState<UploadFile | null>(null);
-  const handleFileChose = async (info: any) => setUploadFile(info.file);
+  const handleFileChose = (info: { file: UploadFile }) => setUploadFile(info.file);
 
   return (
     <Row>

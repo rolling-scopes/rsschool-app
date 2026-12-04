@@ -17,7 +17,7 @@ function createFakeQueryBuilder(
   terminals: { getMany?: unknown[]; getOne?: unknown; getManyAndCount?: [unknown[], number] },
 ) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of methods) {
     qb[method] = vi.fn((...args: unknown[]) => {
       (calls[method] ??= []).push(args);

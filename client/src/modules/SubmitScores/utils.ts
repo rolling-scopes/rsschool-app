@@ -58,7 +58,9 @@ export function findDuplicateRow(rows: ManualRow[]): ManualRow | null {
   const seen = new Set<string>();
   for (const r of rows) {
     const key = `${r.courseTaskId}::${r.studentGithubId.toLowerCase()}`;
-    if (seen.has(key)) return r;
+    if (seen.has(key)) {
+      return r;
+    }
     seen.add(key);
   }
   return null;

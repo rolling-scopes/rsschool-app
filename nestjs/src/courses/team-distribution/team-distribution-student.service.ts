@@ -57,7 +57,7 @@ export class TeamDistributionStudentService {
     courseId: number,
   ) {
     if (registeredStudents.length !== studentIds.length) {
-      const notRegisteredStudentIds = studentIds.filter(id => !registeredStudents.find(el => el.studentId === id));
+      const notRegisteredStudentIds = studentIds.filter(id => !registeredStudents.some(el => el.studentId === id));
       await this.addStudentsToTeamDistribution(notRegisteredStudentIds, teamDistributionId, courseId);
     }
   }
@@ -141,7 +141,9 @@ export class TeamDistributionStudentService {
     const record = await this.repository.findOne({
       where: { studentId, teamDistributionId },
     });
-    if (record == null) throw new NotFoundException();
+    if (record == null) {
+      throw new NotFoundException();
+    }
     await this.repository.update(record.id, { active: false });
   }
 
@@ -149,7 +151,9 @@ export class TeamDistributionStudentService {
     const record = await this.repository.findOne({
       where: { studentId, teamDistributionId },
     });
-    if (record == null) throw new NotFoundException();
+    if (record == null) {
+      throw new NotFoundException();
+    }
     await this.repository.update(record.id, { distributed: true });
   }
 
@@ -222,7 +226,7 @@ export class TeamDistributionStudentService {
   public async getStudentWithRelations(studentId: number, relations: FindOptionsRelations<Student>) {
     const student = await this.studentRepository.findOneOrFail({
       where: { id: studentId },
-      relations: relations,
+      relations,
     });
     return student;
   }

@@ -13,7 +13,7 @@ const getSocialLinkIcon = (title: string, color?: string) => {
     case 'telegram':
       return <TelegramIcon />;
     case 'github':
-      return <GithubOutlined style={{ fontSize: '24px', color: color }} />;
+      return <GithubOutlined style={{ fontSize: '24px', color }} />;
     default:
       break;
   }

@@ -85,7 +85,7 @@ describe('aggregateResults', () => {
       { status: 'created', value: 1 },
       { status: 'skipped', value: 'x' },
     ];
-    const snapshot = JSON.parse(JSON.stringify(input));
+    const snapshot = structuredClone(input);
 
     aggregateResults(input);
 

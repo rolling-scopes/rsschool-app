@@ -44,7 +44,7 @@ describe('TaskCard', () => {
   it('should navigate to the task route when "Open Task" is clicked', async () => {
     const user = setupUser();
     const push = vi.fn();
-    (useRouter as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ push });
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ push });
     const courseTask = generateCourseTask(2);
     render(<TaskCard course={COURSE_MOCK} courseTask={courseTask} />);
 

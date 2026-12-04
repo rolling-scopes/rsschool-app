@@ -1,3 +1,5 @@
+import { fromPartial } from '@total-typescript/shoehorn';
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException } from '@nestjs/common';
@@ -19,7 +21,7 @@ const mockConfig = {
       admin: false,
     },
   },
-} as Partial<ConfigService> as ConfigService;
+} as ConfigService;
 
 const mockProfile = {
   provider: 'github',
@@ -73,7 +75,7 @@ describe('GithubStrategy', () => {
   describe('validate', () => {
     it('throws UnauthorizedException when the login state is not found', async () => {
       authService.getLoginStateById.mockResolvedValue(null);
-      const request = { query: { state: 'missing-state' } } as unknown as CurrentRequest;
+      const request = fromPartial<CurrentRequest>({ query: { state: 'missing-state' } });
 
       await expect(strategy.validate(request, 'access', 'refresh', mockProfile)).rejects.toBeInstanceOf(
         UnauthorizedException,
@@ -86,7 +88,7 @@ describe('GithubStrategy', () => {
       authService.getLoginStateById.mockResolvedValue(mockLoginState as never);
       authService.createAuthUser.mockResolvedValue(mockAuthUser);
       authService.deleteLoginState.mockResolvedValue({} as never);
-      const request = { query: { state: 'state-id' } } as unknown as CurrentRequest;
+      const request = fromPartial<CurrentRequest>({ query: { state: 'state-id' } });
 
       const result = await strategy.validate(request, 'access', 'refresh', mockProfile);
 
@@ -98,10 +100,9 @@ describe('GithubStrategy', () => {
     });
 
     it('passes the dev admin flag through to createAuthUser', async () => {
-      const adminConfig = {
-        ...mockConfig,
+      const adminConfig = Object.assign(clone(mockConfig), {
         auth: { ...mockConfig.auth, dev: { admin: true } },
-      } as ConfigService;
+      }) as ConfigService;
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           GithubStrategy,
@@ -119,7 +120,7 @@ describe('GithubStrategy', () => {
       }).compile();
       const adminStrategy = module.get<GithubStrategy>(GithubStrategy);
       const adminAuthService = module.get<Mocked<AuthService>>(AuthService);
-      const request = { query: { state: 'state-id' } } as unknown as CurrentRequest;
+      const request = fromPartial<CurrentRequest>({ query: { state: 'state-id' } });
 
       await adminStrategy.validate(request, 'access', 'refresh', mockProfile);
 
@@ -131,9 +132,7 @@ describe('GithubStrategy', () => {
     it('creates a login state and builds the authorize url from the oauth2 client', async () => {
       authService.createLoginState.mockResolvedValue('state-id');
       const getAuthorizeUrl = vi.fn().mockReturnValue('https://github.com/login/oauth/authorize?state=state-id');
-      (strategy as unknown as { _oauth2: { getAuthorizeUrl: typeof getAuthorizeUrl } })._oauth2 = {
-        getAuthorizeUrl,
-      };
+      Object.assign(strategy, { _oauth2: { getAuthorizeUrl } });
       const params: LoginStateParams = { data: { redirectUrl: '/home' } };
 
       const url = await strategy.getAuthorizeUrl(params);

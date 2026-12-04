@@ -25,10 +25,10 @@ export function AssignStudentModal(props: Props) {
       await new CourseService(props.courseId).updateStudent(studentGithubId, { mentorGithuId: props.mentorGithuId });
       props.onClose();
       message.success('Student has been added to mentor');
-    } catch (e) {
-      message.error(`${e}`);
+    } catch (error) {
+      message.error(`${error}`);
     }
-  }, [props.mentorGithuId, studentGithubId]);
+  }, [studentGithubId, props, message]);
 
   return (
     <Modal

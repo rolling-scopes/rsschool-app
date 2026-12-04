@@ -2,9 +2,21 @@ import handlebars from 'handlebars';
 // Importing the module registers the custom helpers on the shared handlebars instance.
 import './index';
 
-type HelperFn = (...args: unknown[]) => unknown;
+type HelperFn = (...args: unknown[]) => string | number;
 
-const getHelper = (name: string): HelperFn => handlebars.helpers[name] as unknown as HelperFn;
+const getHelper = (name: string): HelperFn => handlebars.helpers[name] as HelperFn;
+
+function formatDateTime(value: string) {
+  return getHelper('formatDateTime')(value);
+}
+
+function capitalize(str: string) {
+  return getHelper('capitalize')(str);
+}
+
+function truncate(str: string, maxLength?: number) {
+  return getHelper('truncate')(str, { maxLength } as never);
+}
 
 describe('handlebars template helpers', () => {
   it('registers all expected helpers', () => {
@@ -17,7 +29,6 @@ describe('handlebars template helpers', () => {
   describe('truncate', () => {
     // The helper reads `options.maxLength` directly (see latent-bug note below),
     // so tests pass the value at the top level of the options object.
-    const truncate = (str: string, maxLength?: number) => getHelper('truncate')(str, { maxLength } as never);
 
     it('truncates and appends ellipsis when longer than maxLength', () => {
       const result = truncate('abcdefghij', 3);
@@ -69,8 +80,6 @@ describe('handlebars template helpers', () => {
   });
 
   describe('capitalize', () => {
-    const capitalize = (str: string) => getHelper('capitalize')(str);
-
     it('uppercases the first character', () => {
       expect(capitalize('hello')).toBe('Hello');
     });
@@ -110,8 +119,6 @@ describe('handlebars template helpers', () => {
   });
 
   describe('formatDateTime', () => {
-    const formatDateTime = (value: string) => getHelper('formatDateTime')(value);
-
     it('returns an empty string for falsy input', () => {
       expect(formatDateTime('')).toBe('');
     });

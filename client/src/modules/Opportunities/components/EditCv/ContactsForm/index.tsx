@@ -10,7 +10,7 @@ type Props = {
   contactsList: Contacts;
 };
 
-export const ContactsForm = forwardRef((props: Props, ref: ForwardedRef<FormInstance>) => {
+export const ContactsForm = forwardRef(function ContactsForm(props: Props, ref: ForwardedRef<FormInstance>) {
   const { contactsList } = props;
 
   const [form] = Form.useForm();
@@ -18,7 +18,7 @@ export const ContactsForm = forwardRef((props: Props, ref: ForwardedRef<FormInst
   useEffect(() => {
     form.setFieldsValue(contactsList);
     form.validateFields();
-  }, [contactsList]);
+  }, [contactsList, form]);
 
   const inputStyle = {
     maxWidth: '400px',

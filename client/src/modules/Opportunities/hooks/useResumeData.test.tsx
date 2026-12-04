@@ -1,12 +1,13 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { act, renderHook } from '@testing-library/react';
 import { OpportunitiesApi, ResumeDto } from '@client/api';
 import { useResumeData } from './useResumeData';
 import { AxiosResponse } from 'axios';
 
 const mockGithubId = 'test';
-const mockActualTime = 1664564110455;
+const mockActualTime = 1_664_564_110_455;
 const mockResumeData = {
-  data: 'test',
+  name: 'Test Student',
 };
 
 describe('useResumeData', () => {
@@ -17,7 +18,7 @@ describe('useResumeData', () => {
         statusText: 'OK',
         headers: {},
         config: {},
-        data: mockResumeData as unknown as ResumeDto,
+        data: fromPartial<ResumeDto>(mockResumeData),
       } as AxiosResponse<ResumeDto>),
     );
     const { result } = renderHook(() => useResumeData({ githubId: mockGithubId, actualTime: mockActualTime }));
@@ -27,14 +28,16 @@ describe('useResumeData', () => {
 
   it('should return null in case of 404 error', async () => {
     vi.spyOn(OpportunitiesApi.prototype, 'getResume').mockImplementation(() =>
-      Promise.reject({
-        response: {
-          status: 404,
-          statusText: 'Not Found',
-          headers: {},
-          config: {},
-        },
-      }),
+      Promise.reject(
+        Object.assign(new Error('Not Found'), {
+          response: {
+            status: 404,
+            statusText: 'Not Found',
+            headers: {},
+            config: {},
+          },
+        }),
+      ),
     );
     const { result } = renderHook(() => useResumeData({ githubId: mockGithubId, actualTime: mockActualTime }));
     await act(async () => undefined);

@@ -4,7 +4,7 @@ import { Strategy } from 'passport-custom';
 import { ConfigService } from '../../config';
 import { AuthService } from '../auth.service';
 import { AuthUser } from '../auth-user.model';
-import { type Profile } from 'passport';
+import type { Profile } from 'passport';
 
 /**
  * Dev-only stand-in for the github strategy: authenticates the configured dev

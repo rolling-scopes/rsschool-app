@@ -117,25 +117,25 @@ export function CourseModal(props: CourseModalProps) {
   const weAreCommunityUrl = Form.useWatch('wearecommunityUrl', form);
   const anyCertificateChecked = Form.useWatch('anyCertificate', form);
 
-  const certificateOptions = [
-    ...props.disciplines.map(({ id, name }) => ({
-      value: id,
-      label: name,
-    })),
-  ];
+  const certificateOptions = props.disciplines.map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }));
 
   const validateWeAreCommunityUrl = () => {
-    return (_: any, value: string) => {
-      if (!value) return Promise.resolve();
+    return (_: unknown, value: string) => {
+      if (!value) {
+        return Promise.resolve();
+      }
 
       if (!weAreCommunityOrRsAppRegistryRegex.test(value)) {
-        return Promise.reject('Please enter RS APP or wearecommunity.io URL');
+        return Promise.reject(new Error('Please enter RS APP or wearecommunity.io URL'));
       }
 
       const matchedAlias: string | undefined = value.match(/\?course=(.+)$/)?.[1];
 
       if (alias && matchedAlias && matchedAlias !== alias) {
-        return Promise.reject(`URL must end with ${alias}`);
+        return Promise.reject(new Error(`URL must end with ${alias}`));
       }
 
       return Promise.resolve();
@@ -500,7 +500,7 @@ function getInitialValues(modalData: Partial<Course>): FormData {
     inviteOnly: !!modalData.inviteOnly,
     state: modalData.completed ? 'completed' : modalData.planned ? 'planned' : 'active',
     registrationEndDate: modalData.registrationEndDate ? dayjs.utc(modalData.registrationEndDate) : null,
-    range: range,
-    personalMentoringDateRange: personalMentoringDateRange,
+    range,
+    personalMentoringDateRange,
   };
 }

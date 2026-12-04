@@ -95,7 +95,7 @@
 
 ## Type checking and linting
 
-The app uses TypeScript 7. Run `npm run compile` to check both workspaces with `tsrs`. Run `npm run lint` for Oxlint and its type-aware rules. Next.js uses TypeScript 7 during its build. NestJS uses `tsrs` to build the API and rewrites path aliases for Node.js.
+The app uses TypeScript 7. Run `npm run compile` to check both workspaces with `tsrs`. Run `npm run lint` for Oxlint and its type-aware rules. We use the [NKZW preset](https://github.com/nkzw-tech/oxlint-config). Both `T[]` and `Array<T>` are allowed. The `no-floating-promises` rule is off. Next.js uses TypeScript 7 during its build. NestJS uses `tsrs` to build the API and rewrites path aliases for Node.js.
 
 The Nest CLI watch mode and `ts-node` scripts still use the TypeScript 6 JavaScript API. Keep that dependency scoped to the NestJS workspace.
 

@@ -18,7 +18,7 @@ const editEvent = {
   descriptionUrl: 'https://desc',
   description: 'Some text',
   discipline: { id: 10, name: 'Frontend' },
-} as unknown as EventDto;
+} as EventDto;
 
 function makeProps(overrides: Partial<Parameters<typeof EventsModal>[0]> = {}) {
   return {

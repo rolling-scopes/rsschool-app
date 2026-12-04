@@ -59,7 +59,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockPlaces();
   useIntervalMock.mockReturnValue(mockStopPolling);
-  delete (window as unknown as { google?: unknown }).google;
+  delete (window as { google?: unknown }).google;
 });
 
 describe('LocationSelect', () => {
@@ -84,7 +84,7 @@ describe('LocationSelect', () => {
 
   it('renders initialized values and the suggestion loading state', () => {
     const triggerPoll = setupPolling();
-    (window as unknown as { google: unknown }).google = {};
+    vi.stubGlobal('google', {});
     const { rerender } = renderLocationSelect();
 
     triggerPoll();
@@ -106,7 +106,7 @@ describe('LocationSelect', () => {
 
   it('searches and selects place suggestions', async () => {
     const triggerPoll = setupPolling();
-    (window as unknown as { google: unknown }).google = {};
+    vi.stubGlobal('google', {});
     mockPlaces({
       value: 'M',
       suggestions: { data: [{ description: 'Minsk, Belarus' }, { description: 'Munich, Germany' }], loading: false },
@@ -130,7 +130,7 @@ describe('LocationSelect', () => {
 
   it('restores or retains the location value on blur', () => {
     const triggerPoll = setupPolling();
-    (window as unknown as { google: unknown }).google = {};
+    vi.stubGlobal('google', {});
     mockPlaces({ value: '' });
     const onChange = vi.fn();
     const { rerender } = renderLocationSelect({

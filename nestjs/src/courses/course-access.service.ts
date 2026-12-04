@@ -72,8 +72,12 @@ export class CourseAccessService {
       this.courseRepository.findOneByOrFail({ id: courseId }),
     ]);
 
-    if (course.completed) throw new BadRequestException('Course is already completed');
-    if (student.isExpelled) throw new BadRequestException('Student is not active');
+    if (course.completed) {
+      throw new BadRequestException('Course is already completed');
+    }
+    if (student.isExpelled) {
+      throw new BadRequestException('Student is not active');
+    }
 
     await this.studentRepository.update(student.id, {
       mentorId: null,
@@ -96,8 +100,12 @@ export class CourseAccessService {
       this.courseRepository.findOneByOrFail({ id: courseId }),
     ]);
 
-    if (course.completed) throw new BadRequestException('Course is already completed');
-    if (!student.isExpelled) throw new BadRequestException('Student is active');
+    if (course.completed) {
+      throw new BadRequestException('Course is already completed');
+    }
+    if (!student.isExpelled) {
+      throw new BadRequestException('Student is active');
+    }
 
     if (!student.expellingReason?.startsWith(SELF_EXPELLED_MARK)) {
       throw new BadRequestException('Student is not expelled by self');

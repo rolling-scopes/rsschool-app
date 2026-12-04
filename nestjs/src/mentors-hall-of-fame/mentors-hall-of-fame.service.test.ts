@@ -441,10 +441,7 @@ describe('MentorsHallOfFameService', () => {
     });
 
     it('logs and keeps cache unchanged when refresh fails', async () => {
-      const loggerErrorSpy = vi.spyOn(
-        (service as unknown as { logger: { error: (message: string, error: unknown) => void } }).logger,
-        'error',
-      );
+      const loggerErrorSpy = vi.spyOn(service['logger'], 'error');
       mockQueryBuilder.getRawMany.mockRejectedValueOnce(new Error('db failed'));
 
       await service.refreshCache();

@@ -1,3 +1,4 @@
+import type { CourseEventValues } from './formState';
 import { Col, DatePicker, Form, Input, Row, Select, Typography } from 'antd';
 import { DisciplinesApi, EventsApi } from '@client/api';
 import { ModalForm } from '@client/shared/components/Forms';
@@ -27,23 +28,23 @@ const eventsApi = new EventsApi();
 const disciplineApi = new DisciplinesApi();
 const userService = new UserService();
 
+async function loadData() {
+  const [{ data: events = [] }, { data: disciplines = [] }] = await Promise.all([
+    eventsApi.getEvents(),
+    disciplineApi.getDisciplines(),
+  ]);
+  return {
+    events,
+    disciplines,
+  };
+}
+
+function loadUsers(searchText: string) {
+  return userService.searchUser(searchText);
+}
+
 export function CourseEventModal({ data, onCancel, courseId, onSubmit }: Props) {
   const [form] = Form.useForm();
-
-  const loadUsers = (searchText: string) => {
-    return userService.searchUser(searchText);
-  };
-
-  const loadData = async () => {
-    const [{ data: events = [] }, { data: disciplines = [] }] = await Promise.all([
-      eventsApi.getEvents(),
-      disciplineApi.getDisciplines(),
-    ]);
-    return {
-      events,
-      disciplines,
-    };
-  };
 
   const { loading, value: { events = [], disciplines = [] } = {} } = useAsync(loadData, []);
   const filterOption = useCallback(
@@ -57,7 +58,7 @@ export function CourseEventModal({ data, onCancel, courseId, onSubmit }: Props) 
     [events],
   );
 
-  const handleModalSubmit = async (values: any) => {
+  const handleModalSubmit = async (values: CourseEventValues) => {
     await submitEvent(values, events, courseId, data);
     onSubmit();
   };
@@ -71,8 +72,11 @@ export function CourseEventModal({ data, onCancel, courseId, onSubmit }: Props) 
     );
   });
 
-  const onEventChange = (value: any) => {
+  const onEventChange = (value: string[]) => {
     const currentEvent = value.at(-1);
+    if (!currentEvent) {
+      return;
+    }
     form.setFieldValue('event', currentEvent);
     const currentEventTemplate = events.find(el => el.id === +currentEvent && el.name !== currentEvent);
     form.setFieldValue('description', currentEventTemplate?.description);
@@ -98,7 +102,7 @@ export function CourseEventModal({ data, onCancel, courseId, onSubmit }: Props) 
           label="Event"
           rules={[{ required: true, message: 'Please select an event' }]}
           getValueProps={value => ({ value: value == null ? [] : [value] })}
-          getValueFromEvent={(values: string[]) => values[values.length - 1]}
+          getValueFromEvent={(values: string[]) => values.at(-1)}
         >
           <Select
             mode="tags"

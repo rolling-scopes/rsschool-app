@@ -9,7 +9,7 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
-import * as crypto from 'crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { DefaultGuard, CurrentRequest } from 'src/auth';
 import { UsersService } from 'src/users/users.service';
@@ -92,7 +92,7 @@ export class ActivityController {
 }
 
 function createComparisonSignature(body: unknown, secret: string) {
-  const hmac = crypto.createHmac('sha1', secret);
+  const hmac = createHmac('sha1', secret);
   const selfSignature = hmac.update(JSON.stringify(body)).digest('hex');
   return `sha1=${selfSignature}`;
 }
@@ -100,5 +100,5 @@ function createComparisonSignature(body: unknown, secret: string) {
 function compareSignatures(signature: string, comparisonSignature: string) {
   const source = Buffer.from(signature);
   const comparison = Buffer.from(comparisonSignature);
-  return crypto.timingSafeEqual(source, comparison);
+  return timingSafeEqual(source, comparison);
 }

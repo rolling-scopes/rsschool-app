@@ -108,7 +108,7 @@ const expectedRows = [
 
 function createFakeQueryBuilder(content: unknown[], methods: string[]) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of methods) {
     qb[method] = vi.fn((...args: unknown[]) => {
       (calls[method] ??= []).push(args);
@@ -119,42 +119,42 @@ function createFakeQueryBuilder(content: unknown[], methods: string[]) {
   return { qb, calls };
 }
 
+function setup() {
+  const { qb: taskQb, calls: taskCalls } = createFakeQueryBuilder(fixtureCourseTasks, [
+    'innerJoinAndSelect',
+    'leftJoin',
+    'addSelect',
+    'where',
+    'andWhere',
+  ]);
+  const { qb: eventQb, calls: eventCalls } = createFakeQueryBuilder(fixtureCourseEvents, [
+    'innerJoinAndSelect',
+    'leftJoin',
+    'addSelect',
+    'where',
+    'orderBy',
+  ]);
+
+  const service = new CourseScheduleService(
+    {} as never,
+    { createQueryBuilder: vi.fn(() => taskQb) } as never,
+    { createQueryBuilder: vi.fn(() => eventQb) } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+  );
+  return { service, taskCalls, eventCalls };
+}
+
 describe('CourseScheduleService.getScheduleAsCsvRows', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
-
-  function setup() {
-    const { qb: taskQb, calls: taskCalls } = createFakeQueryBuilder(fixtureCourseTasks, [
-      'innerJoinAndSelect',
-      'leftJoin',
-      'addSelect',
-      'where',
-      'andWhere',
-    ]);
-    const { qb: eventQb, calls: eventCalls } = createFakeQueryBuilder(fixtureCourseEvents, [
-      'innerJoinAndSelect',
-      'leftJoin',
-      'addSelect',
-      'where',
-      'orderBy',
-    ]);
-
-    const service = new CourseScheduleService(
-      {} as never,
-      { createQueryBuilder: vi.fn(() => taskQb) } as never,
-      { createQueryBuilder: vi.fn(() => eventQb) } as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-    );
-    return { service, taskCalls, eventCalls };
-  }
 
   it('builds the same queries as the legacy getCourseTasksWithOwner/getEvents', async () => {
     const { service, taskCalls, eventCalls } = setup();

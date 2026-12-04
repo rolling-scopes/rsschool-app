@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { Button, Layout, message } from 'antd';
 import { useCallback, useState } from 'react';
 import { useAsync } from 'react-use';
@@ -32,7 +33,9 @@ export function TasksPage() {
   const { open, mode, formData, toggle: toggleModal } = useModalForm<FormValues>();
 
   const { loading } = useAsync(async () => {
-    if (formData) return;
+    if (formData) {
+      return;
+    }
 
     const [{ data: tasksData }, { data: disciplines }] = await Promise.all([
       tasksApi.getTasks(),
@@ -107,7 +110,7 @@ export function TasksPage() {
         setModalLoading(false);
       }
     },
-    [formData, modalLoading, dataCriteria, mode],
+    [formData, modalLoading, dataCriteria, mode, toggleModal],
   );
 
   return (
@@ -166,7 +169,7 @@ function createRecord({
     description: description ?? '',
     tags: tags ?? [],
     skills: skills?.map((skill: string) => skill.toLowerCase()) ?? [],
-    attributes: JSON.parse(attributes ?? '{}') as Record<string, unknown>,
+    attributes: JSON.parse(attributes ?? '{}') as JsonObject,
   };
 
   return data;

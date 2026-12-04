@@ -22,7 +22,7 @@ function SelfEducation({ courseTask }: SelfEducationProps) {
 
   const randomQuestions = useMemo(
     () => (getRandomQuestions(questions) || []).slice(0, numberOfQuestions),
-    [questions?.length, numberOfQuestions],
+    [numberOfQuestions, questions],
   );
 
   return (
@@ -44,6 +44,7 @@ function SelfEducation({ courseTask }: SelfEducationProps) {
                   <Col span={24}>
                     {questionImage && (
                       <img
+                        alt={'Question illustration'}
                         src={questionImage}
                         style={{
                           width: '100%',
@@ -67,6 +68,7 @@ function SelfEducation({ courseTask }: SelfEducationProps) {
                           <>
                             ({answerIndex + 1}){' '}
                             <img
+                              alt={`Answer ${answerIndex + 1}`}
                               src={answer}
                               style={{
                                 width: '100%',
@@ -91,6 +93,7 @@ function SelfEducation({ courseTask }: SelfEducationProps) {
                           <>
                             ({index + 1}){' '}
                             <img
+                              alt={`Answer ${index + 1}`}
                               src={answer}
                               style={{
                                 width: '100%',

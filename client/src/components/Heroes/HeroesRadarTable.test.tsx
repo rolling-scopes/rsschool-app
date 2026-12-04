@@ -38,7 +38,7 @@ describe('HeroesRadarTable', () => {
   });
 
   it('renders "New" for a rank greater or equal to 999999', () => {
-    const newcomer: HeroRadarDto = { ...baseHero, githubId: 'bob', name: 'Bob', rank: 999999 };
+    const newcomer: HeroRadarDto = { ...baseHero, githubId: 'bob', name: 'Bob', rank: 999_999 };
     render(<HeroesRadarTable heroes={buildHeroes([newcomer])} onChange={noop} setFormLayout={noop} />);
     expect(screen.getByText('New')).toBeInTheDocument();
   });

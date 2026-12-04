@@ -75,7 +75,7 @@ export const getColumns = (courses: CourseDto[]): ColumnsType<UserStudentDto> =>
     dataIndex: ColumnKey.OnGoingCourses,
     width: 400,
     render: coursesRenderer,
-    filters: courses.filter(course => !course.completed).map(course => ({ text: course.alias, value: course.id })),
+    filters: courses.flatMap(course => (!course.completed ? [{ text: course.alias, value: course.id }] : [])),
     filterSearch: true,
   },
   {
@@ -84,7 +84,7 @@ export const getColumns = (courses: CourseDto[]): ColumnsType<UserStudentDto> =>
     dataIndex: ColumnKey.PreviousCourses,
     render: coursesRenderer,
     width: 400,
-    filters: courses.filter(course => course.completed).map(course => ({ text: course.alias, value: course.id })),
+    filters: courses.flatMap(course => (course.completed ? [{ text: course.alias, value: course.id }] : [])),
     filterSearch: true,
   },
   {

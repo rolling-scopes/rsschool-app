@@ -154,9 +154,13 @@ export class CourseCrossCheckController {
     @Req() req: CurrentRequest,
   ) {
     const studentId = req.user.courses[courseId]?.studentId;
-    if (!studentId) throw new BadRequestException();
+    if (!studentId) {
+      throw new BadRequestException();
+    }
     const crossChecks = await this.courseTasksService.getAvailableCrossChecks(courseId);
-    if (crossChecks.length === 0) return [];
+    if (crossChecks.length === 0) {
+      return [];
+    }
     const res = await this.courseCrossCheckService.getAvailableCrossChecksStats(crossChecks, studentId);
     return res.map(e => new AvailableReviewStatsDto(e));
   }
@@ -381,7 +385,7 @@ export class CourseCrossCheckController {
       throw new BadRequestException('score provided is greater than max score for the task');
     }
 
-    if (isNaN(data.score) || data.score < 0) {
+    if (Number.isNaN(data.score) || data.score < 0) {
       throw new BadRequestException('no score provided');
     }
 
@@ -448,7 +452,7 @@ export class CourseCrossCheckController {
       url,
       review,
       studentId: student.id,
-      comments: comments.filter(c => c.authorId == student.id && c.recipientId == null),
+      comments: comments.filter(c => c.authorId === student.id && c.recipientId == null),
     });
   }
 

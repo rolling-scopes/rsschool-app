@@ -12,7 +12,7 @@ describe('ScoreWidget', () => {
     expect(screen.getByText('Score:')).toBeInTheDocument();
     expect(screen.getByText('0')).toBeInTheDocument();
 
-    rerender(<ScoreWidget score={123456} />);
+    rerender(<ScoreWidget score={123_456} />);
     expect(screen.getByText('123456')).toBeInTheDocument();
   });
 });

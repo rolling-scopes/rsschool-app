@@ -8,10 +8,12 @@ const { sendEmailConfirmationLink } = vi.hoisted(() => ({
   sendEmailConfirmationLink: vi.fn(),
 }));
 
+function MockUserService() {
+  return { sendEmailConfirmationLink };
+}
+
 vi.mock('@client/services/user', () => ({
-  UserService: function UserService() {
-    return { sendEmailConfirmationLink };
-  },
+  UserService: MockUserService,
 }));
 
 const enabled = (value: string): Connection => ({ value, enabled: true });

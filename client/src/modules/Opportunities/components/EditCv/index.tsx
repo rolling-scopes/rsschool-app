@@ -25,7 +25,7 @@ type Props = {
   githubId: string;
   contacts: Contacts | null;
   userData: UserData | null;
-  visibleCourses: number[];
+  visibleCourses: number[] | null;
   courses: ResumeCourseDto[] | null;
   switchView: () => void;
   onUpdateResume?: () => void;
@@ -34,6 +34,10 @@ type Props = {
 const service = new OpportunitiesApi();
 
 const buttonStyle = { width: 'fit-content', margin: '5px' };
+
+function hasInvalidFields(form: FormInstance | null) {
+  return !form ? false : form.getFieldsError().some(field => field.errors.length);
+}
 
 export const EditCV = (props: Props) => {
   const { notification } = useMessage();
@@ -64,16 +68,15 @@ export const EditCV = (props: Props) => {
     await submitData(dataToSubmit);
   };
 
-  const hasInvalidFields = (form: FormInstance | null) =>
-    !form ? false : form.getFieldsError().some(field => field.errors.length);
-
   const getDataFromForms = () => {
     const userFormData: UserDataToSubmit = userFormRef.current?.getFieldsValue();
     const contactsFormData: Contacts = contactsFormRef.current?.getFieldsValue();
     const visibleCoursesFormData: VisibleCoursesFormData = visibleCoursesFormRef.current?.getFieldsValue() ?? {};
 
     const visibleCourses = Object.entries(visibleCoursesFormData).reduce<VisibleCourses>((acc, [id, isVisible]) => {
-      if (isVisible) acc.push(Number(id));
+      if (isVisible) {
+        acc.push(Number(id));
+      }
       return acc;
     }, []);
 

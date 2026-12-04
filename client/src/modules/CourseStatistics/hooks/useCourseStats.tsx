@@ -13,13 +13,8 @@ async function fetchCourseStats({
   ids = [],
   year = 0,
 }: CourseStatsParams): Promise<CourseAggregateStatsDto | undefined> {
-  try {
-    const { data } = await courseStatsApi.getCoursesStats(ids, year);
-    return data;
-  } catch (err) {
-    console.error("Couldn't get course(s) stats", err);
-    throw err;
-  }
+  const { data } = await courseStatsApi.getCoursesStats(ids, year);
+  return data;
 }
 
 export function useCoursesStats({ ids, year }: CourseStatsParams) {

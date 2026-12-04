@@ -1,9 +1,9 @@
-import * as React from 'react';
+import React from 'react';
 import { TrophyOutlined, FireOutlined } from '@ant-design/icons';
 import { Card, Typography, Image, Divider } from 'antd';
 import CommonCard from './CommonDashboardCard';
 
-const DEFAULT_POSITION = 999999;
+const DEFAULT_POSITION = 999_999;
 
 const { Text } = Typography;
 
@@ -59,7 +59,7 @@ export function MainStatsCard({ totalScore, position, maxCourseScore, totalStude
   );
 }
 
-const STYLE: Record<string, React.CSSProperties> = {
+const STYLE = {
   contentDivStyle: {
     minWidth: 106,
     maxHeight: 58,
@@ -94,4 +94,4 @@ const STYLE: Record<string, React.CSSProperties> = {
     lineHeight: '28px',
     textAlign: 'center',
   },
-};
+} satisfies Record<string, React.CSSProperties>;

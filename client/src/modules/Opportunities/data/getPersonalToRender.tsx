@@ -12,7 +12,7 @@ export function getPersonalToRender(user: UserData) {
     {
       title: 'Self Introduction',
       value: selfIntroLink ? (
-        <a className="rs-link" target="_blank" rel="nofollow" href={selfIntroLink}>
+        <a className="rs-link" target="_blank" rel="nofollow noreferrer" href={selfIntroLink}>
           {selfIntroLink}
         </a>
       ) : (
@@ -38,10 +38,10 @@ export function getPersonalToRender(user: UserData) {
   ];
 }
 
-const militaryServiceDictionary: {
-  [key in ResumeDtoMilitaryServiceEnum]: string;
-} = {
+const militaryServiceDictionary = {
   served: 'served',
   notLiable: 'not liable',
   liable: 'liable',
+} satisfies {
+  [key in ResumeDtoMilitaryServiceEnum]: string;
 };

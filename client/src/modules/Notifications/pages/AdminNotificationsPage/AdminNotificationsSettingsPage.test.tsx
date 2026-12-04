@@ -18,11 +18,13 @@ const { getNotifications, saveNotification, createNotification, deleteNotificati
   deleteNotification: vi.fn(),
 }));
 
+function MockNotificationsService() {
+  return { getNotifications, saveNotification, createNotification, deleteNotification };
+}
+
 vi.mock('@client/modules/Notifications/services/notifications', async () => ({
   ...(await vi.importActual('@client/modules/Notifications/services/notifications')),
-  NotificationsService: function NotificationsService() {
-    return { getNotifications, saveNotification, createNotification, deleteNotification };
-  },
+  NotificationsService: MockNotificationsService,
 }));
 
 // --- Fixtures --------------------------------------------------------------

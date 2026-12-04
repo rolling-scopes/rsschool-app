@@ -7,7 +7,7 @@ import { InterviewFeedback } from '@client/modules/Interviews/pages/InterviewFee
 import { useRouter } from 'next/router';
 import { CourseRole } from '@client/services/models';
 
-export default function (props: PageProps) {
+export default function CourseInterviewTypeFeedbackRoute(props: PageProps) {
   return (
     <SessionProvider allowedRoles={[CourseRole.Mentor]} course={props.course}>
       <FeedbackWrapper />

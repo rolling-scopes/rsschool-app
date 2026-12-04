@@ -27,7 +27,7 @@ function Page() {
   const [modal, setModal] = useState(false);
 
   const courseService = useMemo(() => new CourseService(courseId), [courseId]);
-  const courseManagerRole = useMemo(() => isCourseManager(session, courseId), [course, session]);
+  const courseManagerRole = useMemo(() => isCourseManager(session, courseId), [session, courseId]);
   const hasSelectedInterview = selected != null;
 
   const interviewsRequest = useRequest(
@@ -188,7 +188,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function CourseAdminInterviewsRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager, CourseRole.Supervisor]}>
       <Page />

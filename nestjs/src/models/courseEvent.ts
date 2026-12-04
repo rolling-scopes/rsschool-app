@@ -40,8 +40,8 @@ export class CourseEvent {
   @Column({ type: 'timestamptz', nullable: true })
   endTime: string | Date | null;
 
-  @Column({ nullable: true })
-  place: string;
+  @Column({ type: 'varchar', nullable: true })
+  place: string | null;
 
   @Column({ nullable: true })
   coordinator: string;

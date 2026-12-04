@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { fireEvent, render, screen } from '@testing-library/react';
 import MentorStatsModal from '../MentorStatsModal';
 import { MentorStats } from '@common/models';
@@ -20,11 +21,11 @@ describe('MentorStatsModal', () => {
         totalScore: 120,
       },
     ],
-  } as const;
+  };
 
   it('renders student statistics and calls onHide when closed', () => {
     const onHide = vi.fn();
-    render(<MentorStatsModal stats={stats as unknown as MentorStats} isVisible={true} onHide={onHide} />);
+    render(<MentorStatsModal stats={fromPartial<MentorStats>(stats)} isVisible={true} onHide={onHide} />);
 
     expect(screen.getByText('RS 2018 Q1 statistics')).toBeInTheDocument();
 

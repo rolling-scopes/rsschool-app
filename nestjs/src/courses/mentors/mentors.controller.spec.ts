@@ -1,3 +1,6 @@
+import type { PartialDeep } from 'type-fest';
+import type { AuthUser } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MentorsController } from './mentors.controller';
@@ -37,7 +40,7 @@ const mockMentorsService = {
   getRandomTask: vi.fn(),
 };
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('MentorsController', () => {
   let controller: MentorsController;

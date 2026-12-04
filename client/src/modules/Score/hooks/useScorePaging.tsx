@@ -1,5 +1,5 @@
 import { NextRouter } from 'next/router';
-import { ParsedUrlQuery } from 'querystring';
+import { ParsedUrlQuery } from 'node:querystring';
 import { useCallback } from 'react';
 import { CourseService } from '@client/services/course';
 import { getQueryParams } from '@client/shared/utils/queryParams-utils';
@@ -21,7 +21,7 @@ export function useScorePaging(router: NextRouter, courseService: CourseService,
       const { cityName, ['mentor.githubId']: mentor, githubId, name } = filters;
       const newQueryParams = getQueryParams({ cityName, ['mentor.githubId']: mentor, githubId, name }, currentQuery);
       setQueryParams(newQueryParams);
-      const field = scoreOrder.column?.sorter || 'rank';
+      const field = scoreOrder.columnKey || 'rank';
       const courseScore = await courseService.getCourseScore(
         pagination,
         { ...filters, activeOnly },
@@ -29,7 +29,7 @@ export function useScorePaging(router: NextRouter, courseService: CourseService,
       );
       return { content: courseScore.content, pagination: courseScore.pagination };
     },
-    [currentQuery, activeOnly],
+    [currentQuery, activeOnly, setQueryParams, courseService],
   );
 
   return [getCourseScore];

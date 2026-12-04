@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen } from '@testing-library/react';
 import { GratitudeDto } from '@client/api';
 import { GratitudeSection } from './index';
@@ -18,7 +19,11 @@ describe('GratitudeSection', () => {
   });
 
   test('should display gratitudes list if data is provided', () => {
-    const mockData = ['Feeback 1', 'Feedback 2', 'Feedback 3'] as unknown as GratitudeDto[];
+    const mockData = fromPartial<GratitudeDto[]>([
+      { comment: 'Feedback 1' },
+      { comment: 'Feedback 2' },
+      { comment: 'Feedback 3' },
+    ]);
 
     render(<GratitudeSection data={mockData} />);
 

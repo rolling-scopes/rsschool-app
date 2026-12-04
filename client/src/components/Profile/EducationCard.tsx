@@ -23,6 +23,22 @@ type Props = {
 const hasEmptyFields = (universities: UniversityProps[]) =>
   universities.some(({ university, faculty, graduationYear }) => !university || !faculty || !graduationYear);
 
+function renderContentItem({ graduationYear, university, faculty }: UniversityProps) {
+  return (
+    <List.Item>
+      <p>
+        {graduationYear && university && faculty ? (
+          <>
+            <Text strong>{graduationYear}</Text> {` ${university} / ${faculty}`}
+          </>
+        ) : (
+          '(Empty)'
+        )}
+      </p>
+    </List.Item>
+  );
+}
+
 const EducationCard = ({ isEditingModeEnabled, data, updateProfile }: Props) => {
   const [displayUniversities, setDisplayUniversities] = useState(data);
   const [universities, setUniversities] = useState(displayUniversities);
@@ -121,20 +137,6 @@ const EducationCard = ({ isEditingModeEnabled, data, updateProfile }: Props) => 
       </List.Item>
     );
   };
-
-  const renderContentItem = ({ graduationYear, university, faculty }: UniversityProps) => (
-    <List.Item>
-      <p>
-        {graduationYear && university && faculty ? (
-          <>
-            <Text strong>{graduationYear}</Text> {` ${university} / ${faculty}`}
-          </>
-        ) : (
-          '(Empty)'
-        )}
-      </p>
-    </List.Item>
-  );
 
   return (
     <CommonCardWithSettingsModal

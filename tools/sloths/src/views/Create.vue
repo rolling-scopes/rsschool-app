@@ -116,12 +116,37 @@
 </template>
 
 <script lang="ts">
+import isHtmlElement from '@/utils/html-element';
 import { defineComponent } from 'vue';
 import IconBtn from '@/components/buttons/IconBtn.vue';
 import usePagesStore from '@/stores/pages-store';
 import useCleanedStore from '@/stores/cleaned';
 import type { CanvasElement } from '@/common/types';
-import * as CanvasUtils from '@/utils/canvas-utils';
+import {
+  calcCanvasSizes,
+  calcElementsPosition,
+  calcElementsSizes,
+  canvasSize,
+  centeringElements,
+  deselectElements,
+  drawBackground,
+  drawBorder,
+  drawTextDown,
+  drawTextUp,
+  getCursor,
+  initElement,
+  initProperties,
+  invertHex,
+  loadImage,
+  moveElements,
+  scaleDownCanvas,
+  scaleTrueCanvas,
+  scaleUpCanvas,
+  scalingElements,
+  selectElements,
+  textMargin,
+  unhoverElements,
+} from '@/utils/canvas-utils';
 
 const { cleanedFilelist } = useCleanedStore();
 const { getPageCreateState, setPageCreateState } = usePagesStore();
@@ -138,12 +163,12 @@ export default defineComponent({
       images: [] as string[],
       index: 0,
       canvas: {} as HTMLCanvasElement,
-      canvasProps: CanvasUtils.initProperties(0.5, 1, 1.5),
+      canvasProps: initProperties(0.5, 1, 1.5),
       ctx: {} as CanvasRenderingContext2D,
       img: {} as HTMLImageElement,
-      imgCanvasElement: CanvasUtils.initElement(0, 0, 1, 0.1, 1, 2, false),
-      topCanvasElement: CanvasUtils.initElement(CanvasUtils.textMargin, 0, 1, 0.1, 1, 2),
-      bottomCanvasElement: CanvasUtils.initElement(0, CanvasUtils.canvasSize - CanvasUtils.textMargin, 1, 0.1, 1, 2),
+      imgCanvasElement: initElement(0, 0, 1, 0.1, 1, 2, false),
+      topCanvasElement: initElement(textMargin, 0, 1, 0.1, 1, 2),
+      bottomCanvasElement: initElement(0, canvasSize - textMargin, 1, 0.1, 1, 2),
       layers: [] as CanvasElement[],
     };
   },
@@ -156,24 +181,30 @@ export default defineComponent({
     const loaded = this.loadStore();
 
     const { canvas } = this.$refs;
-    if (!(canvas instanceof HTMLCanvasElement)) return;
+    if (!isHtmlElement(canvas, 'canvas')) {
+      return;
+    }
 
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
     this.canvas = canvas;
     this.ctx = ctx;
 
-    this.img = await CanvasUtils.loadImage(this.images[this.index]);
-    CanvasUtils.calcCanvasSizes(this.canvas, this.canvasProps.scaleSteps);
-    CanvasUtils.calcElementsSizes(
+    this.img = await loadImage(this.images[this.index]);
+    calcCanvasSizes(this.canvas, this.canvasProps.scaleSteps);
+    calcElementsSizes(
       this.img,
       this.imgCanvasElement,
       this.topCanvasElement,
       this.bottomCanvasElement,
       this.canvasProps.scaleSteps,
     );
-    if (!loaded) this.centering();
+    if (!loaded) {
+      this.centering();
+    }
 
     this.layers[0] = this.imgCanvasElement;
     this.layers[1] = this.topCanvasElement;
@@ -188,7 +219,7 @@ export default defineComponent({
 
   computed: {
     cursorPointer() {
-      return CanvasUtils.getCursor(this.layers);
+      return getCursor(this.layers);
     },
   },
 
@@ -202,25 +233,25 @@ export default defineComponent({
     },
 
     scaleUp() {
-      CanvasUtils.scaleUpCanvas(this.canvasProps);
+      scaleUpCanvas(this.canvasProps);
 
       this.draw();
     },
 
     scaleTrue() {
-      CanvasUtils.scaleTrueCanvas(this.canvasProps, this.layers);
+      scaleTrueCanvas(this.canvasProps, this.layers);
 
       this.draw();
     },
 
     scaleDown() {
-      CanvasUtils.scaleDownCanvas(this.canvasProps);
+      scaleDownCanvas(this.canvasProps);
 
       this.draw();
     },
 
     centering() {
-      CanvasUtils.centeringElements(
+      centeringElements(
         this.imgCanvasElement,
         this.topCanvasElement,
         this.bottomCanvasElement,
@@ -231,18 +262,18 @@ export default defineComponent({
     },
 
     draw() {
-      CanvasUtils.calcCanvasSizes(this.canvas, this.canvasProps.scaleSteps);
+      calcCanvasSizes(this.canvas, this.canvasProps.scaleSteps);
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      CanvasUtils.drawBackground(this.canvas, this.ctx, this.canvasProps);
+      drawBackground(this.canvas, this.ctx, this.canvasProps);
 
-      CanvasUtils.calcElementsSizes(
+      calcElementsSizes(
         this.img,
         this.imgCanvasElement,
         this.topCanvasElement,
         this.bottomCanvasElement,
         this.canvasProps.scaleSteps,
       );
-      CanvasUtils.calcElementsPosition(this.layers, this.canvasProps.scaleSteps);
+      calcElementsPosition(this.layers, this.canvasProps.scaleSteps);
 
       this.ctx.drawImage(
         this.img,
@@ -258,38 +289,38 @@ export default defineComponent({
 
       const { scaleSteps } = this.canvasProps;
       const { height } = this.canvas;
-      CanvasUtils.drawTextDown(height, this.ctx, this.canvasProps, this.topCanvasElement, scaleSteps, true);
-      CanvasUtils.drawTextUp(height, this.ctx, this.canvasProps, this.bottomCanvasElement, scaleSteps, true);
+      drawTextDown(height, this.ctx, this.canvasProps, this.topCanvasElement, scaleSteps, true);
+      drawTextUp(height, this.ctx, this.canvasProps, this.bottomCanvasElement, scaleSteps, true);
 
-      const color = CanvasUtils.invertHex(this.canvasProps.backgroundColor, this.canvasProps.backgroundTransparent);
-      this.layers.forEach(el => CanvasUtils.drawBorder(el, this.ctx, color));
+      const color = invertHex(this.canvasProps.backgroundColor, this.canvasProps.backgroundTransparent);
+      this.layers.forEach(el => drawBorder(el, this.ctx, color));
     },
 
     handleMouseMove(e: MouseEvent) {
-      CanvasUtils.moveElements(e, this.canvas, this.layers, this.canvasProps.scaleSteps);
+      moveElements(e, this.canvas, this.layers, this.canvasProps.scaleSteps);
 
       this.draw();
     },
 
     handleMouseDown(e: MouseEvent) {
-      CanvasUtils.selectElements(e, this.canvas, this.layers);
+      selectElements(e, this.canvas, this.layers);
 
       this.draw();
     },
 
     handleMouseUp() {
-      CanvasUtils.deselectElements(this.layers);
+      deselectElements(this.layers);
 
       this.draw();
     },
 
     handleMouseOut() {
-      CanvasUtils.unhoverElements(this.layers);
+      unhoverElements(this.layers);
       this.handleMouseUp();
     },
 
     handleWheel(e: WheelEvent) {
-      CanvasUtils.scalingElements(e, this.layers, this.canvasProps);
+      scalingElements(e, this.layers, this.canvasProps);
 
       this.draw();
     },
@@ -298,13 +329,17 @@ export default defineComponent({
       this.index = i;
 
       const { imgs } = this.$refs;
-      if (!(imgs instanceof Array)) return;
+      if (!Array.isArray(imgs)) {
+        return;
+      }
 
       const image = imgs[this.index];
-      if (!(image instanceof HTMLImageElement)) return;
+      if (!isHtmlElement(image, 'img')) {
+        return;
+      }
 
       this.img = image;
-      CanvasUtils.calcElementsSizes(
+      calcElementsSizes(
         this.img,
         this.imgCanvasElement,
         this.topCanvasElement,
@@ -327,7 +362,9 @@ export default defineComponent({
     copyImage() {
       this.canvas.toBlob(blob => {
         const type = blob?.type;
-        if (!type) return;
+        if (!type) {
+          return;
+        }
         const item = new ClipboardItem({ [type]: blob });
         navigator.clipboard.write([item]);
       });
@@ -335,10 +372,14 @@ export default defineComponent({
 
     loadStore(): boolean {
       const str = getPageCreateState();
-      if (!str) return false;
+      if (!str) {
+        return false;
+      }
 
       const data = JSON.parse(str);
-      if (!data) return false;
+      if (!data) {
+        return false;
+      }
 
       Object.assign(this.$data, data);
       return true;

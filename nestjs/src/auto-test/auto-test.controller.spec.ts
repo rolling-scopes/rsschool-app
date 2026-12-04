@@ -7,7 +7,7 @@ import { AutoTestService } from './auto-test.service';
 import { AutoTestTaskDto } from './dto/auto-test-task.dto';
 import { BasicAutoTestTaskDto } from './dto/basic-auto-test-task.dto';
 
-const mockBasicTask = {
+const mockBasicTask = Object.assign(new Task(), {
   id: 1,
   name: 'Self education task',
   attributes: {
@@ -18,9 +18,9 @@ const mockBasicTask = {
       tresholdPercentage: 70,
     },
   },
-} as Partial<Task> as Task;
+});
 
-const mockDetailedTask = {
+const mockDetailedTask = Object.assign(new Task(), {
   id: 2,
   name: 'Detailed task',
   type: 'selfeducation',
@@ -36,7 +36,7 @@ const mockDetailedTask = {
   attributes: {},
   createdDate: '2024-01-01',
   updatedDate: '2024-01-02',
-} as unknown as Task;
+});
 
 describe('AutoTestController', () => {
   let controller: AutoTestController;

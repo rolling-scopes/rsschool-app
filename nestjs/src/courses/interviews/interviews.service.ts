@@ -63,18 +63,23 @@ export class InterviewsService {
 
   public static getLastStageInterview = (stageInterviews: StageInterview[]) => {
     const [lastInterview] = stageInterviews
-      .filter(interview => interview.isCompleted)
-      .map(({ stageInterviewFeedbacks, score, courseTask }) =>
-        stageInterviewFeedbacks.map(feedback => ({
-          date: feedback.updatedDate,
-          rating:
-            score ??
-            InterviewsService.getInterviewRatings(JSON.parse(feedback.json) as StageInterviewFeedbackJson).rating,
-          version: feedback.version,
-          maxScore: courseTask?.maxScore,
-        })),
-      )
-      .reduce((acc, cur) => acc.concat(cur), [])
+      .flatMap(interview => {
+        if (!interview.isCompleted) {
+          return [];
+        }
+        const { stageInterviewFeedbacks, score, courseTask } = interview;
+        return [
+          stageInterviewFeedbacks.map(feedback => ({
+            date: feedback.updatedDate,
+            rating:
+              score ??
+              InterviewsService.getInterviewRatings(JSON.parse(feedback.json) as StageInterviewFeedbackJson).rating,
+            version: feedback.version,
+            maxScore: courseTask?.maxScore,
+          })),
+        ];
+      })
+      .flat()
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return lastInterview;
@@ -362,9 +367,9 @@ export class InterviewsService {
 
     const { mentors: crossMentors } = this.crossMentorService.distribute(mentors, existingPairs, registeredStudentsIds);
 
-    const taskCheckPairs = crossMentors
-      .map(stm => stm.students?.map(s => ({ courseTaskId, mentorId: stm.id, studentId: s.id })) ?? [])
-      .reduce((acc, student) => acc.concat(student), []);
+    const taskCheckPairs = crossMentors.flatMap(
+      stm => stm.students?.map(s => ({ courseTaskId, mentorId: stm.id, studentId: s.id })) ?? [],
+    );
 
     if (taskCheckPairs.length > 0) {
       await this.taskCheckerRepository.save(taskCheckPairs);
@@ -698,10 +703,7 @@ export class InterviewsService {
       .getMany();
 
     return records.map(record => ({
-      name: [record.user.firstName, record.user.lastName]
-        .filter(Boolean)
-        .map(s => s.trim())
-        .join(' '),
+      name: [record.user.firstName, record.user.lastName].flatMap(name => (name ? [name.trim()] : [])).join(' '),
       isActive: !record.isExpelled && !record.isFailed,
       id: record.id,
       githubId: record.user.githubId,

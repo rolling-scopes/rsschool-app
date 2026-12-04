@@ -24,11 +24,13 @@ vi.mock('@client/shared/components/PageLayout', () => ({
 
 const { getNotifications } = vi.hoisted(() => ({ getNotifications: vi.fn() }));
 
+function MockNotificationsService() {
+  return { getNotifications };
+}
+
 vi.mock('@client/modules/Notifications/services/notifications', async () => ({
   ...(await vi.importActual('@client/modules/Notifications/services/notifications')),
-  NotificationsService: function NotificationsService() {
-    return { getNotifications };
-  },
+  NotificationsService: MockNotificationsService,
 }));
 
 describe('Notifications AdminPage wrapper', () => {

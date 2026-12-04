@@ -55,6 +55,10 @@ const usersRepository = {
   createQueryBuilder: vi.fn(),
 };
 
+function buildUser(overrides: Partial<AuthUser>): AuthUser {
+  return { appRoles: [Role.User], courses: {}, ...overrides } as AuthUser;
+}
+
 describe('StudentsService', () => {
   let service: StudentsService;
 
@@ -168,9 +172,6 @@ describe('StudentsService', () => {
   });
 
   describe('canAccessStudent', () => {
-    const buildUser = (overrides: Partial<AuthUser>): AuthUser =>
-      ({ appRoles: [Role.User], courses: {}, ...overrides }) as AuthUser;
-
     it('denies when the student does not exist', async () => {
       studentRepository.findOneBy.mockResolvedValue(null);
       stageInterviewRepository.find.mockResolvedValue([]);

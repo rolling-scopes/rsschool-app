@@ -140,7 +140,7 @@ describe('DistributeStudentsService', () => {
       // modifyTeams is called once with the filled team and the distributed student flagged.
       expect(queryRunner.manager.save).toHaveBeenCalledWith(Team, [existingTeam]);
       expect(queryRunner.manager.save).toHaveBeenCalledWith(TeamDistributionStudent, [
-        { ...studentToPlace, distributed: true },
+        Object.assign(new TeamDistributionStudent(), studentToPlace, { distributed: true }),
       ]);
       expect(existingTeam.students.map(s => s.id)).toContain(2);
       expect(queryRunner.commitTransaction).toHaveBeenCalled();
@@ -244,7 +244,7 @@ describe('DistributeStudentsService', () => {
       const savedTeams = queryRunner.manager.save.mock.calls.find(call => call[0] === Team)?.[1] as Team[];
       expect(savedTeams).toHaveLength(2);
       // Every student ends up assigned; total assigned equals 4.
-      const assignedIds = savedTeams.flatMap(t => t.students.map(s => s.id)).sort();
+      const assignedIds = savedTeams.flatMap(t => t.students.map(s => s.id)).sort((a, b) => a - b);
       expect(assignedIds).toEqual([1, 2, 3, 4]);
       // Each team's lead is the lowest-rank member.
       for (const team of savedTeams) {
@@ -279,7 +279,7 @@ describe('DistributeStudentsService', () => {
       expect(teamService.generatePassword).toHaveBeenCalledTimes(1);
       const savedTeams = queryRunner.manager.save.mock.calls.find(call => call[0] === Team)?.[1] as Team[];
       expect(savedTeams).toHaveLength(1);
-      expect(savedTeams[0]!.students.map(s => s.id).sort()).toEqual([1, 2]);
+      expect(savedTeams[0]!.students.map(s => s.id).sort((a, b) => a - b)).toEqual([1, 2]);
       // Lead is the lowest-rank student (id 2 with rank 1).
       expect((savedTeams[0] as Team & { teamLeadId: number }).teamLeadId).toBe(2);
     });
@@ -356,7 +356,7 @@ describe('DistributeStudentsService', () => {
       const savedTeams = queryRunner.manager.save.mock.calls.find(call => call[0] === Team)?.[1] as Team[];
       expect(savedTeams).toHaveLength(2);
       // All three students are still placed; no phantom student from the out-of-range pick.
-      const assignedIds = savedTeams.flatMap(t => t.students.map(s => s.id)).sort();
+      const assignedIds = savedTeams.flatMap(t => t.students.map(s => s.id)).sort((a, b) => a - b);
       expect(assignedIds).toEqual([1, 2, 3]);
     });
   });

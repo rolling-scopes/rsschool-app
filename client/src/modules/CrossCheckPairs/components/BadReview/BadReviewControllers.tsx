@@ -1,5 +1,6 @@
 import { Button, Col, Modal, Row, Select, Spin } from 'antd';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRequest } from 'ahooks';
+import { useMemo, useState } from 'react';
 import { CheckService } from '@client/services/check';
 import { CourseTaskDetailedDto } from '@client/api';
 import { BadReviewTable } from './BadReviewTable';
@@ -23,21 +24,19 @@ export type checkType = 'Bad comment' | 'Did not check' | 'No type';
 export function BadReviewControllers({ courseTasks, courseId }: IBadReviewControllersProps) {
   const { Option } = Select;
   const [taskId, setTaskId] = useState<number>();
-  const [data, setData] = useState<IBadReview[]>();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [checkType, setCheckType] = useState<checkType>();
+  const [checkType, setCheckType] = useState<checkType>('No type');
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const checkService = useMemo(() => new CheckService(), []);
 
-  const getData = useCallback(async (): Promise<void> => {
-    if (taskId && checkType) {
-      setIsLoading(true);
-      const dataFromService = await checkService.getData(taskId, checkType, courseId);
-      setData(dataFromService);
-      setIsLoading(false);
-    }
-  }, [taskId, checkType, checkService, courseId]);
-
+  const { data, loading: isLoading } = useRequest(
+    async () => {
+      if (!taskId) {
+        return [];
+      }
+      return checkService.getData(taskId, checkType, courseId);
+    },
+    { ready: !!taskId, refreshDeps: [taskId, checkType, courseId] },
+  );
   const showModal = () => {
     setIsModalVisible(true);
   };
@@ -51,12 +50,6 @@ export function BadReviewControllers({ courseTasks, courseId }: IBadReviewContro
     showModal();
   };
 
-  useEffect(() => setCheckType('No type'), [taskId]);
-
-  useEffect(() => {
-    getData();
-  }, [checkType]);
-
   return (
     <>
       <Row gutter={16} justify="start" style={{ marginBottom: '10px' }}>
@@ -64,7 +57,10 @@ export function BadReviewControllers({ courseTasks, courseId }: IBadReviewContro
           <Select
             placeholder="Select task"
             style={{ width: 200 }}
-            onChange={(value: number) => setTaskId(value)}
+            onChange={(value: number) => {
+              setTaskId(value);
+              setCheckType('No type');
+            }}
             showSearch
             optionFilterProp="label"
           >
@@ -87,7 +83,7 @@ export function BadReviewControllers({ courseTasks, courseId }: IBadReviewContro
         </Col>
         <Col>
           <Button type="primary" danger onClick={() => buttonHandler('Did not check')} disabled={!taskId}>
-            Didn't check
+            Didn&apos;t check
           </Button>
         </Col>
       </Row>

@@ -27,8 +27,8 @@ export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
     return {
       props: { data },
     };
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    process.stderr.write(`Could not load the public résumé: ${String(error)}\n`);
 
     return {
       redirect: {

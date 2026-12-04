@@ -10,7 +10,7 @@ export type ListProps<T> = {
   header?: ReactNode;
   itemLayout?: 'horizontal' | 'vertical';
   split?: boolean;
-  rowKey?: string | ((item: T) => string);
+  rowKey?: Extract<keyof T, string> | ((item: T) => string);
   style?: CSSProperties;
   className?: string;
 };
@@ -39,16 +39,14 @@ export function List<T>({
 
   const listLayout = itemLayout === 'horizontal' ? 'row' : 'column';
 
-  const containerStyle: CSSProperties = {
-    ...(bordered
-      ? {
-          border: `1px solid ${token.colorBorder}`,
-          borderRadius: token.borderRadiusLG,
-          padding: `${padding.v}px ${padding.h}px`,
-        }
-      : {}),
-    ...style,
-  };
+  const containerStyle: CSSProperties | undefined = bordered
+    ? {
+        border: `1px solid ${token.colorBorder}`,
+        borderRadius: token.borderRadiusLG,
+        padding: `${padding.v}px ${padding.h}px`,
+        ...style,
+      }
+    : style;
 
   return (
     <Flex vertical data-size={size} style={containerStyle} className={className}>

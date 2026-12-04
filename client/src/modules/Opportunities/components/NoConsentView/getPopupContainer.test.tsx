@@ -9,27 +9,29 @@ import { NoConsentView } from './index';
 // `triggerNode.parentElement || document.body` are exercised.
 const { capturedContainers } = vi.hoisted(() => ({ capturedContainers: [] as unknown[] }));
 
+function Tooltip({
+  children,
+  getPopupContainer,
+}: {
+  children: ReactNode;
+  getPopupContainer?: (node: HTMLElement) => HTMLElement;
+}) {
+  if (getPopupContainer) {
+    // 1) A node WITH a parentElement → the `triggerNode.parentElement` branch.
+    const withParent = document.createElement('span');
+    document.createElement('div').append(withParent);
+    capturedContainers.push(getPopupContainer(withParent));
+
+    // 2) A detached node (no parentElement) → the `|| document.body` fallback.
+    const detached = document.createElement('span');
+    capturedContainers.push(getPopupContainer(detached));
+  }
+  return <>{children}</>;
+}
+
 vi.mock('antd', async () => {
   const actual = (await vi.importActual('antd')) as typeof import('antd');
-  const Tooltip = ({
-    children,
-    getPopupContainer,
-  }: {
-    children: ReactNode;
-    getPopupContainer?: (node: HTMLElement) => HTMLElement;
-  }) => {
-    if (getPopupContainer) {
-      // 1) A node WITH a parentElement → the `triggerNode.parentElement` branch.
-      const withParent = document.createElement('span');
-      document.createElement('div').appendChild(withParent);
-      capturedContainers.push(getPopupContainer(withParent));
 
-      // 2) A detached node (no parentElement) → the `|| document.body` fallback.
-      const detached = document.createElement('span');
-      capturedContainers.push(getPopupContainer(detached));
-    }
-    return <>{children}</>;
-  };
   return { ...actual, Tooltip };
 });
 

@@ -18,9 +18,9 @@ const coursesApi = new CoursesApi();
 export function CoursesListModal(props: Props) {
   const { loading, value } = useAsync(() => coursesApi.getCourses(), []);
 
-  const courses = value?.data ?? [];
+  const courses = value?.data;
 
-  const handleModalSubmit = async (values: any) => {
+  const handleModalSubmit = async (values: { courseId: number }) => {
     const record = createRecord(values);
     props.onSubmit(record);
   };
@@ -34,7 +34,7 @@ export function CoursesListModal(props: Props) {
       if (!input) {
         return false;
       }
-      const task = courses.find(t => t.id === Number(option?.value));
+      const task = courses?.find(t => t.id === Number(option?.value));
       return task?.name.toLowerCase().includes(input.toLowerCase()) ?? false;
     },
     [courses],
@@ -56,7 +56,7 @@ export function CoursesListModal(props: Props) {
       {props.children}
       <Form.Item name="courseId" label="Course" rules={[{ required: true, message: 'Please select a course' }]}>
         <Select filterOption={filterOption} showSearch placeholder="Please select a course">
-          {courses.map(task => (
+          {courses?.map(task => (
             <Option key={task.id} value={task.id}>
               {task.name}
             </Option>

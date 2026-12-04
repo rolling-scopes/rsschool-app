@@ -25,7 +25,7 @@ describe('PreparedComment', () => {
           <PreparedComment text="" />
         </section>
         <section data-testid="undefined">
-          <PreparedComment text={undefined as unknown as string} />
+          <PreparedComment text={undefined} />
         </section>
       </>,
     );

@@ -28,7 +28,7 @@ export function QuestionList({ form, question, stepId }: Props) {
     return examples.filter(
       (question: InterviewQuestion) => formQuestions?.some(({ id }) => id === question.id) !== true,
     );
-  }, [formQuestions]);
+  }, [formQuestions, examples]);
 
   return (
     <>
@@ -104,6 +104,6 @@ export function QuestionList({ form, question, stepId }: Props) {
 
 function generateId() {
   const randomNum = Math.random();
-  const id = randomNum.toString(36).substring(2, 11); // Generate a string of 9 characters
+  const id = randomNum.toString(36).slice(2, 11); // Generate a string of 9 characters
   return id;
 }

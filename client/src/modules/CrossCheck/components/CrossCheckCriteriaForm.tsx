@@ -53,7 +53,7 @@ export function CrossCheckCriteriaForm({
     } else {
       setScore(initialData?.score ?? 0);
     }
-  }, [criteriaData, initialData]);
+  }, [criteriaData, initialData, setScore]);
 
   function updateCriteriaData(updatedEntry: CrossCheckCriteriaDataDto) {
     const index = criteriaData.findIndex(item => item.key === updatedEntry.key);

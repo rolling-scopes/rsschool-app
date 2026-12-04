@@ -11,7 +11,7 @@ const mockUserGroup = {
   name: 'Group',
   roles: [],
   users: [{ id: 10, githubId: 'github-a', name: 'Anna Apple' }],
-} as unknown as UserGroupDto;
+} as UserGroupDto;
 
 const mockCreate = vi.fn(() => Promise.resolve(mockUserGroup));
 const mockGetAll = vi.fn(() => Promise.resolve([mockUserGroup, mockUserGroup]));

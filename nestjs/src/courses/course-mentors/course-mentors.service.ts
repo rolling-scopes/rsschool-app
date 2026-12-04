@@ -203,12 +203,13 @@ export class CourseMentorsService {
     }
 
     const { maxStudentsLimit, preferedStudentsLocation } = input;
-    const data = {
-      ...(maxStudentsLimit ? { maxStudentsLimit } : {}),
-      ...(preferedStudentsLocation
-        ? { studentsPreference: preferedStudentsLocation as Mentor['studentsPreference'] }
-        : {}),
-    };
+    const data: Partial<Pick<Mentor, 'maxStudentsLimit' | 'studentsPreference'>> = {};
+    if (maxStudentsLimit) {
+      data.maxStudentsLimit = maxStudentsLimit;
+    }
+    if (preferedStudentsLocation) {
+      data.studentsPreference = preferedStudentsLocation as Mentor['studentsPreference'];
+    }
     const exist = await this.mentorsRepository.findOne({ where: { courseId, userId: user.id } });
     let mentorId = exist?.id;
     if (mentorId == null) {
@@ -234,14 +235,14 @@ export class CourseMentorsService {
           ...data,
         });
         mentorId = identifier?.['id'];
-      } catch (err) {
+      } catch (error) {
         if (
-          err instanceof QueryFailedError &&
-          (err as { driverError?: { code?: string } }).driverError?.code === '23505'
+          error instanceof QueryFailedError &&
+          (error as { driverError?: { code?: string } }).driverError?.code === '23505'
         ) {
           throw new ConflictException('Mentor is already registered for this course (concurrent request).');
         }
-        throw err;
+        throw error;
       }
     } else {
       await this.mentorsRepository.update(mentorId, data);

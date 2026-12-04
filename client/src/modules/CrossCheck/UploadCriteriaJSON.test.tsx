@@ -7,13 +7,15 @@ import { UploadCriteriaJSON } from './UploadCriteriaJSON';
 // driving the parse branch. Stub it to expose `onChange` via a button so the
 // test can fire controlled UploadChangeParam payloads. FileReader is stubbed
 // below so we feed the parser controlled JSON text and assert the result.
-let capturedOnChange: NonNullable<UploadProps['onChange']> | undefined;
+const renderUpload = vi.hoisted(() => vi.fn<(props: UploadProps) => void>());
+function Upload(props: UploadProps & { children?: React.ReactNode }) {
+  renderUpload(props);
+  return <div data-testid="upload-stub">{props.children}</div>;
+}
+
 vi.mock('antd', async () => {
   const actual = await vi.importActual<typeof import('antd')>('antd');
-  const Upload = (props: UploadProps & { children?: React.ReactNode }) => {
-    capturedOnChange = props.onChange;
-    return <div data-testid="upload-stub">{props.children}</div>;
-  };
+
   return { ...actual, Upload };
 });
 
@@ -22,15 +24,15 @@ vi.mock('antd', async () => {
 // Errors thrown by onload (e.g. JSON.parse on bad input) are captured rather than
 // surfaced as unhandled rejections so tests can assert the observable effect.
 let nextResult = '';
-let lastOnloadError: unknown = null;
+const onloadError = vi.fn();
 class MockFileReader {
   onload: ((e: { target: { result: string } }) => void) | null = null;
   readAsText() {
     Promise.resolve().then(() => {
       try {
         this.onload?.({ target: { result: nextResult } });
-      } catch (e) {
-        lastOnloadError = e;
+      } catch (error) {
+        onloadError(error);
       }
     });
   }
@@ -43,7 +45,7 @@ vi.mock('@client/hooks', () => ({
 
 async function fireUpload(jsonText: string, fileName = 'criteria.json') {
   nextResult = jsonText;
-  capturedOnChange?.({
+  renderUpload.mock.lastCall?.[0].onChange?.({
     file: { status: 'done', name: fileName, originFileObj: new Blob([jsonText]) },
   } as never);
   // Flush the deferred FileReader.onload microtask.
@@ -61,7 +63,7 @@ afterAll(() => {
 describe('<UploadCriteriaJSON /> parse branches', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    capturedOnChange = undefined;
+    renderUpload.mockClear();
   });
 
   it('handles valid, empty, missing, invalid, and unfinished uploads', async () => {
@@ -86,33 +88,33 @@ describe('<UploadCriteriaJSON /> parse branches', () => {
     ]);
     expect(success).toHaveBeenCalledWith('criteria.json file uploaded successfully');
 
-    vi.clearAllMocks();
+    [onLoad, warning, success].forEach(mock => mock.mockClear());
 
     await fireUpload(JSON.stringify({ criteria: [] }));
 
     expect(warning).toHaveBeenCalledWith('There is no criteria for downloading');
     expect(onLoad).not.toHaveBeenCalled();
 
-    vi.clearAllMocks();
+    [onLoad, warning, success].forEach(mock => mock.mockClear());
 
     await fireUpload(JSON.stringify({ somethingElse: true }));
 
     expect(warning).toHaveBeenCalledWith('There is no criteria for downloading');
     expect(onLoad).not.toHaveBeenCalled();
 
-    vi.clearAllMocks();
-    lastOnloadError = null;
+    [onLoad, warning, success].forEach(mock => mock.mockClear());
+    onloadError.mockClear();
 
     await fireUpload('not-valid-json');
 
     // JSON.parse threw inside onload (captured by the FileReader mock).
-    expect(lastOnloadError).toBeInstanceOf(Error);
+    expect(onloadError.mock.lastCall?.[0]).toBeInstanceOf(Error);
     expect(onLoad).not.toHaveBeenCalled();
     expect(success).not.toHaveBeenCalled();
 
-    vi.clearAllMocks();
+    [onLoad, warning, success].forEach(mock => mock.mockClear());
 
-    capturedOnChange?.({
+    renderUpload.mock.lastCall?.[0].onChange?.({
       file: { status: 'uploading', name: 'criteria.json' },
     } as never);
     await Promise.resolve();

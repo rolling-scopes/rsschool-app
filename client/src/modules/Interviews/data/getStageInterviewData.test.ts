@@ -9,20 +9,28 @@ const { getStudent, getCourseTasks, getCourseStats, getInterviewFeedback } = vi.
   getInterviewFeedback: vi.fn(),
 }));
 
+function MockCoursesInterviewsApi() {
+  return { getInterviewFeedback };
+}
+
+function MockCourseStatsApi() {
+  return { getCourseStats };
+}
+
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
+function MockStudentsApi() {
+  return { getStudent };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  StudentsApi: function StudentsApi() {
-    return { getStudent };
-  },
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
-  CourseStatsApi: function CourseStatsApi() {
-    return { getCourseStats };
-  },
-  CoursesInterviewsApi: function CoursesInterviewsApi() {
-    return { getInterviewFeedback };
-  },
+  StudentsApi: MockStudentsApi,
+  CoursesTasksApi: MockCoursesTasksApi,
+  CourseStatsApi: MockCourseStatsApi,
+  CoursesInterviewsApi: MockCoursesInterviewsApi,
 }));
 
 // getTasksTotalScore is part of the data computation; provide a deterministic stub.

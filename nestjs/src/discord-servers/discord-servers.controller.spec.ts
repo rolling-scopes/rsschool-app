@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DiscordServer } from '@entities/discordServer';
@@ -6,14 +7,14 @@ import { DiscordServersController } from './discord-servers.controller';
 import { DiscordServersService } from './discord-servers.service';
 import { DiscordServerDto, CreateDiscordServerDto, UpdateDiscordServerDto } from './dto';
 
-const mockDiscordServer = {
+const mockDiscordServer = Object.assign(new DiscordServer(), {
   id: 1,
   name: 'RS School',
   gratitudeUrl: 'https://discord.gg/gratitude',
   mentorsChatUrl: 'https://discord.gg/mentors',
-  createdDate: 1700000000000,
-  updatedDate: 1700000001000,
-} as Partial<DiscordServer> as DiscordServer;
+  createdDate: 1_700_000_000_000,
+  updatedDate: 1_700_000_001_000,
+});
 
 describe('DiscordServersController', () => {
   let controller: DiscordServersController;
@@ -51,7 +52,7 @@ describe('DiscordServersController', () => {
         gratitudeUrl: 'https://discord.gg/gratitude',
         mentorsChatUrl: 'https://discord.gg/mentors',
       };
-      service.create.mockResolvedValue({ ...mockDiscordServer, ...dto });
+      service.create.mockResolvedValue(Object.assign(clone(mockDiscordServer), dto));
 
       const result = await controller.create(dto);
 
@@ -62,8 +63,8 @@ describe('DiscordServersController', () => {
         name: 'RS School',
         gratitudeUrl: 'https://discord.gg/gratitude',
         mentorsChatUrl: 'https://discord.gg/mentors',
-        createdDate: 1700000000000,
-        updatedDate: 1700000001000,
+        createdDate: 1_700_000_000_000,
+        updatedDate: 1_700_000_001_000,
       });
     });
   });
@@ -129,7 +130,7 @@ describe('DiscordServersController', () => {
         gratitudeUrl: 'https://discord.gg/gratitude',
         mentorsChatUrl: 'https://discord.gg/mentors',
       };
-      service.update.mockResolvedValue({ ...mockDiscordServer, ...dto });
+      service.update.mockResolvedValue(Object.assign(clone(mockDiscordServer), dto));
 
       const result = await controller.update(1, dto);
 

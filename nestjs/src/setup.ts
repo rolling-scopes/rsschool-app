@@ -1,5 +1,5 @@
 import { BadRequestException, INestApplication, ValidationError, ValidationPipe } from '@nestjs/common';
-import * as Sentry from '@sentry/node';
+import { init } from '@sentry/node';
 import cookieParser from 'cookie-parser';
 import { json } from 'express';
 import { Logger } from 'nestjs-pino';
@@ -60,7 +60,7 @@ export function setupApp(app: INestApplication) {
   if (process.env.SENTRY_DSN) {
     const ignoredExceptions = ['UnauthorizedException', 'TokenExpiredError', 'NotFoundException'];
 
-    Sentry.init({
+    init({
       dsn: process.env.SENTRY_DSN,
       enableTracing: false,
       defaultIntegrations: false,

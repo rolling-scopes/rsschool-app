@@ -16,6 +16,10 @@ vi.mock('@client/api', async importOriginal => {
   };
 });
 
+function Host() {
+  return <>{renderSocialLinks([{ title: 'myspace', url: 'https://myspace.com/rs' }])}</>;
+}
+
 describe('Instructions', () => {
   beforeEach(() => getInviteLinkByDiscordServerId.mockReset().mockResolvedValue({ data: 'https://t.me/rsschool' }));
 
@@ -46,9 +50,6 @@ describe('Instructions', () => {
   });
 
   it('renders a social link with no icon for an unknown platform title', () => {
-    function Host() {
-      return <>{renderSocialLinks([{ title: 'myspace', url: 'https://myspace.com/rs' }])}</>;
-    }
     render(<Host />);
 
     const link = screen.getByRole('link');

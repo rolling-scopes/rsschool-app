@@ -59,14 +59,18 @@ const { getEvents, getDisciplines } = vi.hoisted(() => ({
   getDisciplines: vi.fn(),
 }));
 
+function MockDisciplinesApi() {
+  return { getDisciplines };
+}
+
+function MockEventsApi() {
+  return { getEvents };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  EventsApi: function EventsApi() {
-    return { getEvents };
-  },
-  DisciplinesApi: function DisciplinesApi() {
-    return { getDisciplines };
-  },
+  EventsApi: MockEventsApi,
+  DisciplinesApi: MockDisciplinesApi,
 }));
 
 // formState.submitEvent does the real API persistence. Mock it so we assert the modal
@@ -78,10 +82,12 @@ vi.mock('./formState', async () => ({
 }));
 
 // UserService backs UserSearch remote search.
+function MockUserService() {
+  return { searchUser: vi.fn().mockResolvedValue([]) };
+}
+
 vi.mock('@client/services/user', () => ({
-  UserService: function UserService() {
-    return { searchUser: vi.fn().mockResolvedValue([]) };
-  },
+  UserService: MockUserService,
 }));
 
 // UserSearch is a remote Select (brittle) → controlled stub preserving value/onChange.
@@ -90,7 +96,7 @@ vi.mock('@client/shared/components/UserSearch', () => ({
   UserSearch: (props: {
     value?: number;
     onChange?: (v: number) => void;
-    searchFn?: (text: string) => Promise<unknown>;
+    searchFn?: NonNullable<import('@client/shared/components/UserSearch').UserProps['searchFn']>;
   }) => (
     <input
       data-testid="task-owner"

@@ -33,14 +33,14 @@ exports[`getPersonalToRender > should return correct data in case all values are
 [
   {
     "title": "English",
-    "value": "B1",
+    "value": "b1",
   },
   {
     "title": "Self Introduction",
     "value": <a
       className="rs-link"
       href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-      rel="nofollow"
+      rel="nofollow noreferrer"
       target="_blank"
     >
       https://www.youtube.com/watch?v=dQw4w9WgXcQ

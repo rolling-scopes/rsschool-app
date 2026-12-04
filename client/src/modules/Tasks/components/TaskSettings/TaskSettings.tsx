@@ -5,7 +5,7 @@ import { CriteriaDto, TaskDtoTypeEnum } from '@client/api';
 import { CrossCheckTaskCriteriaPanel, GitHubPanel, JsonAttributesPanel } from '@client/modules/Tasks/components';
 import { TASK_SETTINGS_HEADERS } from '@client/modules/Tasks/constants';
 import { Settings, SettingsSet } from '@client/modules/Tasks/types';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 
 type Props = {
   dataCriteria: CriteriaDto[];
@@ -15,7 +15,11 @@ type Props = {
 
 const { Text } = Typography;
 
-export function TaskSettings({ dataCriteria, taskType, setDataCriteria }: Props) {
+export function TaskSettings(props: Props) {
+  return <TaskSettingsForm key={props.taskType} {...props} />;
+}
+
+function TaskSettingsForm({ dataCriteria, taskType, setDataCriteria }: Props) {
   const [activeKey, setActiveKey] = useState<CollapseProps['activeKey']>([]);
   const { json, github, crossCheck } = getSettings(taskType);
 
@@ -41,11 +45,6 @@ export function TaskSettings({ dataCriteria, taskType, setDataCriteria }: Props)
   ];
 
   const handleChange: CollapseProps['onChange'] = key => setActiveKey(key);
-
-  // collapse opened panel(s)
-  useEffect(() => {
-    setActiveKey([]);
-  }, [taskType]);
 
   return (
     <Space orientation="vertical" size={16} style={{ width: '100%' }}>

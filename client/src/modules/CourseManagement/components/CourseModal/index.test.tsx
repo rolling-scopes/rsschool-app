@@ -67,11 +67,13 @@ const { getCourse, createCourse, updateCourse, copyCourse } = vi.hoisted(() => (
   copyCourse: vi.fn(),
 }));
 
+function MockCoursesApi() {
+  return { getCourse, createCourse, updateCourse, copyCourse };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesApi: function CoursesApi() {
-    return { getCourse, createCourse, updateCourse, copyCourse };
-  },
+  CoursesApi: MockCoursesApi,
 }));
 
 const disciplines = [
@@ -113,6 +115,30 @@ const editCourse = {
   planned: false,
   inviteOnly: false,
 };
+
+async function fillCreateForm() {
+  fireEvent.change(screen.getByLabelText('Course Name'), { target: { value: 'New Course' } });
+  fireEvent.change(screen.getByLabelText('Full Course Name'), { target: { value: 'New Full Course' } });
+  fireEvent.change(screen.getByLabelText('Alias'), { target: { value: 'newc' } });
+
+  const discord = screen.getByLabelText('Discord/Telegram channel');
+  fireEvent.mouseDown(discord);
+  fireEvent.click(await within(document.body).findByText('RS Discord'));
+
+  const disc = screen.getByLabelText('Disciplines');
+  fireEvent.mouseDown(disc);
+  const fe = await within(document.body).findAllByText('Frontend');
+  fireEvent.click(fe.at(-1));
+
+  const descUrl = screen.getByLabelText('Description Url');
+  fireEvent.mouseDown(descUrl);
+  fireEvent.click(await within(document.body).findByText('JavaScript'));
+
+  // Start - End Date RangePicker (the only range picker visible in the create form):
+  // set start/end through the stubbed inputs, which emit dayjs values to the form.
+  fireEvent.change(screen.getByTestId('range-start'), { target: { value: '2024-01-01' } });
+  fireEvent.change(screen.getByTestId('range-end'), { target: { value: '2024-06-01' } });
+}
 
 describe('<CourseModal />', () => {
   beforeEach(() => {
@@ -259,29 +285,6 @@ describe('<CourseModal />', () => {
 
   // Fill the create form's required fields (text, selects, and the RangePicker via its
   // two date input cells). Returns nothing; the form is left valid and ready to submit.
-  async function fillCreateForm() {
-    fireEvent.change(screen.getByLabelText('Course Name'), { target: { value: 'New Course' } });
-    fireEvent.change(screen.getByLabelText('Full Course Name'), { target: { value: 'New Full Course' } });
-    fireEvent.change(screen.getByLabelText('Alias'), { target: { value: 'newc' } });
-
-    const discord = screen.getByLabelText('Discord/Telegram channel');
-    fireEvent.mouseDown(discord);
-    fireEvent.click(await within(document.body).findByText('RS Discord'));
-
-    const disc = screen.getByLabelText('Disciplines');
-    fireEvent.mouseDown(disc);
-    const fe = await within(document.body).findAllByText('Frontend');
-    fireEvent.click(fe[fe.length - 1]);
-
-    const descUrl = screen.getByLabelText('Description Url');
-    fireEvent.mouseDown(descUrl);
-    fireEvent.click(await within(document.body).findByText('JavaScript'));
-
-    // Start - End Date RangePicker (the only range picker visible in the create form):
-    // set start/end through the stubbed inputs, which emit dayjs values to the form.
-    fireEvent.change(screen.getByTestId('range-start'), { target: { value: '2024-01-01' } });
-    fireEvent.change(screen.getByTestId('range-end'), { target: { value: '2024-06-01' } });
-  }
 
   it('creates a new course with the built record when the create form is submitted', async () => {
     const user = setupUser();
@@ -429,7 +432,7 @@ describe('<CourseModal />', () => {
     const disc = screen.getByLabelText('Disciplines');
     fireEvent.mouseDown(disc);
     const fe = await screen.findAllByText('Frontend');
-    fireEvent.click(fe[fe.length - 1]);
+    fireEvent.click(fe.at(-1));
 
     fireEvent.change(screen.getByTestId('range-start'), { target: { value: '2024-01-01' } });
     fireEvent.change(screen.getByTestId('range-end'), { target: { value: '2024-06-01' } });

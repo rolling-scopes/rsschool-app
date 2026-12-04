@@ -33,7 +33,7 @@ export type CrossCheckPair = {
   url: string;
   courseTask: Pick<Task, 'id' | 'name'>;
   submittedDate: string;
-  reviewedDate: string;
+  reviewedDate?: number | string;
 };
 
 export type Pagination = {
@@ -195,13 +195,15 @@ export class CourseCrossCheckService {
 
   public static isSubmissionDeadlinePassed({ studentEndDate }: CourseTask) {
     const currentTimestamp = Date.now();
-    if (!studentEndDate) return false;
+    if (!studentEndDate) {
+      return false;
+    }
     const submitDeadlineTimestamp = new Date(studentEndDate).getTime();
     return currentTimestamp > submitDeadlineTimestamp;
   }
 
   public async changeCourseTaskStatus(courseTask: CourseTask, crossCheckStatus: CrossCheckStatus) {
-    await this.courseTaskRepository.save({ ...courseTask, crossCheckStatus });
+    await this.courseTaskRepository.save(Object.assign(new CourseTask(), courseTask, { crossCheckStatus }));
   }
 
   public async getTaskSolutionsWithoutChecker(courseTaskId: number) {
@@ -385,11 +387,11 @@ export class CourseCrossCheckService {
   public async saveSolution(studentId: number, courseTaskId: number, data: Partial<TaskSolution>) {
     const existingResult = await this.getTaskSolution(studentId, courseTaskId);
     if (existingResult != null) {
-      await this.taskSolutionRepository.save({
-        ...existingResult,
-        ...data,
-        comments: existingResult.comments.concat(data.comments ?? []),
-      });
+      await this.taskSolutionRepository.save(
+        Object.assign(new TaskSolution(), existingResult, data, {
+          comments: existingResult.comments.concat(data.comments ?? []),
+        }),
+      );
       return;
     }
 
@@ -458,7 +460,7 @@ export class CourseCrossCheckService {
 
     if (existing != null) {
       const { historicalScores } = existing;
-      const previousScore = { ...existing };
+      const previousScore = Object.assign(new TaskSolutionResult(), existing);
       historicalScores.push(historicalResult);
       await this.TaskSolutionResultRepository.update(existing.id, { ...data, historicalScores });
       if (previousScore.comment !== data.comment || previousScore.score !== data.score) {
@@ -466,8 +468,8 @@ export class CourseCrossCheckService {
       }
     } else {
       await this.TaskSolutionResultRepository.insert({
-        studentId: studentId,
-        checkerId: checkerId,
+        studentId,
+        checkerId,
         courseTaskId,
         historicalScores: [historicalResult],
         messages: [],
@@ -533,7 +535,7 @@ export class CourseCrossCheckService {
           authorId: c.authorId,
         })) ?? [];
 
-    const data = await this.findByStudentIds(comments.map(c => c.authorId).filter(c => c));
+    const data = await this.findByStudentIds(comments.map(c => c.authorId).filter(Boolean));
 
     const checkerData = await this.getUserByGithubId(checkerGithubId);
 
@@ -669,11 +671,29 @@ export class CourseCrossCheckService {
       query
         .limit(pagination.pageSize)
         .offset((pagination.current - 1) * pagination.pageSize)
-        .getRawMany(),
+        .getRawMany<{
+          chu_firstName: string;
+          chu_lastName: string;
+          chu_githubId: string;
+          tsc_checkerId: number;
+          stu_firstName: string;
+          stu_lastName: string;
+          stu_githubId: string;
+          tsc_studentId: number;
+          t_name: string;
+          tsc_courseTaskId: number;
+          ts_url: string;
+          tsr_score: number;
+          tsr_comment: string;
+          ts_updatedDate: string;
+          tsr_historicalScores: TaskSolutionResult['historicalScores'];
+          tsr_messages: TaskSolutionResult['messages'];
+          tsc_id: number;
+        }>(),
       query.getCount(),
     ]);
 
-    const result = courseTasks.map((e: any) => {
+    const result = courseTasks.map(e => {
       return {
         checker: {
           firstName: e.chu_firstName,
@@ -749,18 +769,21 @@ export class CourseCrossCheckService {
       .andWhere('tsc."checkerId" = :studentId', { studentId })
       .getRawMany();
 
-    return tasks
-      .map(t => {
-        const checks = res.filter(el => t.id === el.tsc_courseTaskId);
+    return tasks.flatMap(t => {
+      const checks = res.filter(el => t.id === el.tsc_courseTaskId);
 
-        return {
+      if (!checks.length) {
+        return [];
+      }
+      return [
+        {
           name: t.task.name,
           id: t.id,
           checksCount: checks.length,
           completedChecksCount: checks.filter(c => c.tsr_score !== null).length,
-        };
-      })
-      .filter(el => el.checksCount !== 0);
+        },
+      ];
+    });
   }
 
   public isCrossCheckTask(courseTask: Partial<CourseTask>) {

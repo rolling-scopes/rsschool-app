@@ -31,7 +31,7 @@ const buildStudent = (data: Partial<Student> = {}): Student => {
 
 // Fluent createQueryBuilder mock whose getMany resolves the given rows.
 function queryBuilderReturning(rows: unknown[]) {
-  const qb: Record<string, unknown> = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const m of ['leftJoinAndSelect', 'where', 'andWhere']) {
     qb[m] = vi.fn(() => qb);
   }

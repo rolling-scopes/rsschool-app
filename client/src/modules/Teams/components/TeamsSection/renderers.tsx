@@ -51,7 +51,7 @@ const DISPLAY_TABLE_MOBILE_BREAKPOINT: Breakpoint[] = ['xs'];
 
 export const getColumns = (
   distribution: TeamDistributionDetailedDto,
-  toggleTeamModal: (data?: Partial<TeamDto> | undefined) => void,
+  toggleTeamModal: (data?: Partial<TeamDto>) => void,
 ): ColumnsType<TeamDto> => [
   {
     key: TeamsTableColumnKey.Name,

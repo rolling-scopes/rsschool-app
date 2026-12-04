@@ -1,4 +1,3 @@
-/* eslint-disable testing-library/no-node-access */
 import { render, screen, waitFor } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import SettingsDrawer from './SettingsDrawer';
@@ -7,11 +6,13 @@ import { ScheduleSettings } from '@client/modules/Schedule/hooks/useScheduleSett
 
 // ChangeTagColors (rendered inside the drawer) mounts antd ColorPicker — stub it to a
 // lightweight input so the drawer renders quickly in jsdom.
+function ColorPicker(props: { defaultValue?: string }) {
+  return <input data-testid="color-picker" defaultValue={props.defaultValue} readOnly />;
+}
+
 vi.mock('antd', async () => {
   const actual = await vi.importActual<typeof import('antd')>('antd');
-  const ColorPicker = (props: { defaultValue?: string }) => (
-    <input data-testid="color-picker" defaultValue={props.defaultValue} readOnly />
-  );
+
   return { ...actual, ColorPicker };
 });
 
@@ -25,6 +26,10 @@ const settings: ScheduleSettings = {
   tagsHidden: [],
   setTagsHidden: vi.fn(),
 };
+
+function hiddenWrapper() {
+  return document.querySelector('.ant-drawer-content-wrapper-hidden');
+}
 
 describe('<SettingsDrawer />', () => {
   it('renders, opens, and closes the settings drawer', async () => {
@@ -41,7 +46,6 @@ describe('<SettingsDrawer />', () => {
     expect(screen.getByText('Table columns')).toBeInTheDocument();
     expect(screen.getByText('Change Tag Colors')).toBeInTheDocument();
 
-    const hiddenWrapper = () => document.querySelector('.ant-drawer-content-wrapper-hidden');
     expect(hiddenWrapper()).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /close/i }));

@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen } from '@testing-library/react';
 import { FeedbackDto, FeedbackSoftSkillIdEnum, FeedbackSoftSkillValueEnum } from '@client/api';
 import { FeedbackSection } from './index';
@@ -62,10 +63,11 @@ describe('FeedbackSection', () => {
     expect(responsibilitySkill).toBeInTheDocument();
     expect(teamPlayerSkill).toBeInTheDocument();
 
-    const withUnknownSkill = {
+    const withUnknownSkill = fromPartial<FeedbackDto>({
       ...mockFeedback,
+      // @ts-expect-error The API can return new skill IDs before this client updates
       softSkills: [{ id: 'future-skill', value: FeedbackSoftSkillValueEnum.Great }],
-    } as unknown as FeedbackDto;
+    });
     rerender(<FeedbackSection data={[withUnknownSkill]} />);
 
     expect(screen.getByText('Unknown: Great')).toBeInTheDocument();

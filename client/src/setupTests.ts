@@ -1,5 +1,4 @@
-import { expect } from 'vitest';
-import * as matchers from '@testing-library/jest-dom/matchers';
+import '@testing-library/jest-dom/vitest';
 import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
 import matchMediaPolyfill from 'mq-polyfill';
 
@@ -10,9 +9,6 @@ declare module 'vitest' {
   // oxlint-disable-next-line typescript/no-empty-object-type -- Vitest merges matcher interfaces.
   interface Matchers<R extends MatcherResult = MatcherResult, T = unknown> extends TestingLibraryMatchers<T, R> {}
 }
-
-// Legacy module resolution selects jest-dom's assertion types for these runtime matchers.
-expect.extend(matchers as unknown as Parameters<typeof expect.extend>[0]);
 
 matchMediaPolyfill(window);
 
@@ -29,7 +25,7 @@ window.getComputedStyle = (elt: Element, pseudoElt?: string | null) => {
 
 // antd v6 uses CSS.supports for feature detection and animations.
 // jsdom does not include CSS.supports, so we provide a no-op stub.
-if (typeof globalThis.CSS === 'undefined') {
+if (globalThis.CSS === undefined) {
   // @ts-expect-error partial polyfill for jsdom
   globalThis.CSS = { supports: () => false };
 } else if (typeof globalThis.CSS.supports !== 'function') {
@@ -38,7 +34,7 @@ if (typeof globalThis.CSS === 'undefined') {
 
 // antd v6 uses ResizeObserver internally via @rc-component/resize-observer.
 // jsdom does not include ResizeObserver, so we provide a mock on global.
-if (typeof global.ResizeObserver === 'undefined') {
+if (global.ResizeObserver === undefined) {
   global.ResizeObserver = class ResizeObserver {
     observe() {}
     unobserve() {}
@@ -53,20 +49,14 @@ if (typeof global.ResizeObserver === 'undefined') {
 // Deleting these properties from CSSStyleDeclaration prototype makes supportTransition=false,
 // which causes @rc-component/motion to skip animations and unmount elements immediately.
 const _testDiv = document.createElement('div');
-const _CSSStyleDeclarationProto = Object.getPrototypeOf(_testDiv.style) as Record<string, unknown>;
-['webkitAnimation', 'WebkitAnimation'].forEach(prop => {
-  if (Object.prototype.hasOwnProperty.call(_CSSStyleDeclarationProto, prop)) {
-    try {
-      delete _CSSStyleDeclarationProto[prop];
-    } catch {
-      console.log(`Failed to delete CSSStyleDeclaration property: ${prop}`);
-    }
-  }
-});
+const stylePrototype = Object.getPrototypeOf(_testDiv.style);
+for (const property of ['webkitAnimation', 'WebkitAnimation']) {
+  Reflect.deleteProperty(stylePrototype, property);
+}
 
 // antd v6 uses MessageChannel via @rc-component/form for batching form updates.
 // jsdom does not include MessageChannel, so we provide a working mock implementation on global.
-if (typeof global.MessageChannel === 'undefined') {
+if (global.MessageChannel === undefined) {
   class MockMessagePort {
     onmessage: ((event: { data: unknown }) => void) | null = null;
     private _partner: MockMessagePort | null = null;

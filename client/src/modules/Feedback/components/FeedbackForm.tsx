@@ -137,7 +137,10 @@ export const FeedbackForm = ({ studentId, onSubmit, students }: FeedbackFormProp
         showIcon
         type="warning"
         title={
-          <div>If you recommend to "Hire", we will attach the feedback to student's CV and it will be public.</div>
+          <div>
+            If you recommend to &quot;Hire&quot;, we will attach the feedback to student&apos;s CV and it will be
+            public.
+          </div>
         }
       />
       <Form.Item name="studentId" label="Student">

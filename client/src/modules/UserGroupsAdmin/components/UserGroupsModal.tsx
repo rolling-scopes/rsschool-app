@@ -9,9 +9,9 @@ type Props = {
   title: string;
   submit: (values: UpdateUserGroupDto) => Promise<void>;
   cancel: () => void;
-  getInitialValues: (data: Partial<UserGroupDto>) => any;
+  getInitialValues: (data: Partial<UserGroupDto>) => Partial<Omit<UserGroupDto, 'users'>> & { users: number[] };
   loading: boolean;
-  loadUsers: (searchText: string) => Promise<any>;
+  loadUsers: (searchText: string) => ReturnType<import('@client/services/user').UserService['searchUser']>;
 };
 
 const roles = [CourseRole.Manager, CourseRole.Supervisor, CourseRole.Dementor];

@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Course } from '@entities/course';
 import { NotificationUserConnection } from '@entities/notificationUserConnection';
 import { ProfilePermissions } from '@entities/profilePermissions';
@@ -109,11 +110,9 @@ export class ProfileService {
     if (isPermissionsSettingsChanged) {
       const userPermissions = await this.profilePermissionsRepository.findOne({ where: { userId } });
 
-      await this.profilePermissionsRepository.save({
-        id: userPermissions?.id,
-        userId,
-        ...permissionsSettings,
-      });
+      await this.profilePermissionsRepository.save(
+        Object.assign(clone(permissionsSettings), { id: userPermissions?.id, userId }),
+      );
     }
 
     if (isProfileSettingsChanged) {

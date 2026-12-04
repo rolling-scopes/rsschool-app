@@ -47,8 +47,8 @@ export default function JoinTeamModal({ onCancel, onSubmit }: Props) {
     >
       <Form {...layout} form={form}>
         <Text>
-          You're joining to the team for group task solving. Enter the invitation password you've received from the team
-          lead.
+          You&apos;re joining to the team for group task solving. Enter the invitation password you&apos;ve received
+          from the team lead.
         </Text>
         <Form.Item
           style={{ marginTop: 16 }}

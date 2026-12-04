@@ -21,9 +21,8 @@ vi.mock('@client/modules/Course/contexts', async () => {
 // DatePicker/RangePicker is a brittle widget — stub it but let it push a date
 // range through the Form.Item-provided onChange so the date-formatting branches
 // run.
-vi.mock('antd', async () => {
-  const antd = await vi.importActual<typeof import('antd')>('antd');
-  const RangePicker = ({ onChange }: { onChange?: (dates: unknown) => void }) => (
+function RangePicker({ onChange }: { onChange?: (dates: unknown) => void }) {
+  return (
     <button
       type="button"
       data-testid="range-picker"
@@ -32,6 +31,11 @@ vi.mock('antd', async () => {
       set-dates
     </button>
   );
+}
+
+vi.mock('antd', async () => {
+  const antd = await vi.importActual<typeof import('antd')>('antd');
+
   return {
     ...antd,
     DatePicker: Object.assign(() => <div data-testid="date-picker" />, { RangePicker }),
@@ -62,10 +66,12 @@ const { getHeroesRadar, getHeroesCountries } = vi.hoisted(() => ({
   getHeroesCountries: vi.fn(),
 }));
 
+function MockGratitudesApi() {
+  return { getHeroesRadar, getHeroesCountries };
+}
+
 vi.mock('@client/api', () => ({
-  GratitudesApi: function GratitudesApi() {
-    return { getHeroesRadar, getHeroesCountries };
-  },
+  GratitudesApi: MockGratitudesApi,
 }));
 
 const heroesResponse: HeroesRadarDto = {
@@ -81,7 +87,7 @@ const heroesResponse: HeroesRadarDto = {
   pagination: { current: 1, pageSize: 20, itemCount: 1, total: 1, totalPages: 1 },
 };
 
-const countries: CountryDto[] = [{ countryName: 'Poland', count: 5 } as unknown as CountryDto];
+const countries: CountryDto[] = [{ countryName: 'Poland', count: 5 } as CountryDto];
 
 function renderTab({ isAdmin = false, setLoading = vi.fn() } = {}) {
   return render(

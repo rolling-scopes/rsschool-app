@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Select, Typography } from 'antd';
 import { GithubAvatar } from '@client/shared/components/GithubAvatar';
 import { get, debounce } from 'lodash';
@@ -7,7 +7,7 @@ import type { SearchStudent } from '@client/services/course';
 
 type Person = { id: number; githubId: string; name: string } | SearchStudent;
 
-export type UserProps = SelectProps<string> & {
+export type UserProps<Value = string> = SelectProps<Value> & {
   searchFn?: (value: string, onlyStudentsWithoutMentorShown?: boolean) => Promise<Person[]>;
   defaultValues?: Person[];
   keyField?: 'id' | 'githubId';
@@ -15,8 +15,7 @@ export type UserProps = SelectProps<string> & {
   onlyStudentsWithoutMentorShown?: boolean;
 };
 
-export function UserSearch(props: UserProps) {
-  const [data, setData] = useState<Person[]>([]);
+export function UserSearch<Value = string>(props: UserProps<Value>) {
   const {
     searchFn = defaultSearch,
     defaultValues,
@@ -26,17 +25,16 @@ export function UserSearch(props: UserProps) {
     ...otherProps
   } = props;
 
-  useEffect(() => {
-    setData(defaultValues ?? []);
-  }, [props.defaultValues]);
+  const [results, setResults] = useState<{ defaults: Person[] | undefined; people: Person[] } | null>(null);
+  const data = results && results.defaults === defaultValues ? results.people : (defaultValues ?? []);
 
   const handleSearch = debounce(async (value: string) => {
     value = value.trim();
     if (value) {
       const data = await searchFn(value, onlyStudentsWithoutMentorShown);
-      setData(data);
+      setResults({ defaults: defaultValues, people: data });
     } else {
-      setData(props.defaultValues ?? []);
+      setResults(null);
     }
   }, 300);
 

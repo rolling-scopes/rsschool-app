@@ -19,7 +19,7 @@ const mockGratitudes = [
 
 describe('GratitudeList', () => {
   beforeAll(() => {
-    vi.useFakeTimers().setSystemTime(1664499199062);
+    vi.useFakeTimers().setSystemTime(1_664_499_199_062);
   });
 
   afterAll(() => {

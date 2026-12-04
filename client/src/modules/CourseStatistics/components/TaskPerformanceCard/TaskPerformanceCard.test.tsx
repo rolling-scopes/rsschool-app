@@ -11,9 +11,9 @@ import { TaskPerformanceCard } from './TaskPerformanceCard';
 
 // next/dynamic: resolve the lazily-imported DonutChart synchronously.
 vi.mock('next/dynamic', () => ({
-  default: (loader: () => Promise<{ default: (p: Record<string, unknown>) => ReactNode }>) => {
-    const Lazy = (props: Record<string, unknown>) => {
-      const [Comp, setComp] = useState<((p: Record<string, unknown>) => ReactNode) | null>(null);
+  default: <Props extends object>(loader: () => Promise<{ default: (p: Props) => ReactNode }>) => {
+    const Lazy = (props: Props) => {
+      const [Comp, setComp] = useState<((p: Props) => ReactNode) | null>(null);
       useEffect(() => {
         loader().then(m => setComp(() => m.default));
       }, []);
@@ -54,10 +54,12 @@ const { getTaskPerformance } = vi.hoisted(() => ({
   getTaskPerformance: vi.fn(),
 }));
 
+function MockCourseStatsApi() {
+  return { getTaskPerformance };
+}
+
 vi.mock('@client/api', () => ({
-  CourseStatsApi: function CourseStatsApi() {
-    return { getTaskPerformance };
-  },
+  CourseStatsApi: MockCourseStatsApi,
 }));
 
 const tasks: CourseTaskDto[] = [
@@ -84,6 +86,14 @@ const performance = {
   exceptionalAchievement: 2,
   perfectScores: 4,
 };
+
+async function captureChartConfig() {
+  getTaskPerformance.mockResolvedValue({ data: performance });
+  render(<TaskPerformanceCard tasks={tasks} />);
+  selectOption('Task Alpha');
+  await screen.findByTestId('donut-chart');
+  return lastDonutConfig.current;
+}
 
 describe('<TaskPerformanceCard />', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -134,14 +144,6 @@ describe('<TaskPerformanceCard />', () => {
   });
 
   describe('chart config (tooltip mapping)', () => {
-    async function captureChartConfig() {
-      getTaskPerformance.mockResolvedValue({ data: performance });
-      render(<TaskPerformanceCard tasks={tasks} />);
-      selectOption('Task Alpha');
-      await screen.findByTestId('donut-chart');
-      return lastDonutConfig.current;
-    }
-
     it('maps performance descriptions, handles unknown types and renders tooltip HTML', async () => {
       const chartConfig = await captureChartConfig();
       const formatItem = chartConfig?.tooltip?.items?.[0];

@@ -27,6 +27,23 @@ function StudentInterviewPage() {
   const [loading, setLoading] = useState(false);
   const [modal, contextHolder] = Modal.useModal();
 
+  const getRegisteredInterviews = async (interviews: InterviewDto[]) => {
+    try {
+      const requests = interviews.map(async ({ type, id }) => {
+        const data =
+          type === CourseTaskDtoTypeEnum.StageInterview
+            ? await courseService.getInterviewStudent(session.githubId, 'stage').catch(() => null)
+            : await courseService.getInterviewStudent(session.githubId, id.toString()).catch(() => null);
+        return data ? id.toString() : null;
+      });
+
+      const result = await Promise.all(requests);
+      return result.filter(id => id != null);
+    } catch {
+      message.error('Something went wrong, please try reloading the page later');
+      return [];
+    }
+  };
   useAsync(async () => {
     try {
       setLoading(true);
@@ -84,24 +101,6 @@ function StudentInterviewPage() {
     });
   };
 
-  const getRegisteredInterviews = async (interviews: InterviewDto[]) => {
-    try {
-      const requests = interviews.map(async ({ type, id }) => {
-        const data =
-          type === CourseTaskDtoTypeEnum.StageInterview
-            ? await courseService.getInterviewStudent(session.githubId, 'stage').catch(() => null)
-            : await courseService.getInterviewStudent(session.githubId, id.toString()).catch(() => null);
-        return data ? id.toString() : null;
-      });
-
-      const result = await Promise.all(requests);
-      return result.filter(id => id != null);
-    } catch {
-      message.error('Something went wrong, please try reloading the page later');
-      return [];
-    }
-  };
-
   const hasInterview = (id: number) => registeredInterviews.includes(id.toString());
 
   const getStudentInterviewItems = (interviewName: string) => studentInterviews.filter(i => i.name === interviewName);
@@ -152,7 +151,7 @@ function StudentInterviewPage() {
   );
 }
 
-export default function () {
+export default function CourseStudentInterviewsRoute() {
   return (
     <SessionProvider>
       <StudentInterviewPage />

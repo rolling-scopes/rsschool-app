@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import type { NextRouter } from 'next/router';
@@ -5,17 +6,17 @@ import type { CourseService } from '@client/services/course';
 import { useScorePaging } from './useScorePaging';
 
 function makeRouter(query: NextRouter['query'] = {}): NextRouter {
-  return {
+  return fromPartial<NextRouter>({
     query,
     pathname: '/score',
     push: vi.fn(),
-  } as unknown as NextRouter;
+  });
 }
 
 function makeCourseService(score: unknown) {
-  return {
+  return fromPartial<CourseService>({
     getCourseScore: vi.fn().mockResolvedValue(score),
-  } as unknown as CourseService;
+  });
 }
 
 const scorePage = {
@@ -36,7 +37,7 @@ describe('useScorePaging', () => {
       response = await result.current[0](
         pagination,
         { githubId: ['alice'], name: undefined, cityName: undefined, 'mentor.githubId': undefined },
-        { column: { sorter: 'totalScore' }, order: 'descend' } as never,
+        { columnKey: 'totalScore', order: 'descend' } as never,
       );
     });
 

@@ -36,7 +36,9 @@ export class ScheduleService {
     const aliasMap = new Map(updatedCourses.map(course => [course.alias, course]));
 
     this.logger.log({ message: `updated courses: ${updatedCourses.map(course => course.name)} ` });
-    if (!updatedCourses.length) return [];
+    if (!updatedCourses.length) {
+      return [];
+    }
 
     const users = await this.getUsersCourses(updatedCourses.map(c => c.id));
 
@@ -260,7 +262,7 @@ export class ScheduleService {
     if (tableName === 'course_event') {
       const fields: Partial<
         CourseEvent & {
-          placeOld: string;
+          placeOld: CourseEvent['place'];
           dateTimeOld: string;
         }
       > = {};
@@ -320,7 +322,9 @@ export class ScheduleService {
   private getCrossCheckTransition(task: CourseTask, previousTask: CourseTask) {
     const from = previousTask?.crossCheckStatus;
     const to = task?.crossCheckStatus;
-    if (!to || from === to) return undefined;
+    if (!to || from === to) {
+      return undefined;
+    }
     if (from === CrossCheckStatus.Initial && to === CrossCheckStatus.Distributed) {
       return { isCrossCheckStarted: true as const };
     }
@@ -332,8 +336,12 @@ export class ScheduleService {
   }
 
   private isDateEqual(date1: string | Date | null, date2: string | Date | null) {
-    if (!date1 && !date2) return true;
-    if (!date1 || !date2) return false;
+    if (!date1 && !date2) {
+      return true;
+    }
+    if (!date1 || !date2) {
+      return false;
+    }
     return isEqual(new Date(date1 as string | Date), new Date(date2 as string | Date));
   }
 }

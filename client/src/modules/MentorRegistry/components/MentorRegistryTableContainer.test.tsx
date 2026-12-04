@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 /* eslint-disable testing-library/no-container, testing-library/no-node-access */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { message } from 'antd';
@@ -22,7 +23,7 @@ const courses = [
   { id: 2, name: 'Course Two', alias: 'c2' },
 ] as Course[];
 
-const disciplines = [{ id: 'd1', name: 'JavaScript' }] as unknown as DisciplineDto[];
+const disciplines = fromPartial<DisciplineDto[]>([{ id: 'd1', name: 'JavaScript' }]);
 
 function makeMentor(overrides: Partial<MentorRegistryDto> = {}): MentorRegistryDto {
   return {
@@ -64,7 +65,7 @@ function renderContainer(
     tagFilters?: string[];
     handleModalDataChange?: ReturnType<typeof vi.fn>;
     setTagFilters?: ReturnType<typeof vi.fn>;
-    setCombinedFilter?: ReturnType<typeof vi.fn>;
+    setCombinedFilter?: React.ComponentProps<typeof MentorRegistryTableContainer>['setCombinedFilter'];
     combinedFilter?: Partial<CombinedFilter>;
   } = {},
 ) {
@@ -108,6 +109,14 @@ async function openRowDropdown() {
   fireEvent.click(trigger);
   await waitFor(() => expect(document.querySelector('.ant-dropdown-menu')).toBeInTheDocument());
   return document.querySelector('.ant-dropdown-menu') as HTMLElement;
+}
+
+function runningSetCombinedFilter() {
+  return vi.fn((updater: unknown) => {
+    if (typeof updater === 'function') {
+      (updater as (prev: CombinedFilter) => CombinedFilter)(baseFilter);
+    }
+  });
 }
 
 describe('<MentorRegistryTableContainer /> + <MentorRegistryTable />', () => {
@@ -307,12 +316,6 @@ describe('<MentorRegistryTableContainer /> + <MentorRegistryTable />', () => {
   // A setCombinedFilter that actually runs the functional updater so the reducer bodies
   // inside handleTagClose (which compute the next filter state) are executed, not just
   // registered as "called".
-  const runningSetCombinedFilter = () =>
-    vi.fn((updater: unknown) => {
-      if (typeof updater === 'function') {
-        (updater as (prev: CombinedFilter) => CombinedFilter)(baseFilter);
-      }
-    });
 
   it('computes the next state when removing a Technologies tag (Tech reducer body)', () => {
     const setCombinedFilter = runningSetCombinedFilter();

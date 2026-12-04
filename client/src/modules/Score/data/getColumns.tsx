@@ -6,7 +6,7 @@ import isArray from 'lodash/isArray';
 import Link from 'next/link';
 
 type Props = {
-  taskColumns: Record<string, any>[];
+  taskColumns: ColumnType<ScoreStudentDto>[];
   githubId?: string | string[];
   name?: string | string[];
   cityName?: string | string[];
@@ -28,15 +28,15 @@ export function getColumns(props: Props): ColumnType<ScoreStudentDto>[] {
       dataIndex: 'rank',
       key: 'rank',
       width: 50,
-      sorter: 'rank',
-      render: (value: number) => (value >= 999999 ? 'New' : value),
+      sorter: true,
+      render: (value: number) => (value >= 999_999 ? 'New' : value),
     },
     {
       title: 'GitHub',
       fixed: 'left',
       key: 'githubId',
       dataIndex: 'githubId',
-      sorter: 'githubId',
+      sorter: true,
       defaultFilteredValue: githubId ? (isArray(githubId) ? githubId : [githubId]) : undefined,
       width: 150,
       render: (value: string) => (
@@ -54,7 +54,8 @@ export function getColumns(props: Props): ColumnType<ScoreStudentDto>[] {
       title: 'Name',
       dataIndex: 'name',
       width: 150,
-      sorter: 'name',
+      key: 'name',
+      sorter: true,
       defaultFilteredValue: name ? (isArray(name) ? name : [name]) : undefined,
       render: (value, record) => (
         <Link prefetch={false} href={`/profile?githubId=${record.githubId}`}>
@@ -67,7 +68,8 @@ export function getColumns(props: Props): ColumnType<ScoreStudentDto>[] {
       title: 'City',
       dataIndex: 'cityName',
       width: 150,
-      sorter: 'cityName',
+      key: 'cityName',
+      sorter: true,
       defaultFilteredValue: cityName ? (isArray(cityName) ? cityName : [cityName]) : undefined,
       ...getSearchProps('cityName'),
     },
@@ -75,14 +77,16 @@ export function getColumns(props: Props): ColumnType<ScoreStudentDto>[] {
       title: 'Total',
       dataIndex: 'totalScore',
       width: 80,
-      sorter: 'totalScore',
+      key: 'totalScore',
+      sorter: true,
       render: (value: number) => <b>{value}</b>,
     },
     {
       title: 'Cross-Check',
       dataIndex: 'crossCheckScore',
       width: 90,
-      sorter: 'crossCheckScore',
+      key: 'crossCheckScore',
+      sorter: true,
       render: (value: number) => <b>{value}</b>,
     },
     ...taskColumns,
@@ -90,14 +94,16 @@ export function getColumns(props: Props): ColumnType<ScoreStudentDto>[] {
       title: 'Change Date',
       dataIndex: 'totalScoreChangeDate',
       width: 80,
-      sorter: 'totalScoreChangeDate',
+      key: 'totalScoreChangeDate',
+      sorter: true,
       render: dateRenderer,
     },
     {
       title: 'Mentor',
       dataIndex: ['mentor', 'githubId'],
       width: 150,
-      sorter: 'mentor',
+      key: 'mentor',
+      sorter: true,
       defaultFilteredValue: mentor ? (isArray(mentor) ? mentor : [mentor]) : undefined,
       render: (value: string) => (
         <Link prefetch={false} href={`/profile?githubId=${value}`}>

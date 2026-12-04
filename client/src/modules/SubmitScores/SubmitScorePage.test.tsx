@@ -43,19 +43,23 @@ const { getCourseTasks } = vi.hoisted(() => ({
   }),
 }));
 
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
 vi.mock('@client/api', () => ({
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
+function MockCourseService() {
+  return {
+    postMultipleScores: vi.fn().mockResolvedValue([]),
+    searchStudents: vi.fn().mockResolvedValue([]),
+  };
+}
+
 vi.mock('@client/services/course', () => ({
-  CourseService: function CourseService() {
-    return {
-      postMultipleScores: vi.fn().mockResolvedValue([]),
-      searchStudents: vi.fn().mockResolvedValue([]),
-    };
-  },
+  CourseService: MockCourseService,
 }));
 
 vi.mock('@client/shared/components/StudentSearch', () => ({

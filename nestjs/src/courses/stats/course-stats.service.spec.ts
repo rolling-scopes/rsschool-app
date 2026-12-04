@@ -14,7 +14,7 @@ import { CourseTaskDto } from '../course-tasks/dto';
 // at construction time. This mirrors the helper used in
 // score-recalculation.service.spec.ts.
 function createQueryBuilderMock(terminals: { getRawOne?: unknown; getRawMany?: unknown }) {
-  const qb: Record<string, unknown> = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   const chainable = [
     'leftJoinAndSelect',
     'leftJoin',
@@ -431,48 +431,48 @@ describe('CourseStatsService', () => {
     });
   });
 
+  function stubAllStatQueries(options: {
+    maxScore?: unknown;
+    studentsAggregate?: unknown;
+    mentorsAggregate?: unknown;
+    studentCountries?: unknown[];
+    mentorCountries?: unknown[];
+  }) {
+    const {
+      maxScore = { maxScore: '0' },
+      studentsAggregate = {
+        total_students: '1',
+        active_students: '1',
+        students_with_mentor: '1',
+        students_with_certificate: '1',
+        eligible_for_certification: '1',
+      },
+      mentorsAggregate = { total_mentors: '1', active_mentors: '1', mentors_with_email: '1' },
+      studentCountries = [{ countryName: 'Poland', count: '1' }],
+      mentorCountries = [{ countryName: 'Poland', count: '1' }],
+    } = options;
+
+    // getStudents calls createQueryBuilder twice (maxScore then aggregate) and
+    // getStudentCountries / getStudentsWithCertificatesCountries each once, all
+    // concurrently via Promise.all. Rather than rely on call ordering, hand back
+    // a builder whose getRawOne serves both the maxScore and aggregate shapes
+    // (merged) and whose getRawMany serves the country rows. The certified
+    // countries reuse the same getRawMany, so they mirror studentCountries.
+    studentRepository.createQueryBuilder.mockImplementation(() =>
+      createQueryBuilderMock({
+        getRawOne: { ...(maxScore as object), ...(studentsAggregate as object) },
+        getRawMany: studentCountries,
+      }),
+    );
+    mentorRepository.createQueryBuilder.mockImplementation(() =>
+      createQueryBuilderMock({
+        getRawOne: mentorsAggregate,
+        getRawMany: mentorCountries,
+      }),
+    );
+  }
+
   describe('getCoursesStats', () => {
-    function stubAllStatQueries(options: {
-      maxScore?: unknown;
-      studentsAggregate?: unknown;
-      mentorsAggregate?: unknown;
-      studentCountries?: unknown[];
-      mentorCountries?: unknown[];
-    }) {
-      const {
-        maxScore = { maxScore: '0' },
-        studentsAggregate = {
-          total_students: '1',
-          active_students: '1',
-          students_with_mentor: '1',
-          students_with_certificate: '1',
-          eligible_for_certification: '1',
-        },
-        mentorsAggregate = { total_mentors: '1', active_mentors: '1', mentors_with_email: '1' },
-        studentCountries = [{ countryName: 'Poland', count: '1' }],
-        mentorCountries = [{ countryName: 'Poland', count: '1' }],
-      } = options;
-
-      // getStudents calls createQueryBuilder twice (maxScore then aggregate) and
-      // getStudentCountries / getStudentsWithCertificatesCountries each once, all
-      // concurrently via Promise.all. Rather than rely on call ordering, hand back
-      // a builder whose getRawOne serves both the maxScore and aggregate shapes
-      // (merged) and whose getRawMany serves the country rows. The certified
-      // countries reuse the same getRawMany, so they mirror studentCountries.
-      studentRepository.createQueryBuilder.mockImplementation(() =>
-        createQueryBuilderMock({
-          getRawOne: { ...(maxScore as object), ...(studentsAggregate as object) },
-          getRawMany: studentCountries,
-        }),
-      );
-      mentorRepository.createQueryBuilder.mockImplementation(() =>
-        createQueryBuilderMock({
-          getRawOne: mentorsAggregate,
-          getRawMany: mentorCountries,
-        }),
-      );
-    }
-
     it('returns empty merged structures and no course tasks when ids is empty (default arg)', async () => {
       const result = await service.getCoursesStats();
 

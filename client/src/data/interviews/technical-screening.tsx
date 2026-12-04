@@ -154,12 +154,12 @@ export const introduction: Step = {
   stepperDescription: 'Interview confirmation',
   description: (
     <>
-      <div>The interviewer checks a student's camera, sound and video.</div>
+      <div>The interviewer checks a student&apos;s camera, sound and video.</div>
       <div>
-        Then the mentor tells about himself in some words and becomes ready to listen to student's brief intro. Face to
-        face interviewing helps both parties to interact and form a connection.
+        Then the mentor tells about himself in some words and becomes ready to listen to student&apos;s brief intro.
+        Face to face interviewing helps both parties to interact and form a connection.
       </div>
-      <div>Make a mark, if the interview can't be managed.</div>
+      <div>Make a mark, if the interview can&apos;t be managed.</div>
       <TimeForStep minutes="3" />
     </>
   ),

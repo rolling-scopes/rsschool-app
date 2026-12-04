@@ -6,7 +6,7 @@ export const getServerSideProps = async () => {
   return { props: {} };
 };
 
-export default function () {
+export default function CvEditRoute() {
   return (
     <SessionProvider>
       <EditPage />

@@ -25,7 +25,7 @@ export function NestedRadio({
     if (parentValue && parentValue !== option.id) {
       form.resetFields([option.id]);
     }
-  }, [parentValue, option.id]);
+  }, [parentValue, option.id, form]);
 
   if (!option.options) {
     return null;
@@ -38,7 +38,7 @@ export function NestedRadio({
           <Item name={option.id} rules={[{ required: true, message: 'Required' }]}>
             <Group>
               <Space orientation="vertical" style={{ marginLeft: '24px' }}>
-                {option.options?.map((subOption: any) => (
+                {option.options?.map(subOption => (
                   <Radio key={subOption.id} value={subOption.id}>
                     {subOption.title}
                   </Radio>

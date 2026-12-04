@@ -1,5 +1,5 @@
 import { DataSourceOptions } from 'typeorm';
-import * as path from 'path';
+import { resolve } from 'node:path';
 import { models } from '@entities/index';
 import { migrations } from './migrations';
 
@@ -27,7 +27,7 @@ const config: DataSourceOptions = {
     idleTimeoutMillis: 30 * 1000,
     connectionTimeoutMillis: 10 * 1000,
   },
-  subscribers: [path.resolve(__dirname, '**/*.subscriber.ts'), path.resolve(__dirname, '**/*.subscriber.js')],
+  subscribers: [resolve(__dirname, '**/*.subscriber.ts'), resolve(__dirname, '**/*.subscriber.js')],
   logging: ['migration', 'error', 'warn'],
 };
 

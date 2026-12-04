@@ -8,9 +8,11 @@ vi.mock('antd', async importOriginal => {
 });
 
 const { getAnswers } = vi.hoisted(() => ({ getAnswers: vi.fn() }));
+function MockApi() {}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
-  function MockApi() {}
+
   MockApi.prototype.getAnswers = getAnswers;
   return { ...actual, CourseTaskVerificationsApi: MockApi };
 });

@@ -1,7 +1,7 @@
 import { CourseScheduleItemDtoStatusEnum } from '@client/api';
 import { ALL_TAB_KEY, ALL_TAB_LABEL, SCHEDULE_STATUSES } from '@client/modules/Schedule/constants';
 import { Status } from './StatusTabs';
-import { LabelItem, tabRenderer } from '@client/components/TabsWithCounter/renderers';
+import { tabRenderer } from '@client/components/TabsWithCounter/renderers';
 
 const tabsOrder = [
   ALL_TAB_KEY,
@@ -22,8 +22,9 @@ export const tabsRenderer = (statuses: Status[], activeTab?: string) => {
     count: statuses.length,
   };
 
-  return SCHEDULE_STATUSES.reduce<LabelItem[]>(
-    (acc, current) => {
+  return [
+    initialItem,
+    ...SCHEDULE_STATUSES.map(current => {
       const { text, value } = current;
 
       const newItem = {
@@ -31,10 +32,9 @@ export const tabsRenderer = (statuses: Status[], activeTab?: string) => {
         key: value,
         count: statuses.filter(el => el === value).length,
       };
-      return [...acc, newItem];
-    },
-    [initialItem],
-  )
+      return newItem;
+    }),
+  ]
     .sort((prev, next) => tabsOrder.indexOf(prev.key) - tabsOrder.indexOf(next.key))
     .map(item => tabRenderer(item, activeTab));
 };

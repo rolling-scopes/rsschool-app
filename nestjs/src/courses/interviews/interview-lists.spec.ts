@@ -41,20 +41,16 @@ describe('InterviewsService.getUserInterviewDetails', () => {
   });
 
   it('returns stage interviews first, then regular interviews, for both user types', async () => {
-    vi.spyOn(
-      service as unknown as { getRegularInterviewDetails: InterviewsService['getRegularInterviewDetails'] },
-      'getRegularInterviewDetails',
-    ).mockResolvedValue(regular as never);
-    vi.spyOn(
-      service as unknown as { getStageInterviewDetails: InterviewsService['getStageInterviewDetails'] },
-      'getStageInterviewDetails',
-    ).mockResolvedValue(stage as never);
+    service['getRegularInterviewDetails'] = vi
+      .fn<InterviewsService['getRegularInterviewDetails']>()
+      .mockResolvedValue(regular as never);
+    service['getStageInterviewDetails'] = vi
+      .fn<InterviewsService['getStageInterviewDetails']>()
+      .mockResolvedValue(stage as never);
 
     const studentResult = await service.getUserInterviewDetails(5, 'john-doe', 'student');
     expect(studentResult).toEqual([...stage, ...regular]);
-    expect(
-      (service as never as { getRegularInterviewDetails: ReturnType<typeof vi.fn> }).getRegularInterviewDetails,
-    ).toHaveBeenCalledWith(5, 'john-doe', 'student');
+    expect(service['getRegularInterviewDetails']).toHaveBeenCalledWith(5, 'john-doe', 'student');
 
     const mentorResult = await service.getUserInterviewDetails(5, 'john-doe', 'mentor');
     expect(mentorResult).toEqual([...stage, ...regular]);

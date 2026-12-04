@@ -14,7 +14,7 @@ export function NotificationSettingsTable({
   onEdit: (record: NotificationDto) => void;
   onDelete: (record: NotificationDto) => void;
 }) {
-  const columns = useMemo(() => buildColumns(onEdit, onDelete), [onEdit]);
+  const columns = useMemo(() => buildColumns(onEdit, onDelete), [onEdit, onDelete]);
 
   return (
     <>
@@ -45,7 +45,7 @@ function buildColumns(onEdit: (record: NotificationDto) => void, onDelete: (reco
     {
       title: 'Actions',
       align: 'center',
-      render: (_: unknown, record: any) => (
+      render: (_: unknown, record: NotificationDto) => (
         <>
           <div>
             <a onClick={() => onEdit(record)}>Edit</a>

@@ -55,7 +55,7 @@ describe('MentorsHallOfFamePage', () => {
   });
 
   it('shows loading state during request', async () => {
-    let resolveRequest: (value: TopMentorDto[]) => void = () => {};
+    let resolveRequest!: (value: TopMentorDto[]) => void;
     const pendingPromise = new Promise<TopMentorDto[]>(resolve => {
       resolveRequest = resolve;
     });
@@ -104,15 +104,9 @@ describe('MentorsHallOfFamePage', () => {
     expect(await screen.findByText('No mentors found')).toBeInTheDocument();
   });
 
-  it('handles request error and shows empty state', async () => {
-    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
+  it('shows the request error', async () => {
     mockedGetTopMentors.mockRejectedValueOnce(new Error('Request failed'));
-
     render(<MentorsHallOfFamePage />);
-
-    expect(await screen.findByText('No mentors found')).toBeInTheDocument();
-    expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to fetch top mentors:', expect.any(Error));
-
-    consoleErrorSpy.mockRestore();
+    expect(await screen.findByText('Failed to load top mentors')).toBeInTheDocument();
   });
 });

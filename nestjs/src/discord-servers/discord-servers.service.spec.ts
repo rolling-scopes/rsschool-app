@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -6,12 +7,12 @@ import { DiscordServer } from '@entities/discordServer';
 import { DiscordServersService } from './discord-servers.service';
 import { CreateDiscordServerDto, UpdateDiscordServerDto } from './dto';
 
-const mockDiscordServer = {
+const mockDiscordServer = Object.assign(new DiscordServer(), {
   id: 1,
   name: 'RS School',
   gratitudeUrl: 'https://discord.gg/gratitude',
   mentorsChatUrl: 'https://discord.gg/mentors',
-} as Partial<DiscordServer> as DiscordServer;
+});
 
 describe('DiscordServersService', () => {
   let service: DiscordServersService;
@@ -99,7 +100,7 @@ describe('DiscordServersService', () => {
 
       const result = service.update(5, dto);
 
-      expect(repository.save).toHaveBeenCalledWith({ id: 5, ...dto });
+      expect(repository.save).toHaveBeenCalledWith(Object.assign(clone(dto), { id: 5 }));
       expect(result).toBe(mockDiscordServer as never);
     });
   });

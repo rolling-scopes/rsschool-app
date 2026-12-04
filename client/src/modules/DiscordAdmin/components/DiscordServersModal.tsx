@@ -7,7 +7,7 @@ type Props = {
   title: string;
   submit: (values: UpdateDiscordServerDto) => Promise<void>;
   cancel: () => void;
-  getInitialValues: (data: Partial<DiscordServerDto>) => any;
+  getInitialValues: (data: Partial<DiscordServerDto>) => Partial<DiscordServerDto>;
   loading: boolean;
 };
 

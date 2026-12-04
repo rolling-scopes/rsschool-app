@@ -15,7 +15,7 @@ const studentEndDate = '2024-03-08T23:59:00.000Z';
 
 function createFakeQueryBuilder(result: unknown) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of ['innerJoinAndSelect', 'where']) {
     qb[method] = vi.fn((...args: unknown[]) => {
       (calls[method] ??= []).push(args);
@@ -26,22 +26,22 @@ function createFakeQueryBuilder(result: unknown) {
   return { qb, calls };
 }
 
-describe('CourseCrossCheckService.getTaskDetails', () => {
-  function setup(result: unknown) {
-    const { qb, calls } = createFakeQueryBuilder(result);
-    const service = new CourseCrossCheckService(
-      {} as never,
-      {} as never,
-      {} as never,
-      { createQueryBuilder: vi.fn(() => qb) } as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      {} as never,
-    );
-    return { service, calls };
-  }
+function setup(result: unknown) {
+  const { qb, calls } = createFakeQueryBuilder(result);
+  const service = new CourseCrossCheckService(
+    {} as never,
+    {} as never,
+    {} as never,
+    { createQueryBuilder: vi.fn(() => qb) } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+  );
+  return { service, calls };
+}
 
+describe('CourseCrossCheckService.getTaskDetails', () => {
   it('builds the same query as the legacy getCourseTask', async () => {
     const { service, calls } = setup(null);
 
@@ -101,7 +101,7 @@ describe('CourseCrossCheckController.getTaskDetails', () => {
     const result = await controller.getTaskDetails(11, 15);
 
     expect(mockGetTaskDetails).toHaveBeenCalledWith(15);
-    expect({ ...result }).toEqual({ criteria, studentEndDate });
+    expect(result).toEqual({ criteria, studentEndDate });
   });
 
   it('passes through empty details', async () => {
@@ -109,6 +109,6 @@ describe('CourseCrossCheckController.getTaskDetails', () => {
 
     const result = await controller.getTaskDetails(11, 15);
 
-    expect({ ...result }).toEqual({ criteria: [], studentEndDate: undefined });
+    expect(result).toEqual({ criteria: [], studentEndDate: undefined });
   });
 });

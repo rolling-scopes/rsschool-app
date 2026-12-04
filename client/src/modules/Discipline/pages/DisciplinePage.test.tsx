@@ -31,10 +31,12 @@ const { getDisciplines, createDiscipline, updateDiscipline, deleteDiscipline } =
   deleteDiscipline: vi.fn(),
 }));
 
+function MockDisciplinesApi() {
+  return { getDisciplines, createDiscipline, updateDiscipline, deleteDiscipline };
+}
+
 vi.mock('@client/api', () => ({
-  DisciplinesApi: function DisciplinesApi() {
-    return { getDisciplines, createDiscipline, updateDiscipline, deleteDiscipline };
-  },
+  DisciplinesApi: MockDisciplinesApi,
 }));
 
 const disciplines: DisciplineDto[] = [

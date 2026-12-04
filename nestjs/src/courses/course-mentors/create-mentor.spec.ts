@@ -39,9 +39,15 @@ describe('CourseMentorsService.createMentor', () => {
           provide: DataSource,
           useValue: {
             getRepository: (entity: unknown) => {
-              if (entity === User) return userRepository;
-              if (entity === MentorRegistry) return registryRepository;
-              if (entity === Student) return studentRepository;
+              if (entity === User) {
+                return userRepository;
+              }
+              if (entity === MentorRegistry) {
+                return registryRepository;
+              }
+              if (entity === Student) {
+                return studentRepository;
+              }
               throw new Error('unexpected repo');
             },
           },
@@ -98,7 +104,7 @@ describe('CourseMentorsService.createMentor', () => {
   });
 
   it('responds 409 on concurrent registration (unique violation)', async () => {
-    const err = new QueryFailedError('insert', [], { code: '23505' } as unknown as Error);
+    const err = new QueryFailedError('insert', [], Object.assign(new Error('duplicate key'), { code: '23505' }));
     mentorsRepository.insert.mockRejectedValue(err);
 
     await expect(service.createMentor(adminSession, 5, 'john-doe', { students: [] })).rejects.toThrow(

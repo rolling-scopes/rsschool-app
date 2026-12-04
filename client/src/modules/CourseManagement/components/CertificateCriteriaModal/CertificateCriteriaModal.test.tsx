@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen, fireEvent } from '@testing-library/react';
 import {
   CERTIFICATE_ALERT_MESSAGE,
@@ -6,7 +7,9 @@ import {
   hasValidCriteria,
 } from './CertificateCriteriaModal';
 import { setupUser } from '@client/__tests__/setupUser';
-import * as ReactUse from 'react-use';
+import { useAsync } from 'react-use';
+
+vi.mock('react-use', { spy: true });
 
 const props = {
   courseId: 1,
@@ -25,7 +28,7 @@ describe('CertificateCriteriaModal', () => {
   beforeEach(() => {
     user = setupUser();
     // mock CoursesTasksApi call
-    vi.spyOn(ReactUse, 'useAsync').mockReturnValue({
+    vi.mocked(useAsync).mockReturnValue({
       value: [
         {
           name: 'task 1',
@@ -209,10 +212,10 @@ describe('hasValidCriteria', () => {
 
   describe('tasksCriteriaValid (with minTotalScore > 0)', () => {
     test('should return "true" on empty taskCriteria array', () => {
-      const values = {
+      const values = fromPartial<FormValues>({
         taskCriteria: [],
         minTotalScore: 5,
-      } as unknown as FormValues;
+      });
 
       expect(hasValidCriteria(values)).toBe(true);
     });
@@ -224,7 +227,7 @@ describe('hasValidCriteria', () => {
           { courseTaskId: 2, minScore: 350 },
         ],
         minTotalScore: 5,
-      } as unknown as FormValues;
+      } as FormValues;
 
       expect(hasValidCriteria(values)).toBe(true);
     });
@@ -233,7 +236,7 @@ describe('hasValidCriteria', () => {
       const values = {
         taskCriteria: [{ minScore: 5 }],
         minTotalScore: 5,
-      } as unknown as FormValues;
+      } as FormValues;
 
       expect(hasValidCriteria(values)).toBe(false);
     });
@@ -242,7 +245,7 @@ describe('hasValidCriteria', () => {
       const values = {
         taskCriteria: [{ courseTaskId: 1, minScore: 0 }],
         minTotalScore: 5,
-      } as unknown as FormValues;
+      } as FormValues;
 
       expect(hasValidCriteria(values)).toBe(false);
     });
@@ -253,16 +256,16 @@ describe('hasValidCriteria', () => {
       const values = {
         taskCriteria: [{ courseTaskId: 1, minScore: 5 }],
         minTotalScore: 0,
-      } as unknown as FormValues;
+      } as FormValues;
 
       expect(hasValidCriteria(values)).toBe(true);
     });
 
     test('should return "false" on no criteria at all', () => {
-      const values = {
+      const values = fromPartial<FormValues>({
         taskCriteria: [],
         minTotalScore: 0,
-      } as unknown as FormValues;
+      });
 
       expect(hasValidCriteria(values)).toBe(false);
     });
@@ -271,7 +274,7 @@ describe('hasValidCriteria', () => {
       const values = {
         taskCriteria: [{ courseTaskId: 1, minScore: 5 }],
         minTotalScore: 5,
-      } as unknown as FormValues;
+      } as FormValues;
 
       expect(hasValidCriteria(values)).toBe(true);
     });

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { Select } from 'antd';
 import { GithubAvatar } from './GithubAvatar';
 import get from 'lodash/get';

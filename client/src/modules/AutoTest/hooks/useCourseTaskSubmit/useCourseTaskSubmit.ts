@@ -16,7 +16,7 @@ type SelfEducationValues = Record<string, number>;
 export type IpynbFile = { upload: { file: InternalUploadFile } };
 type FormValues = SelfEducationValues | IpynbFile;
 
-function isIpynbFile(item: unknown): item is IpynbFile {
+function isIpynbFile(item: FormValues): item is IpynbFile {
   return !!item && typeof item === 'object' && 'upload' in item;
 }
 
@@ -133,8 +133,8 @@ export function useCourseTaskSubmit(courseId: number, courseTask: CourseTaskVeri
 
       finishTask();
       setIsModified(false);
-    } catch (e) {
-      const error = e as AxiosError<Error>;
+    } catch (error_) {
+      const error = error_ as AxiosError<Error>;
       const message = getError(error);
 
       notification.error({
@@ -154,10 +154,10 @@ export function useCourseTaskSubmit(courseId: number, courseTask: CourseTaskVeri
   return { form, loading, submit, change };
 }
 
-function readFile(file: any) {
+function readFile(file: InternalUploadFile) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.readAsText(file?.originFileObj, 'utf-8');
+    reader.readAsText(file.originFileObj, 'utf8');
     reader.onload = ({ target }) => resolve(target ? (target.result as string) : '');
     reader.onerror = e => reject(e);
   });

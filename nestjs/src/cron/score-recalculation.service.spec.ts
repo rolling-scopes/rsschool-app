@@ -3,7 +3,7 @@ import { ScoreRecalculationService } from './score-recalculation.service';
 
 // Minimal createQueryBuilder mock whose getMany resolves the given rows.
 function queryBuilderReturning(rows: unknown[]) {
-  const qb: Record<string, unknown> = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const m of ['leftJoin', 'innerJoinAndSelect', 'addSelect', 'where', 'andWhere']) {
     qb[m] = vi.fn(() => qb);
   }

@@ -6,7 +6,7 @@ import { PromptTable } from './PromptTable';
 const data = [
   { id: 1, type: 'summary', temperature: 0.5, text: 'A' },
   { id: 2, type: 'gratitude', temperature: 0.7, text: 'B' },
-] as unknown as PromptDto[];
+] as PromptDto[];
 
 function getPromptRow(type: string) {
   // eslint-disable-next-line testing-library/no-node-access -- Avoid computing accessible names for every table row.

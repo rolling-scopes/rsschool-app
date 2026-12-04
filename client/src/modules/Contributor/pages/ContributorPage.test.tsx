@@ -32,13 +32,17 @@ const { getContributors, deleteContributor, getContributor, createContributor, s
   searchUsers: vi.fn(),
 }));
 
+function MockUsersApi() {
+  return { searchUsers };
+}
+
+function MockContributorsApi() {
+  return { getContributors, deleteContributor, getContributor, createContributor };
+}
+
 vi.mock('@client/api', () => ({
-  ContributorsApi: function ContributorsApi() {
-    return { getContributors, deleteContributor, getContributor, createContributor };
-  },
-  UsersApi: function UsersApi() {
-    return { searchUsers };
-  },
+  ContributorsApi: MockContributorsApi,
+  UsersApi: MockUsersApi,
 }));
 
 const contributors = [

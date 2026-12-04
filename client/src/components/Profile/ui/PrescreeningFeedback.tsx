@@ -79,11 +79,19 @@ export function PrescreeningFeedback({ feedback }: { feedback: StageInterviewDet
 
   const displayItems = useMemo(
     () =>
-      FEEDBACK_CONFIG.filter(item => item.isRejectedInterviewItem === isRejected).map(({ id, label, getValue }) => ({
-        id,
-        label,
-        value: getValue(steps),
-      })),
+      FEEDBACK_CONFIG.flatMap(item => {
+        if (!(item.isRejectedInterviewItem === isRejected)) {
+          return [];
+        }
+        const { id, label, getValue } = item;
+        return [
+          {
+            id,
+            label,
+            value: getValue(steps),
+          },
+        ];
+      }),
 
     [steps, isRejected],
   );
@@ -112,7 +120,9 @@ function SkillSection({
   title: string;
   tooltips: string[];
 }) {
-  if (!skills) return null;
+  if (!skills) {
+    return null;
+  }
 
   return (
     <Space orientation="vertical">

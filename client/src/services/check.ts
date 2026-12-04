@@ -33,7 +33,9 @@ export class CheckService {
   }
 
   private async getDataFromServer(taskId: number, type: routesType, courseId: number) {
-    if (this.cache?.[taskId]?.[type]) return this.cache[taskId][type];
+    if (this.cache?.[taskId]?.[type]) {
+      return this.cache[taskId][type];
+    }
     const { data } =
       type === 'Bad comment'
         ? await coursesTasksApi.getBadCommentCheckers(courseId, taskId)

@@ -10,23 +10,30 @@ import { ConfigService } from '../config';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { NotificationsService } from './notifications.service';
 
-const mockNotification = {
+const mockNotification = Object.assign(new Notification(), {
   id: 'taskGrade',
   name: 'Task grade',
   enabled: true,
-} as Partial<Notification> as Notification;
+});
 
 const emailChannelSettings = {
   channelId: 'email',
   notificationId: 'taskGrade',
   template: { subject: 'Subject {{name}}', body: 'Hello {{name}}' },
-} as Partial<NotificationChannelSettings> as NotificationChannelSettings;
+} as NotificationChannelSettings;
 
 const telegramChannelSettings = {
   channelId: 'telegram',
   notificationId: 'taskGrade',
   template: { body: 'Hello {{name}}' },
-} as Partial<NotificationChannelSettings> as NotificationChannelSettings;
+} as NotificationChannelSettings;
+
+function createConfigService() {
+  return {
+    isDev: false,
+    awsServices: { restApiUrl: 'https://api.example.com', restApiKey: 'secret-key' },
+  };
+}
 
 describe('NotificationsService', () => {
   let service: NotificationsService;
@@ -39,7 +46,8 @@ describe('NotificationsService', () => {
   }>;
   let channelSettingsRepository: Mocked<{ findOne: ReturnType<typeof vi.fn> }>;
   let httpService: Mocked<{ post: ReturnType<typeof vi.fn> }>;
-  let configService: { isDev: boolean; awsServices: { restApiUrl: string; restApiKey: string } };
+
+  let configService: ReturnType<typeof createConfigService>;
 
   beforeEach(async () => {
     const notificationsRepoValue = {
@@ -51,10 +59,7 @@ describe('NotificationsService', () => {
     };
     const channelSettingsRepoValue = { findOne: vi.fn() };
     const httpServiceValue = { post: vi.fn() };
-    configService = {
-      isDev: false,
-      awsServices: { restApiUrl: 'https://api.example.com', restApiKey: 'secret-key' },
-    };
+    configService = createConfigService();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -189,20 +194,29 @@ describe('NotificationsService', () => {
 
   describe('buildChannelMessage', () => {
     it('returns undefined when externalId is missing', () => {
-      const result = service.buildChannelMessage({ ...emailChannelSettings, externalId: undefined }, { name: 'John' });
+      const result = service.buildChannelMessage(
+        Object.assign(new NotificationChannelSettings(), emailChannelSettings, { externalId: undefined }),
+        { name: 'John' },
+      );
       expect(result).toBeUndefined();
     });
 
     it('returns undefined when the template is missing', () => {
       const result = service.buildChannelMessage(
-        { ...emailChannelSettings, template: undefined as never, externalId: 'john@x.com' },
+        Object.assign(new NotificationChannelSettings(), emailChannelSettings, {
+          template: undefined as never,
+          externalId: 'john@x.com',
+        }),
         { name: 'John' },
       );
       expect(result).toBeUndefined();
     });
 
     it('compiles a non-email channel body via Handlebars without wrapping in the email template', () => {
-      const result = service.buildChannelMessage({ ...telegramChannelSettings, externalId: '12345' }, { name: 'John' });
+      const result = service.buildChannelMessage(
+        Object.assign(new NotificationChannelSettings(), telegramChannelSettings, { externalId: '12345' }),
+        { name: 'John' },
+      );
 
       expect(result).toEqual({
         channelId: 'telegram',
@@ -213,7 +227,7 @@ describe('NotificationsService', () => {
 
     it('wraps email bodies in the email template and copies the subject', () => {
       const result = service.buildChannelMessage(
-        { ...emailChannelSettings, externalId: 'john@x.com' },
+        Object.assign(new NotificationChannelSettings(), emailChannelSettings, { externalId: 'john@x.com' }),
         { name: 'John' },
       );
 
@@ -228,11 +242,11 @@ describe('NotificationsService', () => {
 
     it('escapes HTML by default and preserves it when noEscape is set', () => {
       const escaped = service.buildChannelMessage(
-        { ...telegramChannelSettings, externalId: '1', noEscape: false },
+        Object.assign(new NotificationChannelSettings(), telegramChannelSettings, { externalId: '1', noEscape: false }),
         { name: '<b>' },
       );
       const raw = service.buildChannelMessage(
-        { ...telegramChannelSettings, externalId: '1', noEscape: true },
+        Object.assign(new NotificationChannelSettings(), telegramChannelSettings, { externalId: '1', noEscape: true }),
         { name: '<b>' },
       );
 

@@ -1,7 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Mocked } from 'vitest';
 import { TaskSolutionChecker } from '@entities/taskSolutionChecker';
 import { CourseCrossCheckService, OrderDirection, OrderField } from './course-cross-checks.service';
 import { TaskSolution } from '@entities/taskSolution';
@@ -17,9 +16,8 @@ import { CrossCheckDistributionService } from './cross-check-distribution';
 // Shared fluent QueryBuilder helper: every chained method returns qb, terminal
 // methods (getOne/getMany/getRawMany/getCount) resolve the configured rows.
 // ---------------------------------------------------------------------------
-type Terminal = 'getOne' | 'getMany' | 'getRawMany' | 'getCount';
 
-function makeQb(terminals: Partial<Record<Terminal, unknown>> = {}) {
+function makeQb<Terminals extends object>(terminals?: Terminals) {
   const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   const chainable = [
     'select',
@@ -44,10 +42,10 @@ function makeQb(terminals: Partial<Record<Terminal, unknown>> = {}) {
     qb[m] = vi.fn(() => qb);
   }
   qb.getQuery = vi.fn(() => '(subquery)');
-  for (const [name, value] of Object.entries(terminals)) {
+  for (const [name, value] of Object.entries(terminals ?? {})) {
     qb[name] = vi.fn(async () => value);
   }
-  return qb as Record<string, ReturnType<typeof vi.fn>>;
+  return qb;
 }
 
 // ---------------------------------------------------------------------------
@@ -58,8 +56,8 @@ const mockRawData = [
   { githubId: 2, url: 'htpps://example.com', omittedField: 'bar' },
 ];
 
-const mockCourseId = 12345;
-const mockCourseTaskId = 54321;
+const mockCourseId = 12_345;
+const mockCourseTaskId = 54_321;
 
 type RepoMock = {
   find: ReturnType<typeof vi.fn>;
@@ -91,7 +89,7 @@ type Built = {
   courseTask: RepoMock;
   student: RepoMock;
   user: RepoMock;
-  dataSource: Mocked<Pick<DataSource, 'createQueryBuilder'>>;
+  dataSource: { createQueryBuilder: ReturnType<typeof vi.fn> };
   writeScore: { saveScore: ReturnType<typeof vi.fn> };
 };
 
@@ -102,7 +100,7 @@ async function buildService(): Promise<Built> {
   const courseTask = repoMock();
   const student = repoMock();
   const user = repoMock();
-  const dataSource = { createQueryBuilder: vi.fn() } as unknown as Mocked<Pick<DataSource, 'createQueryBuilder'>>;
+  const dataSource = { createQueryBuilder: vi.fn() };
   const writeScore = { saveScore: vi.fn() };
 
   const module: TestingModule = await Test.createTestingModule({
@@ -206,7 +204,7 @@ describe('CourseCrossCheckService', () => {
       expect(
         CourseCrossCheckService.isSubmissionDeadlinePassed({
           studentEndDate: '2000-01-01T00:00:00.000Z',
-        } as unknown as CourseTask),
+        } as CourseTask),
       ).toBe(true);
     });
 
@@ -214,7 +212,7 @@ describe('CourseCrossCheckService', () => {
       expect(
         CourseCrossCheckService.isSubmissionDeadlinePassed({
           studentEndDate: '2999-01-01T00:00:00.000Z',
-        } as unknown as CourseTask),
+        } as CourseTask),
       ).toBe(false);
     });
   });
@@ -267,7 +265,9 @@ describe('CourseCrossCheckService', () => {
 
       await service.changeCourseTaskStatus(task, CrossCheckStatus.Completed);
 
-      expect(courseTask.save).toHaveBeenCalledWith({ ...task, crossCheckStatus: CrossCheckStatus.Completed });
+      expect(courseTask.save).toHaveBeenCalledWith(
+        Object.assign(new CourseTask(), task, { crossCheckStatus: CrossCheckStatus.Completed }),
+      );
     });
   });
 
@@ -304,7 +304,9 @@ describe('CourseCrossCheckService', () => {
 
       const result = await service.distributeCrossCheck(task, 15);
 
-      expect(courseTask.save).toHaveBeenCalledWith({ ...task, crossCheckStatus: CrossCheckStatus.Distributed });
+      expect(courseTask.save).toHaveBeenCalledWith(
+        Object.assign(new CourseTask(), task, { crossCheckStatus: CrossCheckStatus.Distributed }),
+      );
       expect(result).toEqual({ crossCheckPairs: [] });
       expect(distributeSpy).not.toHaveBeenCalled();
       expect(taskSolutionChecker.save).not.toHaveBeenCalled();
@@ -329,7 +331,9 @@ describe('CourseCrossCheckService', () => {
       const result = await service.distributeCrossCheck(task, 15);
 
       expect(CrossCheckDistributionService.prototype.distribute).toHaveBeenCalledWith([1, 2], 7);
-      expect(courseTask.save).toHaveBeenCalledWith({ ...task, crossCheckStatus: CrossCheckStatus.Distributed });
+      expect(courseTask.save).toHaveBeenCalledWith(
+        Object.assign(new CourseTask(), task, { crossCheckStatus: CrossCheckStatus.Distributed }),
+      );
       expect(result.crossCheckPairs).toEqual([
         { checkerId: 2, studentId: 1, courseTaskId: 15, taskSolutionId: 101 },
         { checkerId: 1, studentId: 2, courseTaskId: 15, taskSolutionId: 102 },
@@ -340,7 +344,7 @@ describe('CourseCrossCheckService', () => {
     it('passes undefined pairsCount through to distribute when not set', async () => {
       const { service, taskSolution, taskSolutionChecker } = await buildService();
       taskSolution.createQueryBuilder.mockReturnValue(makeQb({ getMany: [{ id: 101, studentId: 1 }] }));
-      const task = { id: 15, pairsCount: null } as unknown as CourseTask;
+      const task = { id: 15, pairsCount: null } as CourseTask;
       vi.spyOn(CrossCheckDistributionService.prototype, 'distribute').mockReturnValue([{ checkerId: 1, studentId: 1 }]);
 
       await service.distributeCrossCheck(task, 15);
@@ -479,7 +483,7 @@ describe('CourseCrossCheckService', () => {
         pairsCount: null,
         studentEndDate: '2000-01-01T00:00:00.000Z',
         crossCheckStatus: CrossCheckStatus.Distributed,
-      } as unknown as CourseTask;
+      } as CourseTask;
       courseTask.createQueryBuilder.mockReturnValue(makeQb({ getOne: task }));
       const checkersSpy = vi.spyOn(service, 'getTaskSolutionCheckers').mockResolvedValue([]);
       vi.spyOn(service, 'changeCourseTaskStatus').mockResolvedValue(undefined);
@@ -502,7 +506,7 @@ describe('CourseCrossCheckService', () => {
         { studentId: 2, score: 90 },
       ];
       const qb = makeQb({ getRawMany: rawRows });
-      (dataSource.createQueryBuilder as ReturnType<typeof vi.fn>).mockReturnValue(qb);
+      dataSource.createQueryBuilder.mockReturnValue(qb);
 
       const result = await service.getTaskSolutionCheckers(15, 3);
 
@@ -523,18 +527,18 @@ describe('CourseCrossCheckService', () => {
       // from(callback, alias) -> call the callback with innerQb to run the nested builder
       (outerQb.from as ReturnType<typeof vi.fn>).mockImplementation((arg: unknown) => {
         if (typeof arg === 'function') {
-          (arg as (qb: unknown) => unknown)(innerQb);
+          (arg as (qb: typeof innerQb) => void)(innerQb);
         }
         return outerQb;
       });
       // The nested .where receives a callback that builds a sub-query
       (innerQb.where as ReturnType<typeof vi.fn>).mockImplementation((arg: unknown) => {
         if (typeof arg === 'function') {
-          (arg as (qb: unknown) => unknown)(innerQb);
+          (arg as (qb: typeof innerQb) => void)(innerQb);
         }
         return innerQb;
       });
-      (dataSource.createQueryBuilder as ReturnType<typeof vi.fn>).mockReturnValue(outerQb);
+      dataSource.createQueryBuilder.mockReturnValue(outerQb);
 
       const result = await service.getTaskSolutionCheckers(15, 2);
 
@@ -945,7 +949,7 @@ describe('CourseCrossCheckService', () => {
   // -------------------------------------------------------------------------
   describe('saveResult', () => {
     beforeEach(() => {
-      vi.spyOn(Date, 'now').mockReturnValue(1700000000000);
+      vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     });
 
     const data = { score: 42, comment: 'good', anonymous: false, review: [] as never[] };
@@ -960,7 +964,7 @@ describe('CourseCrossCheckService', () => {
 
       expect(taskSolutionResult.update).toHaveBeenCalledWith(81, {
         ...data,
-        historicalScores: [{ score: 10 }, { ...data, criteria, authorId: 102, dateTime: 1700000000000 }],
+        historicalScores: [{ score: 10 }, { ...data, criteria, authorId: 102, dateTime: 1_700_000_000_000 }],
       });
       expect(previous).toEqual({ ...existing, historicalScores: existing.historicalScores });
     });
@@ -987,7 +991,7 @@ describe('CourseCrossCheckService', () => {
         studentId: 31,
         checkerId: 32,
         courseTaskId: 15,
-        historicalScores: [{ ...data, criteria, authorId: 102, dateTime: 1700000000000 }],
+        historicalScores: [{ ...data, criteria, authorId: 102, dateTime: 1_700_000_000_000 }],
         messages: [],
         ...data,
       });
@@ -1313,7 +1317,7 @@ describe('CourseCrossCheckService', () => {
         { id: 1, task: { name: 'Task A' } },
         { id: 2, task: { name: 'Task B' } },
         { id: 3, task: { name: 'Task C' } },
-      ] as unknown as CourseTask[];
+      ] as CourseTask[];
       // task 1: two checks, one completed; task 2: one check, none completed; task 3: no checks
       const rows = [
         { tsc_courseTaskId: 1, tsr_score: 42 },
@@ -1332,7 +1336,7 @@ describe('CourseCrossCheckService', () => {
 
     it('returns an empty list when there are no checks at all', async () => {
       const { service, taskSolutionChecker } = await buildService();
-      const tasks = [{ id: 1, task: { name: 'Task A' } }] as unknown as CourseTask[];
+      const tasks = [{ id: 1, task: { name: 'Task A' } }] as CourseTask[];
       taskSolutionChecker.createQueryBuilder.mockReturnValue(makeQb({ getRawMany: [] }));
 
       expect(await service.getAvailableCrossChecksStats(tasks, 32)).toEqual([]);
@@ -1431,7 +1435,7 @@ describe('CourseCrossCheckService', () => {
       // entity classes (CourseTask, Task, ...) are named, so we only invoke the anonymous one.
       (qb.innerJoin as ReturnType<typeof vi.fn>).mockImplementation((arg: unknown) => {
         if (typeof arg === 'function' && (arg as { name: string }).name === '') {
-          (arg as (q: unknown) => unknown)(makeQb());
+          (arg as (q: ReturnType<typeof makeQb>) => void)(makeQb());
         }
         return qb;
       });

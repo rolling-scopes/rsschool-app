@@ -78,7 +78,9 @@ function renderDeleteAction(
   student: TeamDistributionStudentDto,
   onDelete?: (student: TeamDistributionStudentDto) => void,
 ) {
-  if (!onDelete) return null;
+  if (!onDelete) {
+    return null;
+  }
   return <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onDelete(student)} />;
 }
 

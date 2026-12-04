@@ -36,8 +36,8 @@ export class TasksController {
                 notificationId: 'taskDeadline',
                 userId,
               });
-            } catch (e) {
-              this.logger.log({ message: (e as Error).message, userId });
+            } catch (error) {
+              this.logger.log({ message: (error as Error).message, userId });
             }
           }
         }),
@@ -64,8 +64,8 @@ export class TasksController {
                 notificationId: 'crossCheckDeadline',
                 userId,
               });
-            } catch (e) {
-              this.logger.log({ message: (e as Error).message, userId });
+            } catch (error) {
+              this.logger.log({ message: (error as Error).message, userId });
             }
           }
         }),

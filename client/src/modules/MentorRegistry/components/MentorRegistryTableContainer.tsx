@@ -30,7 +30,7 @@ interface ChildrenProp {
   columns: ColumnType<MentorRegistryDto>[];
   handleTagClose: (tag: string) => void;
   handleClearAllButtonClick: () => void;
-  handleTableChange: (_: any, filters: Record<MentorsRegistryColumnKey, FilterValue | string[] | null>) => void;
+  handleTableChange: (_: unknown, filters: Record<MentorsRegistryColumnKey, FilterValue | string[] | null>) => void;
   activeTab: MentorRegistryTabsMode;
 }
 
@@ -58,6 +58,15 @@ export interface CombinedFilter {
   cityName: string[];
   filterTags?: string[];
   status: MentorRegistryTabsMode;
+}
+
+function renderTagWithCopyButton(value: string, alias: string) {
+  const link = `${window.location.origin}/course/mentor/confirm?course=${alias}`;
+  return (
+    <Fragment key={value}>
+      {colorTagRenderer(value)} <CopyToClipboardButton value={link} type="link" />
+    </Fragment>
+  );
 }
 
 export const MentorRegistryTableContainer = ({
@@ -89,16 +98,7 @@ export const MentorRegistryTableContainer = ({
     };
   };
 
-  const renderTagWithCopyButton = (value: string, alias: string) => {
-    const link = `${window.location.origin}/course/mentor/confirm?course=${alias}`;
-    return (
-      <Fragment key={value}>
-        {colorTagRenderer(value)} <CopyToClipboardButton value={link} type="link" />
-      </Fragment>
-    );
-  };
-
-  const renderInfo = (_: any, record: MentorRegistryDto) => {
+  const renderInfo = (_: unknown, record: MentorRegistryDto) => {
     const isMentor = record.courses.some(id => !record.preselectedCourses.includes(id));
     return (
       <div className={styles.infoIcons}>
@@ -124,12 +124,12 @@ export const MentorRegistryTableContainer = ({
   };
 
   const handleTableChange = async (
-    _: any,
+    _: unknown,
     filters: Record<MentorsRegistryColumnKey, FilterValue | string[] | null>,
   ) => {
     const combinedFilter: CombinedFilter = {
-      preferredCourses: filters.preferedCourses?.map(course => Number(course)) ?? [],
-      preselectedCourses: filters.preselectedCourses?.map(course => Number(course)) ?? [],
+      preferredCourses: filters.preferedCourses?.map(Number) ?? [],
+      preselectedCourses: filters.preselectedCourses?.map(Number) ?? [],
       technicalMentoring: filters.technicalMentoring?.map(discipline => discipline.toString()) ?? [],
       githubId: filters.githubId?.map(discipline => discipline.toString()) ?? [],
       cityName: filters.cityName?.map(discipline => discipline.toString()) ?? [],
@@ -309,7 +309,7 @@ export const MentorRegistryTableContainer = ({
         key: MentorsRegistryColumnKey.Actions,
         title: MentorsRegistryColumnName.Actions,
         dataIndex: MentorsRegistryColumnKey.Actions,
-        render: (_: any, record: MentorRegistryDto) => (
+        render: (_: unknown, record: MentorRegistryDto) => (
           <>
             <Button type="link" size="small" onClick={() => handleModalDataChange(ModalDataMode.Invite, record)}>
               Invite
@@ -327,7 +327,9 @@ export const MentorRegistryTableContainer = ({
 
   const handleTagClose = (removedTag: string) => {
     const [removedTagName, removedTagValue] = removedTag.split(':');
-    if (!removedTagValue) return;
+    if (!removedTagValue) {
+      return;
+    }
 
     switch (removedTagName) {
       case MentorsRegistryColumnName.Tech:

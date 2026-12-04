@@ -17,9 +17,9 @@ import { UserNotificationsService } from 'src/users-notifications';
 // Chained QueryBuilder mock with a configurable terminal. When `where` receives a TypeORM
 // `Brackets` instance, its `whereFactory` is executed against a sub-builder so the orWhere
 // loop inside getRegularInterviewDetails is genuinely exercised.
-function createQb(terminals: Record<string, unknown>) {
-  const qb: Record<string, unknown> = {};
-  const subQb: Record<string, unknown> = { orWhere: vi.fn(() => subQb) };
+function createQb<Terminals extends object>(terminals: Terminals) {
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
+  const subQb = { orWhere: vi.fn().mockReturnThis() };
   for (const m of ['innerJoin', 'leftJoin', 'addSelect', 'andWhere']) {
     qb[m] = vi.fn(() => qb);
   }
@@ -29,7 +29,7 @@ function createQb(terminals: Record<string, unknown>) {
     }
     return qb;
   });
-  for (const [name, value] of Object.entries(terminals)) {
+  for (const [name, value] of Object.entries(terminals ?? {})) {
     qb[name] = vi.fn(async () => value);
   }
   return qb;

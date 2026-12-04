@@ -1,5 +1,5 @@
 import { Alert, Input, Modal, Spin, Typography } from 'antd';
-import { Fragment, useMemo } from 'react';
+import { Fragment } from 'react';
 import { ProfileApi } from '@client/api';
 import { useAsync } from 'react-use';
 import isNull from 'lodash/isNull';
@@ -22,7 +22,7 @@ export function MentorEndorsement(props: Props) {
     }
   }, [props.githubId, props.open]);
 
-  const data = useMemo(() => (value?.data ? cleanData(value.data) : null), [value?.data]);
+  const data = value?.data ? cleanData(value.data) : null;
 
   return (
     <Modal
@@ -69,11 +69,11 @@ export function MentorEndorsement(props: Props) {
   );
 }
 
-function removeNull(obj: object) {
+function removeNull<T extends object>(obj: T) {
   return omitBy(obj, isNull);
 }
 
-function cleanData(obj: object) {
+function cleanData<T extends object>(obj: T) {
   const cleanedObj = removeNull(obj);
 
   // Recursively clean nested objects

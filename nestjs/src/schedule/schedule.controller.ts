@@ -35,8 +35,8 @@ export class ScheduleController {
                 notificationId: 'courseScheduleChange',
                 userId,
               });
-            } catch (e) {
-              this.logger.log({ message: (e as Error).message, userId });
+            } catch (error) {
+              this.logger.log({ message: (error as Error).message, userId });
             }
           }
         }),

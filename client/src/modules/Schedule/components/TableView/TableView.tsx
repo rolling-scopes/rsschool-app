@@ -152,6 +152,10 @@ export type FilterTag = {
 const hasStatusFilter = (statusFilter?: string, itemStatus?: string) =>
   Array.isArray(statusFilter) || statusFilter === ALL_TAB_KEY || itemStatus === statusFilter;
 
+function generateUniqueRowKey({ id, name, tag }: CourseScheduleItemDto) {
+  return [id, name, tag].join('|');
+}
+
 export function TableView({ data, settings, statusFilter = ALL_TAB_KEY, mobileView }: TableViewProps) {
   const [form] = Form.useForm();
   const [filteredInfo, setFilteredInfo] = useState<Record<string, FilterValue | string[] | null>>({});
@@ -164,7 +168,7 @@ export function TableView({ data, settings, statusFilter = ALL_TAB_KEY, mobileVi
       const tags = combinedFilter.tags?.filter(({ tagType }) => tagType !== ColumnName.Status);
       setCombinedFilter({ ...combinedFilter, statuses: [], tags });
     }
-  }, [statusFilter]);
+  }, [statusFilter, setCombinedFilter, combinedFilter]);
 
   const filteredData = useMemo(() => {
     return data
@@ -188,7 +192,7 @@ export function TableView({ data, settings, statusFilter = ALL_TAB_KEY, mobileVi
         const key = (column.key as ColumnKey) ?? ColumnKey.Name;
         return CONFIGURABLE_COLUMNS.includes(key) ? !settings.columnsHidden.includes(key) : true;
       }),
-    [settings.columnsHidden, settings.timezone, settings.tagColors, statusFilter, combinedFilter],
+    [settings.columnsHidden, settings.timezone, settings.tagColors, statusFilter, combinedFilter, filteredInfo],
   );
   const columns = filteredColumns as ColumnsType<CourseScheduleItemDto>;
 
@@ -247,8 +251,6 @@ export function TableView({ data, settings, statusFilter = ALL_TAB_KEY, mobileVi
     setCombinedFilter(combinedFilter);
     setFilteredInfo(filters);
   };
-
-  const generateUniqueRowKey = ({ id, name, tag }: CourseScheduleItemDto) => [id, name, tag].join('|');
 
   return !mobileView ? (
     <Row style={{ padding: '24px 0 0' }} gutter={32}>

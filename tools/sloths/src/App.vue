@@ -85,7 +85,9 @@ export default defineComponent({
       try {
         const response = await fetch(CLEANED_JSON_URL);
 
-        if (response.status !== RESPONSE_STATUS_OK) throw new Error(this.$t('catalog.stickersNotFound'));
+        if (response.status !== RESPONSE_STATUS_OK) {
+          throw new Error(this.$t('catalog.stickersNotFound'));
+        }
 
         const data: string[] = await response.json();
         this.cleanedFilelist = data.map(file => `${CDN_CLEANED_URL}/${file}`);
@@ -98,7 +100,9 @@ export default defineComponent({
       try {
         const response = await fetch(STICKERS_JSON_URL);
 
-        if (response.status !== RESPONSE_STATUS_OK) throw new Error(this.$t('catalog.stickersNotFound'));
+        if (response.status !== RESPONSE_STATUS_OK) {
+          throw new Error(this.$t('catalog.stickersNotFound'));
+        }
 
         const data: MetadataSloths = await response.json();
         this.sloths = data.stickers.map(sloth => ({
@@ -113,7 +117,9 @@ export default defineComponent({
     },
 
     showErrorModal(error: unknown) {
-      if (!(error instanceof Error)) return;
+      if (!(error instanceof Error)) {
+        return;
+      }
       this.isAlert = true;
       this.header = 'modal.header.error';
       this.message = error.message;

@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import {
   BadRequestException,
   Body,
@@ -58,7 +59,7 @@ export class TaskVerificationsController {
     @Req() req: CurrentRequest,
     @Param('courseId', ParseIntPipe) courseId: number,
     @Param('courseTaskId', ParseIntPipe) courseTaskId: number,
-    @Body() body: Record<string, unknown>,
+    @Body() body: JsonObject,
   ) {
     const courseStatus = req.user.courses[courseId];
     const studentId = courseStatus?.studentId;

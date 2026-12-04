@@ -1,12 +1,12 @@
 import { Alert, Button, Form, Modal, Result, Spin } from 'antd';
 import { useEffect } from 'react';
-type Props = {
-  data: any;
+type Props<Data extends object, Values extends object> = {
+  data: Data | null | undefined;
   title?: string;
-  submit: (arg: any) => void;
-  close: (arg: any) => void;
-  onChange?: (values: any) => void;
-  getInitialValues?: (arg: any) => any;
+  submit: (values: Values) => void;
+  close: (event: React.MouseEvent<HTMLElement>) => void;
+  onChange?: (values: Values) => void;
+  getInitialValues?: (data: Data) => Partial<Values>;
   children: React.ReactNode;
   loading?: boolean;
   submitted?: boolean;
@@ -15,7 +15,7 @@ type Props = {
   open?: boolean;
 };
 
-export function ModalSubmitForm({
+export function ModalSubmitForm<Data extends object, Values extends object = Data>({
   data,
   title,
   submit,
@@ -28,14 +28,15 @@ export function ModalSubmitForm({
   successText,
   errorText,
   open,
-}: Props) {
+}: Props<Data, Values>) {
   const [form] = Form.useForm();
+  const selectedSolutionUrl = data && 'selectedSolutionUrl' in data ? data.selectedSolutionUrl : undefined;
 
   useEffect(() => {
-    if (data?.selectedSolutionUrl !== undefined) {
-      form.setFieldsValue({ url: data.selectedSolutionUrl });
+    if (typeof selectedSolutionUrl === 'string') {
+      form.setFieldValue('url', selectedSolutionUrl);
     }
-  }, [data?.selectedSolutionUrl]);
+  }, [selectedSolutionUrl, form]);
 
   if (data == null) {
     return null;

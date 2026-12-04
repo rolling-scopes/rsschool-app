@@ -1,5 +1,5 @@
 import { Student } from '@entities/index';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { PersonDto } from 'src/core/dto';
 import { PaginationMeta } from 'src/core/paginate';
 import { PaginationMetaDto } from 'src/core/paginate/dto/Paginate.dto';
@@ -56,15 +56,16 @@ export class TeamDistributionStudentDto {
   public cvUuid?: string;
 }
 
+@ApiSchema({ description: 'A page of students who have no team' })
 export class StudentsWithoutTeamDto {
   constructor(students: Student[], paginationMeta: PaginationMeta) {
     this.content = students.map(s => new TeamDistributionStudentDto(s));
     this.pagination = new PaginationMetaDto(paginationMeta);
   }
 
-  @ApiProperty({ type: [TeamDistributionStudentDto] })
+  @ApiProperty({ type: [TeamDistributionStudentDto], description: 'Students on this page' })
   content: TeamDistributionStudentDto[];
 
-  @ApiProperty({ type: PaginationMetaDto })
+  @ApiProperty({ type: PaginationMetaDto, description: 'Page size and totals' })
   pagination: PaginationMetaDto;
 }

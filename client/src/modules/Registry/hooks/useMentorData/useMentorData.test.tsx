@@ -125,7 +125,7 @@ describe('useMentorData', () => {
       primaryEmail: 'ada@example.com',
       contactsTelegram: 'ada_tg',
       location: { countryName: 'Belarus', cityName: 'Minsk' },
-      languagesMentoring: ['English'],
+      languagesMentoring: ['EN'],
       maxStudentsLimit: 2,
       preferedStudentsLocation: 'any',
       technicalMentoring: [],

@@ -19,8 +19,12 @@ vi.mock('./InterviewsSummary', () => ({
   }) => (
     <div>
       <span>summary for {interviews.length}</span>
-      <button onClick={toggleDetails}>toggle-details</button>
-      <button onClick={() => reloadList()}>reload</button>
+      <button type="button" onClick={toggleDetails}>
+        toggle-details
+      </button>
+      <button type="button" onClick={() => reloadList()}>
+        reload
+      </button>
     </div>
   ),
 }));
@@ -39,7 +43,7 @@ const INTERVIEW_TASK = {
   name: 'CoreJS Interview',
   type: TaskDtoTypeEnum.Interview,
   attributes: { template: 'core-js' },
-} as unknown as InterviewDto;
+} as InterviewDto;
 
 function makeInterview(githubId: string): MentorInterview {
   return {

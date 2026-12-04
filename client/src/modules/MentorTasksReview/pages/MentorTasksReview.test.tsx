@@ -25,7 +25,7 @@ vi.mock('@client/api', async importOriginal => {
 });
 
 vi.mock('ahooks', () => ({
-  useRequest: (fn: (...args: unknown[]) => Promise<unknown>, options?: unknown) => useRequestMock(fn, options),
+  useRequest: (fn: (...args: never[]) => Promise<void>, options?: unknown) => useRequestMock(fn, options),
 }));
 
 // AssignReviewerModal (reached via the table) uses the default useRequest export;
@@ -96,7 +96,7 @@ describe('MentorTasksReview page', () => {
     messageError.mockReset();
     // The page derives `tasksRequest.data` from one useRequest and drives the
     // reviews fetch through another via `runAsync`; expose both shapes.
-    useRequestMock.mockReset().mockImplementation((fn: (...args: unknown[]) => Promise<unknown>) => ({
+    useRequestMock.mockReset().mockImplementation((fn: (...args: never[]) => Promise<void>) => ({
       data: [{ id: 10, name: 'Review task' }],
       loading: false,
       run: fn,
@@ -129,7 +129,7 @@ describe('MentorTasksReview page', () => {
     expect(within(table).getByRole('link', { name: 'Review task' })).toBeInTheDocument();
     expect(within(table).getAllByText('student-github').length).toBeGreaterThan(0);
 
-    const [requestFn] = useRequestMock.mock.calls[0] as [() => Promise<unknown>];
+    const [requestFn] = useRequestMock.mock.calls[0] as [() => Promise<void>];
     await requestFn();
     expect(getCourseTasks).toHaveBeenCalledWith(1, undefined, CourseTaskDtoCheckerEnum.Mentor);
   });

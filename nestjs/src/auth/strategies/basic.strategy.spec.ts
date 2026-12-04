@@ -11,7 +11,7 @@ const mockConfig = {
   users: {
     root: { username: ROOT_USERNAME, password: ROOT_PASSWORD },
   },
-} as Partial<ConfigService> as ConfigService;
+} as ConfigService;
 
 describe('BasicStrategy', () => {
   let strategy: BasicStrategy;

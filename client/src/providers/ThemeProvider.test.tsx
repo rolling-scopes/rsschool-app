@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { renderHook, render, screen, act, fireEvent } from '@testing-library/react';
 import { ThemeContext, ThemeProvider, AppTheme } from './ThemeProvider';
 
 function setMatchMedia(matches: boolean) {
@@ -14,7 +14,7 @@ function setMatchMedia(matches: boolean) {
     removeListener: (cb: () => void) => listeners.delete(cb),
     dispatch: () => listeners.forEach(cb => cb()),
   };
-  window.matchMedia = vi.fn().mockReturnValue(mql) as unknown as typeof window.matchMedia;
+  window.matchMedia = vi.fn().mockReturnValue(mql) as typeof window.matchMedia;
   return mql;
 }
 
@@ -24,9 +24,15 @@ function Consumer() {
     <div>
       <span data-testid="theme">{theme}</span>
       <span data-testid="auto">{String(autoTheme)}</span>
-      <button onClick={() => themeChange(AppTheme.Dark)}>set-dark</button>
-      <button onClick={() => themeChange(AppTheme.Light)}>set-light</button>
-      <button onClick={() => changeAutoTheme()}>toggle-auto</button>
+      <button type="button" onClick={() => themeChange(AppTheme.Dark)}>
+        set-dark
+      </button>
+      <button type="button" onClick={() => themeChange(AppTheme.Light)}>
+        set-light
+      </button>
+      <button type="button" onClick={() => changeAutoTheme()}>
+        toggle-auto
+      </button>
     </div>
   );
 }
@@ -43,13 +49,8 @@ describe('ThemeProvider', () => {
   });
 
   it('exposes safe no-op defaults when read without a provider', () => {
-    let ctx: React.ContextType<typeof ThemeContext> | undefined;
-    function BareConsumer() {
-      ctx = useContext(ThemeContext);
-      return null;
-    }
-    render(<BareConsumer />);
-
+    const { result } = renderHook(() => useContext(ThemeContext));
+    const ctx = result.current;
     expect(ctx?.theme).toBe(AppTheme.Light);
     expect(ctx?.autoTheme).toBe(true);
     // the default handlers are no-ops and must not throw

@@ -255,9 +255,8 @@ describe('TeamService', () => {
       });
       teamDistributionStudentService.getStudentsForTeamByManager.mockResolvedValueOnce([]);
 
-      await expect(service.editTeamSquad(team, null as unknown as number[], 7, 9)).rejects.toThrow(
-        'distributedStudentIds is not iterable',
-      );
+      // @ts-expect-error Exercise a malformed roster from the API
+      await expect(service.editTeamSquad(team, null, 7, 9)).rejects.toThrow('distributedStudentIds is not iterable');
 
       // The first collaborator was still called with the guarded empty list before the throw.
       expect(teamDistributionStudentService.getStudentsForTeamByManager).toHaveBeenCalledWith([], 7, 9, 1);

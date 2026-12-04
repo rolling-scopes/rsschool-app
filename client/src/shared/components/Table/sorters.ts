@@ -7,7 +7,7 @@ export function stringSorter<T>(field: string) {
     const valueOne = get(a, field, '');
     const valueTwo = get(b, field, '');
 
-    if (valueOne == valueTwo || (a == null && b == null) || (valueOne == null && valueTwo == null)) {
+    if (valueOne === valueTwo || (a == null && b == null) || (valueOne == null && valueTwo == null)) {
       return 0;
     }
     if (a == null || valueOne == null) {

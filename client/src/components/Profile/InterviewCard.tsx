@@ -69,7 +69,9 @@ function InterviewCardListItem({
 function renderCoreJsInterviews({ cardData, setModalData }: CardRenderProps<CoreJsInterviewFeedback>) {
   const { token } = theme.useToken();
 
-  if (!cardData || cardData.length === 0) return null;
+  if (!cardData || cardData.length === 0) {
+    return null;
+  }
 
   return (
     <List
@@ -104,7 +106,9 @@ function renderCoreJsInterviews({ cardData, setModalData }: CardRenderProps<Core
 function renderPrescreeningInterviewCard({ cardData, setModalData }: CardRenderProps<StageInterviewDetailedFeedback>) {
   const { token } = theme.useToken();
 
-  if (!cardData || cardData.length === 0) return null;
+  if (!cardData || cardData.length === 0) {
+    return null;
+  }
 
   return (
     <List

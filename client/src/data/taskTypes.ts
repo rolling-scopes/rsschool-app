@@ -16,7 +16,4 @@ export const TASK_TYPES: { id: TaskDtoTypeEnum; name: string }[] = [
   { id: TaskDtoTypeEnum.StageInterview, name: 'Technical Screening' },
 ];
 
-export const TASK_TYPES_MAP = TASK_TYPES.reduce(
-  (acc, { id, name }) => ({ ...acc, [id]: name }),
-  {} as Record<string, string>,
-);
+export const TASK_TYPES_MAP = Object.fromEntries(TASK_TYPES.map(({ id, name }) => [id, name]));

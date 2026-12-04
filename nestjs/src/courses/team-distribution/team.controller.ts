@@ -1,3 +1,5 @@
+import clone from 'lodash/clone';
+import { TeamDistributionStudent } from '@entities/teamDistributionStudent';
 import { Student } from '@entities/index';
 import {
   BadRequestException,
@@ -84,11 +86,9 @@ export class TeamController {
       );
     }
 
-    const data = await this.teamService.create({
-      teamDistributionId: distributionId,
-      students,
-      ...dto,
-    });
+    const data = await this.teamService.create(
+      Object.assign(clone(dto), { teamDistributionId: distributionId, students }),
+    );
     const team = await this.teamService.findTeamWithStudentsById(data.id);
 
     if (team.students.length) {
@@ -97,7 +97,9 @@ export class TeamController {
         distributionId,
       );
       await this.teamDistributionStudentService.saveTeamDistributionStudents(
-        teamDistributionStudents.map(student => ({ ...student, distributed: true })),
+        teamDistributionStudents.map(student =>
+          Object.assign(new TeamDistributionStudent(), student, { distributed: true }),
+        ),
       );
     }
 
@@ -167,9 +169,13 @@ export class TeamController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: JoinTeamDto,
   ) {
-    if (!studentId) throw new BadRequestException();
+    if (!studentId) {
+      throw new BadRequestException();
+    }
     const team = await this.teamService.findById(id);
-    if (dto.password !== team.password) throw new BadRequestException('Invalid password');
+    if (dto.password !== team.password) {
+      throw new BadRequestException('Invalid password');
+    }
     if (team.teamDistribution.strictTeamSizeMode && team.teamDistribution.strictTeamSize <= team.students.length) {
       throw new BadRequestException();
     }
@@ -196,7 +202,9 @@ export class TeamController {
     @Param('distributionId', ParseIntPipe) teamDistributionId: number,
     @Param('id', ParseIntPipe) id: number,
   ) {
-    if (!studentId) throw new BadRequestException();
+    if (!studentId) {
+      throw new BadRequestException();
+    }
     await this.teamService.deleteStudentFromTeam(id, studentId, teamDistributionId);
     const studentsCount = await this.teamService.getStudentsCountInTeam(id);
     if (studentsCount === 0) {

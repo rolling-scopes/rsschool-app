@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { useEffect, useState } from 'react';
+
 import DevToolsCurrentUser from './DevToolsCurrentUser';
 
 // SessionApi is constructed at module load; stub the class so no real api call.
@@ -34,24 +34,15 @@ vi.mock('antd', () => {
   };
 });
 
-// Drive the real fetcher (so the session-api callback runs) through a tiny
-// useRequest stand-in backed by React state. This exercises the data path in
-// the component rather than stubbing its result wholesale.
-vi.mock('ahooks/lib/useRequest', () => ({
-  default: (service: () => Promise<unknown>) => {
-    const [state, setState] = useState<{ data?: unknown; error?: unknown }>({});
-    useEffect(() => {
-      let active = true;
-      service()
-        .then((data: unknown) => active && setState({ data }))
-        .catch((error: unknown) => active && setState({ error }));
-      return () => {
-        active = false;
-      };
-    }, []);
-    return state;
-  },
-}));
+vi.mock('ahooks/lib/useRequest', async () => {
+  const { useAsync } = await vi.importActual<typeof import('react-use')>('react-use');
+  return {
+    default: function useSessionRequest(load: () => Promise<import('@client/api').AuthUserDto>) {
+      const { value: data, error } = useAsync(load, []);
+      return { data, error };
+    },
+  };
+});
 
 describe('DevToolsCurrentUser', () => {
   beforeEach(() => vi.clearAllMocks());

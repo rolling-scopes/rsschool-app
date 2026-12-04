@@ -66,8 +66,12 @@ describe('CourseMentorsService expel/restore', () => {
           provide: DataSource,
           useValue: {
             getRepository: (entity: unknown) => {
-              if (entity === Student) return studentRepository;
-              if (entity === StageInterview) return stageInterviewRepository;
+              if (entity === Student) {
+                return studentRepository;
+              }
+              if (entity === StageInterview) {
+                return stageInterviewRepository;
+              }
               throw new Error('unexpected repository');
             },
           },

@@ -75,7 +75,7 @@ export class UserService {
 
   async getMyProfile() {
     const response = await profileApi.getMyProfile();
-    return response.data as unknown as UserFull;
+    return response.data;
   }
 
   async getProfileInfo(githubId?: string) {

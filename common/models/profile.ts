@@ -103,7 +103,7 @@ export interface StudentTasksDetail {
   name: string;
   descriptionUri: string;
   githubPrUri: string;
-  score: number;
+  score: number | null;
   comment: string;
   interviewDate?: string;
   interviewer?: {
@@ -133,7 +133,7 @@ export interface CoreJsInterviewFeedback {
   locationName: string | null;
   interviews: {
     answers: {
-      answer?: boolean;
+      answer?: boolean | string;
       questionText: string;
       questionId: string;
     }[];

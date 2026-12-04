@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { screen, render, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { TeamApi, TeamDistributionDetailedDto, TeamDto } from '@client/api';
@@ -27,13 +28,13 @@ const teams: TeamDto[] = [
       },
     ],
   } as TeamDto,
-  {
+  fromPartial<TeamDto>({
     id: 2,
     name: 'Beta Team',
     description: 'Second team',
     teamLeadId: 20,
     students: [],
-  } as unknown as TeamDto,
+  }),
 ];
 
 const distribution = {

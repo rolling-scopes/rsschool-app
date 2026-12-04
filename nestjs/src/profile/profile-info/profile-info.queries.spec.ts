@@ -1,3 +1,5 @@
+import mapValues from 'lodash/mapValues';
+import { fromPartial } from '@total-typescript/shoehorn';
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -38,7 +40,7 @@ function createDataSource() {
     };
   });
 
-  return { dataSource: { getRepository } as unknown as DataSource, builders, finds, getRepository };
+  return { dataSource: fromPartial<DataSource>({ getRepository }), builders, finds, getRepository };
 }
 
 const allTrue: Permissions = {
@@ -62,7 +64,11 @@ const allTrue: Permissions = {
   isExpellingReasonVisible: true,
 };
 
-const allFalse: Permissions = Object.fromEntries(Object.keys(allTrue).map(k => [k, false])) as unknown as Permissions;
+const allFalse: Permissions = mapValues(allTrue, () => false);
+
+function session(overrides: Partial<IUserSession> = {}) {
+  return { id: 1, githubId: 'viewer', isAdmin: false, isHirer: false, courses: {}, ...overrides } as IUserSession;
+}
 
 describe('ProfileInfoService raw queries', () => {
   let service: ProfileInfoService;
@@ -591,25 +597,23 @@ describe('ProfileInfoService raw queries', () => {
     });
   });
 
+  function stubSections() {
+    vi.spyOn(service, 'getConfigurableProfilePermissions').mockResolvedValue({});
+    vi.spyOn(service, 'getUserInfo').mockResolvedValue({
+      generalInfo: { githubId: 'john-doe' },
+      contacts: undefined,
+      discord: null,
+    } as never);
+    vi.spyOn(service, 'getPublicFeedback').mockResolvedValue([] as never);
+    vi.spyOn(service, 'getMentorStats').mockResolvedValue([] as never);
+    vi.spyOn(service, 'getStudentStats').mockResolvedValue([] as never);
+    vi.spyOn(service, 'getStageInterviewFeedback').mockResolvedValue([] as never);
+  }
+
   describe('getProfileInfo branch coverage', () => {
     // These cover the orchestration branches not exercised by the existing
     // profile-info.service.spec.ts (which always mocks getRelationsRoles -> null
     // and only checks the visible-section ternaries on the truthy side).
-    const session = (overrides: Partial<IUserSession> = {}) =>
-      ({ id: 1, githubId: 'viewer', isAdmin: false, isHirer: false, courses: {}, ...overrides }) as IUserSession;
-
-    function stubSections() {
-      vi.spyOn(service, 'getConfigurableProfilePermissions').mockResolvedValue({});
-      vi.spyOn(service, 'getUserInfo').mockResolvedValue({
-        generalInfo: { githubId: 'john-doe' },
-        contacts: undefined,
-        discord: null,
-      } as never);
-      vi.spyOn(service, 'getPublicFeedback').mockResolvedValue([] as never);
-      vi.spyOn(service, 'getMentorStats').mockResolvedValue([] as never);
-      vi.spyOn(service, 'getStudentStats').mockResolvedValue([] as never);
-      vi.spyOn(service, 'getStageInterviewFeedback').mockResolvedValue([] as never);
-    }
 
     it('throws NotFoundException when no githubId can be resolved', async () => {
       await expect(service.getProfileInfo(session({ githubId: '' }), undefined)).rejects.toBeInstanceOf(

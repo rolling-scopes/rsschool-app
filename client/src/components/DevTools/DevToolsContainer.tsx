@@ -23,20 +23,22 @@ const TABS = [
 
 export function DevToolsContainer({ children }: { children?: ReactNode }) {
   const [visible, setVisible] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<string>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'currentUser'>('users');
 
   function toggleVisible() {
     setVisible(prev => !prev);
   }
 
   function onTabChange(key: string) {
-    setActiveTab(key);
+    if (key === 'users' || key === 'currentUser') {
+      setActiveTab(key);
+    }
   }
 
-  const tabContent: Record<string, ReactNode> = {
+  const tabContent = {
     users: <DevToolsUsers />,
     currentUser: <DevToolsCurrentUser />,
-  };
+  } satisfies Record<string, ReactNode>;
 
   return (
     <>

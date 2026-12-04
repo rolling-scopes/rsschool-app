@@ -12,12 +12,12 @@ vi.mock('antd', async () => {
   const actual = (await vi.importActual('antd')) as typeof import('antd');
   const RealForm = actual.Form;
   const realUseWatch = RealForm.useWatch;
-  function useWatch(this: unknown, ...args: unknown[]) {
+  function useWatch(...args: Parameters<typeof realUseWatch>) {
     const opts = args[1] as { form?: import('antd').FormInstance } | undefined;
     if (opts?.form) {
       return opts.form.getFieldValue(args[0] as string | string[]);
     }
-    return (realUseWatch as (...a: unknown[]) => unknown).apply(this, args);
+    return realUseWatch(...args);
   }
   const Form = Object.create(
     Object.getPrototypeOf(RealForm),
@@ -40,11 +40,13 @@ vi.mock('@client/pages/course/mentor/interview-technical-screening', () => ({
 }));
 
 // API boundary: the save call is exercised by StepContext.test.tsx; here just stub it.
+function MockCoursesInterviewsApi() {
+  return { createInterviewFeedback: vi.fn().mockResolvedValue(undefined) };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesInterviewsApi: function CoursesInterviewsApi() {
-    return { createInterviewFeedback: vi.fn().mockResolvedValue(undefined) };
-  },
+  CoursesInterviewsApi: MockCoursesInterviewsApi,
 }));
 
 // next/dynamic: render the page's `loading` fallback first, then swap in the loaded
@@ -52,12 +54,12 @@ vi.mock('@client/api', async () => ({
 // page's `loading: () => <p>Loading...</p>` branch is exercised too.
 vi.mock('next/dynamic', () => ({
   default: (loader: () => Promise<{ default: () => ReactNode }>, options?: { loading?: () => ReactNode }) => {
-    const Lazy = (props: Record<string, unknown>) => {
+    const Lazy = () => {
       const [Comp, setComp] = useState<(() => ReactNode) | null>(null);
       useEffect(() => {
         loader().then(m => setComp(() => m.default));
       }, []);
-      return Comp ? <Comp {...props} /> : (options?.loading?.() ?? null);
+      return Comp ? <Comp /> : (options?.loading?.() ?? null);
     };
     return Lazy;
   },
@@ -90,7 +92,7 @@ describe('<StageInterviewFeedback /> (page)', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('renders the full feedback form, missing completion state and every step', async () => {
-    render(<StageInterviewFeedback {...makeProps({ isCompleted: undefined as unknown as boolean })} />);
+    render(<StageInterviewFeedback {...makeProps({ isCompleted: undefined })} />);
 
     expect(screen.getByRole('banner')).toHaveTextContent('Technical screening');
     expect(screen.getByText('Feedback form')).toBeInTheDocument();

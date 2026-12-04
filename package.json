@@ -41,7 +41,9 @@
     }
   },
   "devDependencies": {
+    "@nkzw/oxlint-config": "4.1.1",
     "@swc/core": "^1.15.18",
+    "@total-typescript/shoehorn": "0.1.2",
     "@total-typescript/ts-reset": "0.6.1",
     "@types/jest": "30.0.0",
     "@types/lodash": "4.17.28",
@@ -53,9 +55,9 @@
     "jsdom": "^29.1.1",
     "oxfmt": "0.38.0",
     "oxlint": "1.96.0",
-    "std-env": "^4.0.0",
     "tsrs": "7.1.0-beta.tsrs9",
     "turbo": "2.8.12",
+    "type-fest": "6.0.3",
     "typescript": "7.0.2",
     "unplugin-swc": "^1.5.9",
     "vite": "~8.3.0",

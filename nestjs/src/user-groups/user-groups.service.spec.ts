@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -11,13 +12,13 @@ import { CreateUserGroupDto, UpdateUserGroupDto } from './dto';
 const mockId = 1;
 
 const makeUser = (id: number, githubId: string, firstName: string, lastName: string): User =>
-  ({ id, githubId, firstName, lastName }) as Partial<User> as User;
+  ({ id, githubId, firstName, lastName }) as User;
 
 const userA = makeUser(10, 'github-a', 'Anna', 'Apple');
 const userB = makeUser(20, 'github-b', 'Bob', 'Berry');
 
 const makeGroup = (id: number, name: string, users: number[]): UserGroup =>
-  ({ id, name, users, roles: [] }) as Partial<UserGroup> as UserGroup;
+  fromPartial<UserGroup>({ id, name, users, roles: [] });
 
 describe('UserGroupsService', () => {
   let service: UserGroupsService;

@@ -4,10 +4,10 @@ import { setupUser } from '@client/__tests__/setupUser';
 import { MentorReviewDto } from '@client/api';
 import AssignReviewerModal from './AssignReviewerModal';
 
-const { assignReviewer, runAsync, useRequestMock } = vi.hoisted(() => {
+const { assignReviewer, runAsync, requestMock } = vi.hoisted(() => {
   const assignReviewer = vi.fn();
   const runAsync = vi.fn();
-  return { assignReviewer, runAsync, useRequestMock: vi.fn() };
+  return { assignReviewer, runAsync, requestMock: vi.fn() };
 });
 
 vi.mock('@client/api', () => ({
@@ -29,7 +29,7 @@ vi.mock('@client/shared/components/MentorSearch', () => ({
 }));
 
 vi.mock('ahooks/lib/useRequest', () => ({
-  default: (fn: unknown, options: unknown) => useRequestMock(fn, options),
+  default: (fn: unknown, options: unknown) => requestMock(fn, options),
 }));
 
 const REVIEW_MOCK: MentorReviewDto = {
@@ -58,7 +58,7 @@ describe('AssignReviewerModal', () => {
   beforeEach(() => {
     runAsync.mockReset().mockResolvedValue(undefined);
     assignReviewer.mockReset();
-    useRequestMock.mockReset().mockReturnValue({ runAsync, loading: false });
+    requestMock.mockReset().mockReturnValue({ runAsync, loading: false });
   });
 
   it('should not render the modal when no review is provided', () => {
@@ -133,7 +133,7 @@ describe('AssignReviewerModal', () => {
     const error = vi.spyOn(message, 'error').mockImplementation(() => (() => {}) as never);
     renderModal();
 
-    const [, options] = useRequestMock.mock.calls[0] as [unknown, { onError: () => void }];
+    const [, options] = requestMock.mock.calls[0] as [unknown, { onError: () => void }];
     options.onError();
     expect(error).toHaveBeenCalledWith('An unexpected error occurred. Please try later.');
     error.mockRestore();

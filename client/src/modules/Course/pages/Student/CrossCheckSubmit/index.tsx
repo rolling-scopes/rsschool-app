@@ -55,7 +55,9 @@ const githubPrInUrlRule: Rule = {
 const notPrivateRsRepoRule: Rule = {
   validator: (_, value) => {
     if (privateRsRepoPattern.test(value)) {
-      return Promise.reject("Please provide another link. Students can't see Pull Requests of private RS School repos");
+      return Promise.reject(
+        new Error("Please provide another link. Students can't see Pull Requests of private RS School repos"),
+      );
     }
     return Promise.resolve();
   },
@@ -86,14 +88,6 @@ export function CrossCheckSubmit() {
   const { data: courseTasks = [], loading } = useRequest(() => courseService.getCourseCrossCheckTasks('started'), {
     refreshDeps: [course.id],
   });
-
-  useEffect(() => {
-    if (loading) return;
-
-    if (queryTaskId) {
-      handleTaskChange(queryTaskId);
-    }
-  }, [loading, queryTaskId]);
 
   const handleSubmit = async (values: { url: string; review: CrossCheckReview[] }) => {
     if (!courseTaskId) {
@@ -141,42 +135,51 @@ export function CrossCheckSubmit() {
   const cancellationChange = (e: CheckboxChangeEvent) => setButtonDisabled(!e.target.checked);
 
   function selectTask(value: number) {
+    setFeedback(null);
     const query = { ...router.query, taskId: value };
     const url = `${router.route}${getQueryString(query)}`;
     router.replace(url);
   }
 
-  const handleTaskChange = async (value: number) => {
-    setFeedback(null);
-    const courseTaskId = Number(value);
-    const courseTask = courseTasks.find(t => t.id === courseTaskId);
-    if (courseTask == null) {
+  const selectedTask = courseTasks.find(task => task.id === queryTaskId);
+  useEffect(() => {
+    if (loading || !selectedTask) {
       return;
     }
+    let active = true;
+    const courseTask = selectedTask;
+    async function loadSolution() {
+      const [{ data: feedback }, submittedSolution, taskDetails] = await Promise.all([
+        teamDistributionApi.getMyCrossCheckFeedbacks(course.id, courseTask.id),
+        courseService.getCrossCheckTaskSolution(session.githubId, courseTask.id).catch(() => null),
+        courseService.getCrossCheckTaskDetails(courseTask.id),
+      ]);
 
-    const [{ data: feedback }, submittedSolution, taskDetails] = await Promise.all([
-      teamDistributionApi.getMyCrossCheckFeedbacks(course.id, courseTask.id),
-      courseService.getCrossCheckTaskSolution(session.githubId, courseTask.id).catch(() => null),
-      courseService.getCrossCheckTaskDetails(courseTask.id),
-    ]);
+      if (!active) {
+        return;
+      }
+      const review = submittedSolution?.review ?? [];
+      const criteria = taskDetails?.criteria ?? [];
+      const endDate = taskDetails?.studentEndDate ? new Date(taskDetails.studentEndDate) : null;
+      const submitDeadlinePassed = Date.now() > (endDate ? endDate.getTime() : 0);
 
-    const review = submittedSolution?.review ?? [];
-    const criteria = taskDetails?.criteria ?? [];
-    const endDate = taskDetails?.studentEndDate ? new Date(taskDetails.studentEndDate) : null;
-    const submitDeadlinePassed = Date.now() > (endDate ? endDate.getTime() : 0);
+      form.setFieldsValue({ review });
+      form.setFieldsValue({ score: calculateFinalScore(review, criteria) });
+      form.setFieldsValue({ url: submittedSolution?.url });
 
-    form.setFieldsValue({ review });
-    form.setFieldsValue({ score: calculateFinalScore(review, criteria) });
-    form.setFieldsValue({ url: submittedSolution?.url });
-
-    setFeedback(feedback);
-    setSubmittedSolution(submittedSolution);
-    setCourseTaskId(courseTask.id);
-    setCriteria(criteria);
-    setSubmitDeadlinePassed(submitDeadlinePassed);
-    setComments(submittedSolution?.comments ?? []);
-    setAuthorId(submittedSolution?.studentId ?? null);
-  };
+      setFeedback(feedback);
+      setSubmittedSolution(submittedSolution);
+      setCourseTaskId(courseTask.id);
+      setCriteria(criteria);
+      setSubmitDeadlinePassed(submitDeadlinePassed);
+      setComments(submittedSolution?.comments ?? []);
+      setAuthorId(submittedSolution?.studentId ?? null);
+    }
+    loadSolution();
+    return () => {
+      active = false;
+    };
+  }, [loading, selectedTask, course.id, session.githubId, form, courseService, teamDistributionApi]);
 
   const handleReviewChange = (review: CrossCheckReview[], comments: CrossCheckComment[]) => {
     form.setFieldsValue({ score: calculateFinalScore(review, criteria) });

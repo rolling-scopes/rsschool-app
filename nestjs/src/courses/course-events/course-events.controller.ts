@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -37,10 +38,7 @@ export class CourseEventsController {
   @ApiOperation({ operationId: 'createCourseEvent' })
   @RequiredRoles([Role.Admin, CourseRole.Manager], true)
   public async createCourseTask(@Param('courseId', ParseIntPipe) courseId: number, @Body() dto: CreateCourseEventDto) {
-    const result = await this.courseEventsService.createCourseEvent({
-      courseId,
-      ...dto,
-    });
+    const result = await this.courseEventsService.createCourseEvent(Object.assign(clone(dto), { courseId }));
 
     return new CourseEventDto(result);
   }
@@ -56,11 +54,10 @@ export class CourseEventsController {
     @Param('courseEventId', ParseIntPipe) courseEventId: number,
     @Body() dto: UpdateCourseEventDto,
   ) {
-    await this.courseEventsService.updateCourseEvent(courseEventId, {
-      courseId,
-      id: courseEventId,
-      ...dto,
-    });
+    await this.courseEventsService.updateCourseEvent(
+      courseEventId,
+      Object.assign(clone(dto), { courseId, id: courseEventId }),
+    );
   }
 
   @Delete('/:courseEventId')

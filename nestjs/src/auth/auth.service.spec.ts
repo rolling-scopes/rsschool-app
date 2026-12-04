@@ -1,3 +1,5 @@
+import { fromPartial } from '@total-typescript/shoehorn';
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from '../users/users.service';
@@ -37,11 +39,11 @@ describe('AuthService', () => {
     id: '12345',
     displayName: 'John Doe',
     username: 'johndoe',
-    emails: [{ value: 'john@example.com', primary: true }] as unknown as Profile['emails'],
+    emails: [{ value: 'john@example.com' }],
     name: { givenName: 'John', familyName: 'Doe' },
   };
 
-  const mockUser = {
+  const mockUser = Object.assign(new User(), {
     id: 1,
     githubId: 'johndoe',
     provider: 'github',
@@ -49,7 +51,7 @@ describe('AuthService', () => {
     primaryEmail: 'john@example.com',
     firstName: 'John',
     lastName: 'Doe',
-  } as Partial<User> as User;
+  });
 
   const mockAuthDetails = {
     id: 1,
@@ -71,7 +73,7 @@ describe('AuthService', () => {
     // Execute any sub-query callback so its arrow function body is exercised.
     addSelect: vi.fn(function (this: unknown, arg: unknown) {
       if (typeof arg === 'function') {
-        (arg as (qb: typeof mockSubQueryBuilder) => unknown)(mockSubQueryBuilder);
+        (arg as (qb: typeof mockSubQueryBuilder) => void)(mockSubQueryBuilder);
       }
       return this;
     }),
@@ -182,7 +184,10 @@ describe('AuthService', () => {
     });
 
     it('should update user provider info when user exists but has no provider', async () => {
-      const existingUser = { ...mockUser, provider: null as never, providerUserId: null as never } satisfies User;
+      const existingUser = Object.assign(clone(mockUser), {
+        provider: null as never,
+        providerUserId: null as never,
+      }) satisfies User;
       usersService.getUserByProvider.mockResolvedValue(null);
       usersService.getByGithubId.mockResolvedValue(existingUser);
       usersService.saveUser.mockResolvedValue({} as User);
@@ -198,7 +203,7 @@ describe('AuthService', () => {
     });
 
     it('should update user githubId when it differs from username', async () => {
-      const existingUser = { ...mockUser, githubId: 'oldjohndoe' };
+      const existingUser = Object.assign(clone(mockUser), { githubId: 'oldjohndoe' });
       usersService.getUserByProvider.mockResolvedValue(existingUser as User);
       usersService.saveUser.mockResolvedValue({} as User);
 
@@ -213,7 +218,7 @@ describe('AuthService', () => {
     });
 
     it('should update primary email when user exists but has no primary email', async () => {
-      const existingUser = { ...mockUser, primaryEmail: null };
+      const existingUser = Object.assign(clone(mockUser), { primaryEmail: null });
       usersService.getUserByProvider.mockResolvedValue(existingUser as User);
       usersService.updateUser.mockResolvedValue();
 
@@ -270,7 +275,7 @@ describe('AuthService', () => {
           { value: 'first@example.com' },
           { value: 'second@example.com' },
           { value: 'third@example.com' },
-        ] as unknown as Profile['emails'],
+        ] as Profile['emails'],
       };
       usersService.getUserByProvider.mockResolvedValue(null);
       usersService.getByGithubId.mockResolvedValue(null);
@@ -427,7 +432,7 @@ describe('AuthService', () => {
 
   describe('validateGithub', () => {
     it('should return null when the request has no user', () => {
-      const req = { user: undefined } as unknown as CurrentRequest;
+      const req = fromPartial<CurrentRequest>({ user: undefined });
 
       const result = service.validateGithub(req);
 
@@ -436,8 +441,8 @@ describe('AuthService', () => {
     });
 
     it('should create and return a token when the request has a user', () => {
-      const authUser = { id: 1, githubId: 'johndoe' } as unknown as AuthUser;
-      const req = { user: authUser } as unknown as CurrentRequest;
+      const authUser = { id: 1, githubId: 'johndoe' } as AuthUser;
+      const req = { user: authUser } as CurrentRequest;
       jwtService.createToken.mockReturnValue('jwt-token');
 
       const result = service.validateGithub(req);
@@ -555,7 +560,7 @@ describe('AuthService', () => {
     });
 
     it('should allow a deep relative path containing a backslash in a later segment', () => {
-      expect(service.getRedirectUrl({ redirectUrl: '/course/a\\b' })).toBe('/course/a\\b');
+      expect(service.getRedirectUrl({ redirectUrl: String.raw`/course/a\b` })).toBe(String.raw`/course/a\b`);
     });
 
     it('should return / for an absolute URL (open redirect prevention)', () => {
@@ -571,7 +576,7 @@ describe('AuthService', () => {
     });
 
     it('should return / for a backslash protocol-relative URL (open redirect prevention)', () => {
-      expect(service.getRedirectUrl({ redirectUrl: '/\\evil.com' })).toBe('/');
+      expect(service.getRedirectUrl({ redirectUrl: String.raw`/\evil.com` })).toBe('/');
     });
 
     it('should return / for a percent-encoded backslash protocol-relative URL', () => {
@@ -580,7 +585,7 @@ describe('AuthService', () => {
     });
 
     it('should return / for a mixed slash/backslash protocol-relative URL', () => {
-      expect(service.getRedirectUrl({ redirectUrl: '/\\/evil.com' })).toBe('/');
+      expect(service.getRedirectUrl({ redirectUrl: String.raw`/\/evil.com` })).toBe('/');
     });
 
     it('should return / for malformed percent-encoding', () => {

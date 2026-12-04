@@ -6,9 +6,11 @@ const { getCourseExpelledStats, deleteExpelledStat } = vi.hoisted(() => ({
   deleteExpelledStat: vi.fn(),
 }));
 
+function MockCourseStatsApi() {}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
-  function MockCourseStatsApi() {}
+
   MockCourseStatsApi.prototype.getCourseExpelledStats = getCourseExpelledStats;
   MockCourseStatsApi.prototype.deleteExpelledStat = deleteExpelledStat;
   return { ...actual, CourseStatsApi: MockCourseStatsApi };

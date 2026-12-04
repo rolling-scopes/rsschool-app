@@ -20,18 +20,18 @@ function Page() {
   const { course, courses } = useActiveCourseContext();
   const courseId = course.id;
 
-  const [interviews, setInterviews] = useState([] as any[]);
+  const [interviews, setInterviews] = useState<{ id: number }[]>([]);
   const [modal, setModal] = useState(false);
   const [noRegistration, setNoRegistration] = useState(false);
 
   const courseService = useMemo(() => new CourseService(courseId), [courseId]);
-  const courseManagerRole = useMemo(() => isCourseManager(session, courseId), [course, session]);
-  const courseSupervisorRole = useMemo(() => isCourseSupervisor(session, courseId), [course, session]);
+  const courseManagerRole = useMemo(() => isCourseManager(session, courseId), [session, courseId]);
+  const courseSupervisorRole = useMemo(() => isCourseSupervisor(session, courseId), [session, courseId]);
 
   const loadInterviews = async () => courseService.getStageInterviews();
 
   const deleteInterviewRequest = useRequest(
-    async (record: any) => {
+    async (record: { id: number }) => {
       await courseService.deleteStageInterview(record.id);
     },
     {
@@ -46,7 +46,12 @@ function Page() {
     onError: () => {
       message.error('An unexpected error occurred. Please try later.');
     },
-    onSuccess: data => setInterviews(data),
+    onSuccess: data =>
+      setInterviews(
+        data.filter(
+          (row): row is { id: number } => !!row && typeof row === 'object' && 'id' in row && typeof row.id === 'number',
+        ),
+      ),
   });
   const createInterviewRequest = useRequest(
     async (studentGithubId: string, mentorGithubId: string) => {
@@ -100,7 +105,7 @@ function Page() {
         </Button>
       </Row>
 
-      <Table
+      <Table<{ id: number }>
         pagination={{
           defaultPageSize: 50,
           showSizeChanger: true,
@@ -173,7 +178,7 @@ function Page() {
   );
 }
 
-export default function () {
+export default function CourseAdminStageInterviewsRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager, CourseRole.Supervisor]}>
       <Page />

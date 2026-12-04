@@ -18,7 +18,7 @@ const createMockCourseTask = (
     id: 1,
     courseId: 1,
     maxScore,
-    task: {
+    task: Object.assign(new Task(), {
       id: 1,
       type: TaskType.SelfEducation,
       attributes: {
@@ -28,8 +28,8 @@ const createMockCourseTask = (
         },
         answers: attributes.answers ?? [0, 1],
       },
-    } as unknown as Task,
-  } as unknown as CourseTask;
+    }),
+  } as CourseTask;
 };
 
 describe('SelfEducationService', () => {
@@ -120,7 +120,9 @@ describe('SelfEducationService', () => {
         score: 100,
         comment: 'Accuracy: 100%',
       });
-      expect(result).toEqual({ ...savedRecord, courseTask: { type: mockTask.type } });
+      expect(result).toEqual(
+        Object.assign(new TaskVerification(), savedRecord, { courseTask: { type: mockTask.type } }),
+      );
     });
 
     it('should pass the previous attempt count and last attempt time into verification', async () => {
@@ -249,7 +251,7 @@ describe('SelfEducationService', () => {
 
       it('should throw if input value is NaN', () => {
         studentAnswers = [
-          { index: 0, value: NaN },
+          { index: 0, value: Number.NaN },
           { index: 1, value: 1 },
         ];
         mockTask = createMockCourseTask({ public: { numberOfQuestions: 2 } });
@@ -747,8 +749,8 @@ describe('SelfEducationService', () => {
       it('should throw if the answer slot is a hole in a sparse answers array (within range)', () => {
         // A sparse array passes the `index < answers.length` range check but
         // `answers[index]` is `undefined`, exercising the inner guard.
-        const sparseAnswers: SelfEducationAttributes['answers'] = [0, 1];
-        delete sparseAnswers[1];
+        const sparseAnswers: SelfEducationAttributes['answers'] = [0];
+        sparseAnswers.length = 2;
         mockTask = createMockCourseTask({
           public: { numberOfQuestions: 2 },
           answers: sparseAnswers,

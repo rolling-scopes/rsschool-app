@@ -23,7 +23,7 @@ describe('getTasksTotalScore', () => {
         { maxScore: null, scoreWeight: 1 },
         { maxScore: undefined, scoreWeight: 2 },
         { maxScore: 40, scoreWeight: 0.5 },
-      ] as unknown as CourseTaskDto[]),
+      ] as CourseTaskDto[]),
     ).toBe(20);
   });
 

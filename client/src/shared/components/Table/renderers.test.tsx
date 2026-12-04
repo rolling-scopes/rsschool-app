@@ -53,6 +53,7 @@ describe('Table renderers (string outputs)', () => {
 
   it('dateTimeRenderer formats date-time and returns empty for null', () => {
     expect(dateTimeRenderer('2023-05-04T10:30:00.000Z')).toBe('2023-05-04 10:30');
+    expect(dateTimeRenderer(Date.UTC(2023, 4, 4, 10, 30))).toBe('2023-05-04 10:30');
     expect(dateTimeRenderer(null)).toBe('');
   });
 
@@ -204,12 +205,12 @@ describe('tagsCoursesRendererWithRemainingNumber', () => {
   });
 });
 
-describe('coloredDateRenderer', () => {
-  const renderColored = (item: Record<string, unknown>) => {
-    const renderer = coloredDateRenderer('UTC', 'YYYY-MM-DD', 'end', 'Self-study info');
-    return render(<>{renderer('2023-05-04T00:00:00.000Z', item as never)}</>);
-  };
+function renderColored(item: { startDate: string; endDate: string; score: number | null; tag: string }) {
+  const renderer = coloredDateRenderer('UTC', 'YYYY-MM-DD', 'end', 'Self-study info');
+  return render(<>{renderer('2023-05-04T00:00:00.000Z', item as never)}</>);
+}
 
+describe('coloredDateRenderer', () => {
   it('renders formatted, info, warning, success, and past date states', () => {
     const { container, rerender } = renderColored({
       startDate: '2023-05-01',

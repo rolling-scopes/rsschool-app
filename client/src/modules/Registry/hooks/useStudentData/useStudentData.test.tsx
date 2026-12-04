@@ -316,7 +316,7 @@ describe('useStudentData', () => {
 
   test('ignores a submit fired before the async data has loaded', async () => {
     // Keep the data request pending so dataLoading stays true → handleSubmit early-returns.
-    let resolveCourses: (v: unknown) => void = () => {};
+    let resolveCourses!: (v: unknown) => void;
     getCourses.mockReturnValue(new Promise(resolve => (resolveCourses = resolve)));
     const view = renderHookView();
 

@@ -41,8 +41,8 @@ function SubmitReviewModal({ data, courseId, onClose, onSubmit }: SubmitReviewMo
         setSubmitted(true);
         onSubmit();
       }
-    } catch (e) {
-      const error = (e as AxiosError<{ message: string }>).response?.data?.message ?? (e as Error).message;
+    } catch (error_) {
+      const error = (error_ as AxiosError<{ message: string }>).response?.data?.message ?? (error_ as Error).message;
       setErrorText(error);
     } finally {
       setLoading(false);

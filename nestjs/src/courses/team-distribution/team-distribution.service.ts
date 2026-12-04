@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TeamService } from './team.service';
-import { SaveScoreInput, WriteScoreService } from '../score';
+import { WriteScoreService } from '../score';
 
 export enum registrationStatusEnum {
   Available = 'available',
@@ -39,34 +39,44 @@ export class TeamDistributionService {
 
   public addStatusToDistribution(distribution: TeamDistribution, student: Student | null) {
     if (student == null || this.isStudentUnavailable(student, distribution)) {
-      return { ...distribution, registrationStatus: registrationStatusEnum.Unavailable };
+      return Object.assign(new TeamDistribution(), distribution, {
+        registrationStatus: registrationStatusEnum.Unavailable,
+      });
     }
 
     const currTimestampUTC = new Date();
     const distributionStartDate = new Date(distribution.startDate);
 
     if (currTimestampUTC < distributionStartDate) {
-      return { ...distribution, registrationStatus: registrationStatusEnum.Future };
+      return Object.assign(new TeamDistribution(), distribution, { registrationStatus: registrationStatusEnum.Future });
     }
 
     if (student.teamDistributionStudents?.find(el => el.teamDistributionId === distribution.id)?.distributed) {
-      return { ...distribution, registrationStatus: registrationStatusEnum.Distributed };
+      return Object.assign(new TeamDistribution(), distribution, {
+        registrationStatus: registrationStatusEnum.Distributed,
+      });
     }
 
     if (student.teamDistributionStudents?.find(el => el.teamDistributionId === distribution.id)?.active) {
-      return { ...distribution, registrationStatus: registrationStatusEnum.Completed };
+      return Object.assign(new TeamDistribution(), distribution, {
+        registrationStatus: registrationStatusEnum.Completed,
+      });
     }
 
     const distributionEndDate = new Date(distribution.endDate);
     if (currTimestampUTC <= distributionEndDate && currTimestampUTC >= distributionStartDate) {
-      return { ...distribution, registrationStatus: registrationStatusEnum.Available };
+      return Object.assign(new TeamDistribution(), distribution, {
+        registrationStatus: registrationStatusEnum.Available,
+      });
     }
 
     if (currTimestampUTC > distributionEndDate) {
-      return { ...distribution, registrationStatus: registrationStatusEnum.Closed };
+      return Object.assign(new TeamDistribution(), distribution, { registrationStatus: registrationStatusEnum.Closed });
     }
 
-    return { ...distribution, registrationStatus: registrationStatusEnum.Unavailable };
+    return Object.assign(new TeamDistribution(), distribution, {
+      registrationStatus: registrationStatusEnum.Unavailable,
+    });
   }
 
   public async findByCourseId(courseId: number) {
@@ -121,33 +131,28 @@ export class TeamDistributionService {
     const allTeams = await this.teamService.findAllByDistributionId(teamDistributionId);
     const studentsWithScore = await this.getTeamDistributionStudentsWithScore(teamDistributionId, taskId);
 
-    const newStudentTaskResults = allTeams.reduce(
-      (acc, team) => {
-        const studentsIds = team.students.map(el => el.id);
-        const studentsWithTaskResultsInTeam = studentsWithScore.filter(el => studentsIds.includes(el.studentId));
+    const newStudentTaskResults = allTeams.flatMap(team => {
+      const studentsIds = team.students.map(el => el.id);
+      const studentsWithTaskResultsInTeam = studentsWithScore.filter(el => studentsIds.includes(el.studentId));
 
-        const taskResults = studentsWithTaskResultsInTeam.map(el => el.student.taskResults?.[0]);
-        const maxScore = taskResults.length ? Math.max(...taskResults.map(taskResult => taskResult?.score ?? 0)) : 0;
-        const taskResultWithMaxScore = taskResults.find(taskResult => taskResult?.score === maxScore);
+      const taskResults = studentsWithTaskResultsInTeam.map(el => el.student.taskResults?.[0]);
+      const maxScore = taskResults.length ? Math.max(...taskResults.map(taskResult => taskResult?.score ?? 0)) : 0;
+      const taskResultWithMaxScore = taskResults.find(taskResult => taskResult?.score === maxScore);
 
-        const studentsWithoutMaxScore = team.students.filter(
-          student => student.id !== taskResultWithMaxScore?.studentId,
-        );
+      const studentsWithoutMaxScore = team.students.filter(student => student.id !== taskResultWithMaxScore?.studentId);
 
-        const newTaskResults = studentsWithoutMaxScore.map(student => {
-          return {
-            studentId: student.id,
-            data: {
-              score: taskResultWithMaxScore?.score ?? 0,
-              courseTaskId: taskId,
-              comment: taskResultWithMaxScore?.comment ?? 'Cross-Check score',
-            },
-          };
-        });
-        return acc.concat(newTaskResults);
-      },
-      [] as { data: SaveScoreInput; studentId: number }[],
-    );
+      const newTaskResults = studentsWithoutMaxScore.map(student => {
+        return {
+          studentId: student.id,
+          data: {
+            score: taskResultWithMaxScore?.score ?? 0,
+            courseTaskId: taskId,
+            comment: taskResultWithMaxScore?.comment ?? 'Cross-Check score',
+          },
+        };
+      });
+      return newTaskResults;
+    });
 
     await Promise.all(
       newStudentTaskResults.map(taskResult =>

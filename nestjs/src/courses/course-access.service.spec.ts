@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { BadRequestException } from '@nestjs/common';
@@ -21,53 +22,62 @@ function makeUser(partial: Partial<AuthUser>): AuthUser {
     courses: {},
     isAdmin: false,
     ...partial,
-  } as Partial<AuthUser> as AuthUser;
+  } as AuthUser;
 }
 
 const studentId = toStudentId(101);
 const courseId = toCourseId(77);
 
-const mockStudent = {
+const mockStudent = Object.assign(new Student(), {
   id: studentId,
   userId: 5005,
   isExpelled: false,
   expellingReason: '',
-} as Partial<Student> as Student;
+});
 
-const mockCourse = {
+const mockCourse = Object.assign(new Course(), {
   id: courseId,
   completed: false,
-} as Partial<Course> as Course;
+});
 
-const mockLeaveDto = {
+const mockLeaveDto = Object.assign(new LeaveCourseRequestDto(), {
   reasonForLeaving: ['too hard'],
   otherComment: 'bye',
-} as Partial<LeaveCourseRequestDto> as LeaveCourseRequestDto;
+});
+
+function createExpelledStatsService() {
+  return {
+    submitLeaveSurvey: vi.fn(),
+  };
+}
+
+function createCourseRepository() {
+  return {
+    find: vi.fn(),
+    findOneByOrFail: vi.fn(),
+  };
+}
+
+function createStudentRepository() {
+  return {
+    findOneByOrFail: vi.fn(),
+    update: vi.fn(),
+  };
+}
 
 describe('CourseAccessService', () => {
   let service: CourseAccessService;
-  let studentRepository: {
-    findOneByOrFail: ReturnType<typeof vi.fn>;
-    update: ReturnType<typeof vi.fn>;
-  };
-  let courseRepository: {
-    find: ReturnType<typeof vi.fn>;
-    findOneByOrFail: ReturnType<typeof vi.fn>;
-  };
-  let expelledStatsService: { submitLeaveSurvey: ReturnType<typeof vi.fn> };
+
+  let studentRepository: ReturnType<typeof createStudentRepository>;
+
+  let courseRepository: ReturnType<typeof createCourseRepository>;
+
+  let expelledStatsService: ReturnType<typeof createExpelledStatsService>;
 
   beforeEach(async () => {
-    studentRepository = {
-      findOneByOrFail: vi.fn(),
-      update: vi.fn(),
-    };
-    courseRepository = {
-      find: vi.fn(),
-      findOneByOrFail: vi.fn(),
-    };
-    expelledStatsService = {
-      submitLeaveSurvey: vi.fn(),
-    };
+    studentRepository = createStudentRepository();
+    courseRepository = createCourseRepository();
+    expelledStatsService = createExpelledStatsService();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -277,8 +287,8 @@ describe('CourseAccessService', () => {
   // ------------------------------------------------------------------------
   describe('leaveAsStudent', () => {
     it('expels the student, records the self-expel reason and submits the leave survey', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(mockStudent);
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await service.leaveAsStudent(courseId, studentId, mockLeaveDto);
 
@@ -297,8 +307,8 @@ describe('CourseAccessService', () => {
     });
 
     it('falls back to an empty comment in the reason when otherComment is missing', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(mockStudent);
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await service.leaveAsStudent(courseId, studentId, { reasonForLeaving: ['x'] } as LeaveCourseRequestDto);
 
@@ -309,8 +319,8 @@ describe('CourseAccessService', () => {
     });
 
     it('throws BadRequestException when the course is already completed', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse, completed: true });
+      studentRepository.findOneByOrFail.mockResolvedValue(mockStudent);
+      courseRepository.findOneByOrFail.mockResolvedValue(Object.assign(clone(mockCourse), { completed: true }));
 
       await expect(service.leaveAsStudent(courseId, studentId, mockLeaveDto)).rejects.toThrow(
         new BadRequestException('Course is already completed'),
@@ -320,8 +330,8 @@ describe('CourseAccessService', () => {
     });
 
     it('throws BadRequestException when the student is already expelled', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...mockStudent, isExpelled: true });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(Object.assign(clone(mockStudent), { isExpelled: true }));
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await expect(service.leaveAsStudent(courseId, studentId, mockLeaveDto)).rejects.toThrow(
         new BadRequestException('Student is not active'),
@@ -333,7 +343,7 @@ describe('CourseAccessService', () => {
     it('propagates the rejection when the student is not found', async () => {
       const err = new Error('student not found');
       studentRepository.findOneByOrFail.mockRejectedValue(err);
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await expect(service.leaveAsStudent(courseId, studentId, mockLeaveDto)).rejects.toThrow(err);
     });
@@ -341,15 +351,14 @@ describe('CourseAccessService', () => {
 
   // ------------------------------------------------------------------------
   describe('rejoinAsStudent', () => {
-    const selfExpelledStudent = {
-      ...mockStudent,
+    const selfExpelledStudent = Object.assign(clone(mockStudent), {
       isExpelled: true,
       expellingReason: `${SELF_EXPELLED_MARK}. changed my mind`,
-    } as Partial<Student> as Student;
+    }) as Student;
 
     it('re-joins a self-expelled student and resets the expel fields', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(Object.assign(new Student(), selfExpelledStudent));
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await service.rejoinAsStudent(courseId, studentId);
 
@@ -363,8 +372,8 @@ describe('CourseAccessService', () => {
     });
 
     it('throws BadRequestException when the course is already completed', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse, completed: true });
+      studentRepository.findOneByOrFail.mockResolvedValue(Object.assign(new Student(), selfExpelledStudent));
+      courseRepository.findOneByOrFail.mockResolvedValue(Object.assign(clone(mockCourse), { completed: true }));
 
       await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Course is already completed'),
@@ -373,8 +382,10 @@ describe('CourseAccessService', () => {
     });
 
     it('throws BadRequestException when the student is still active (not expelled)', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent, isExpelled: false });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(
+        Object.assign(new Student(), selfExpelledStudent, { isExpelled: false }),
+      );
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Student is active'),
@@ -383,11 +394,10 @@ describe('CourseAccessService', () => {
     });
 
     it('throws BadRequestException when the student was expelled by someone else (not self)', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({
-        ...selfExpelledStudent,
-        expellingReason: 'Expelled by mentor for inactivity',
-      });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(
+        Object.assign(new Student(), selfExpelledStudent, { expellingReason: 'Expelled by mentor for inactivity' }),
+      );
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Student is not expelled by self'),
@@ -396,11 +406,10 @@ describe('CourseAccessService', () => {
     });
 
     it('throws BadRequestException when the expelling reason is null', async () => {
-      studentRepository.findOneByOrFail.mockResolvedValue({
-        ...selfExpelledStudent,
-        expellingReason: null,
-      });
-      courseRepository.findOneByOrFail.mockResolvedValue({ ...mockCourse });
+      studentRepository.findOneByOrFail.mockResolvedValue(
+        Object.assign(new Student(), selfExpelledStudent, { expellingReason: null }),
+      );
+      courseRepository.findOneByOrFail.mockResolvedValue(mockCourse);
 
       await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(
         new BadRequestException('Student is not expelled by self'),
@@ -410,7 +419,7 @@ describe('CourseAccessService', () => {
 
     it('propagates the rejection when the course is not found', async () => {
       const err = new Error('course not found');
-      studentRepository.findOneByOrFail.mockResolvedValue({ ...selfExpelledStudent });
+      studentRepository.findOneByOrFail.mockResolvedValue(Object.assign(new Student(), selfExpelledStudent));
       courseRepository.findOneByOrFail.mockRejectedValue(err);
 
       await expect(service.rejoinAsStudent(courseId, studentId)).rejects.toThrow(err);

@@ -1,3 +1,6 @@
+import type { PartialDeep } from 'type-fest';
+import { type AuthUser, CourseRole } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { StreamableFile } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test } from '@nestjs/testing';
@@ -23,7 +26,7 @@ const mockGetStudentsScoreForExport = vi.fn();
 const mockGetScore = vi.fn();
 const mockGetStudentScore = vi.fn();
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('ScoreController.getScoreCsv', () => {
   let controller: ScoreController;
@@ -74,10 +77,20 @@ describe('ScoreController.getScoreCsv', () => {
   });
 
   it.each([
-    ['plain supervisor', { isAdmin: false, isHirer: false, courses: { 11: { roles: ['supervisor'] } } }, false, false],
+    [
+      'plain supervisor',
+      { isAdmin: false, isHirer: false, courses: { 11: { roles: [CourseRole.Supervisor] } } },
+      false,
+      false,
+    ],
     ['admin', { isAdmin: true, isHirer: false, courses: {} }, true, true],
     ['hirer', { isAdmin: false, isHirer: true, courses: {} }, true, true],
-    ['course manager', { isAdmin: false, isHirer: false, courses: { 11: { roles: ['manager'] } } }, false, true],
+    [
+      'course manager',
+      { isAdmin: false, isHirer: false, courses: { 11: { roles: [CourseRole.Manager] } } },
+      false,
+      true,
+    ],
   ])('derives export options for %s', async (_, user, includeContacts, includeCertificate) => {
     await controller.getScoreCsv(createReq(user), 11);
 

@@ -1,3 +1,4 @@
+import type { CreateCourseTaskDto } from '@client/api';
 import { MoreOutlined } from '@ant-design/icons';
 import { Button, Dropdown, Table } from 'antd';
 import { ItemType } from 'antd/es/menu/interface';
@@ -64,7 +65,7 @@ function Page() {
     }
   };
 
-  const handleModalSubmit = async (record: any) => {
+  const handleModalSubmit = async (record: CreateCourseTaskDto) => {
     if (modalAction === 'update') {
       await courseTasksApi.updateCourseTask(course.id, modalData!.id!, record);
     } else {
@@ -88,12 +89,12 @@ function Page() {
     setLoading(false);
   };
 
+  const [currentTimestamp] = useState(Date.now);
   const getDropdownMenu = (record: CourseTaskDto) => {
     const hasInterviewDistibute = record.type === 'interview';
     const hasTaskDistibute = record.checker === 'assigned';
     const hasCrossCheck = record.checker === 'crossCheck';
 
-    const currentTimestamp = Date.now();
     const submitDeadlineTimestamp = new Date(record.studentEndDate).getTime();
     const isSubmitDeadlinePassed = currentTimestamp > submitDeadlineTimestamp;
 
@@ -204,7 +205,7 @@ function Page() {
   );
 }
 
-function getColumns(getDropdownMenu: (record: CourseTaskDto) => any): ColumnsType<CourseTaskDto> {
+function getColumns(getDropdownMenu: (record: CourseTaskDto) => React.ReactNode): ColumnsType<CourseTaskDto> {
   return [
     { title: 'Id', dataIndex: 'id', fixed: 'left' },
     {
@@ -252,14 +253,14 @@ function getColumns(getDropdownMenu: (record: CourseTaskDto) => any): ColumnsTyp
     {
       dataIndex: 'actions',
       width: 80,
-      render: (_: any, record: CourseTaskDto) => {
+      render: (_: unknown, record: CourseTaskDto) => {
         return getDropdownMenu(record);
       },
     },
   ];
 }
 
-export default function () {
+export default function CourseAdminTasksRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager]}>
       <Page />

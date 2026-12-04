@@ -1,5 +1,15 @@
 import { getAdminMenuItems, getCourseManagementMenuItems } from './menuItems';
-import * as userDomain from '@client/domain/user';
+import {
+  isAdmin,
+  isAnyCourseDementor,
+  isAnyCourseManager,
+  isAnyCoursePowerUser,
+  isCourseManager,
+  isCourseSupervisor,
+  isDementor,
+  isHirer,
+  isTaskOwner,
+} from '@client/domain/user';
 import type { Session } from '@client/components/withSession';
 import type { Course } from '@client/services/models';
 
@@ -10,12 +20,19 @@ const course = { id: 7, alias: 'js-2024' } as Course;
 
 // Every predicate defaults to false; tests opt specific ones in.
 function resetPredicates(value = false) {
-  Object.keys(userDomain).forEach(key => {
-    const fn = (userDomain as Record<string, unknown>)[key];
-    if (typeof fn === 'function') {
-      vi.mocked(fn as (...a: unknown[]) => boolean).mockReturnValue(value);
-    }
-  });
+  for (const predicate of [
+    isAdmin,
+    isAnyCourseDementor,
+    isAnyCourseManager,
+    isAnyCoursePowerUser,
+    isCourseManager,
+    isCourseSupervisor,
+    isDementor,
+    isHirer,
+    isTaskOwner,
+  ]) {
+    vi.mocked(predicate).mockReturnValue(value);
+  }
 }
 
 describe('getAdminMenuItems', () => {
@@ -26,7 +43,7 @@ describe('getAdminMenuItems', () => {
   });
 
   it('returns every admin item for an admin', () => {
-    vi.mocked(userDomain.isAdmin).mockReturnValue(true);
+    vi.mocked(isAdmin).mockReturnValue(true);
 
     const items = getAdminMenuItems(session);
     const keys = items.map(i => i.key);
@@ -38,7 +55,7 @@ describe('getAdminMenuItems', () => {
   });
 
   it('shows only Applicants/Students for a hirer (non-admin)', () => {
-    vi.mocked(userDomain.isHirer).mockReturnValue(true);
+    vi.mocked(isHirer).mockReturnValue(true);
 
     const keys = getAdminMenuItems(session).map(i => i.key);
 
@@ -47,7 +64,7 @@ describe('getAdminMenuItems', () => {
   });
 
   it('shows the Main item for a course power user', () => {
-    vi.mocked(userDomain.isAnyCoursePowerUser).mockReturnValue(true);
+    vi.mocked(isAnyCoursePowerUser).mockReturnValue(true);
 
     const keys = getAdminMenuItems(session).map(i => i.key);
 
@@ -64,7 +81,7 @@ describe('getCourseManagementMenuItems', () => {
   });
 
   it('returns all course management items for an admin', () => {
-    vi.mocked(userDomain.isAdmin).mockReturnValue(true);
+    vi.mocked(isAdmin).mockReturnValue(true);
 
     const items = getCourseManagementMenuItems(session, course);
 
@@ -73,7 +90,7 @@ describe('getCourseManagementMenuItems', () => {
   });
 
   it('filters items by course access for a non-admin course manager', () => {
-    vi.mocked(userDomain.isCourseManager).mockReturnValue(true);
+    vi.mocked(isCourseManager).mockReturnValue(true);
 
     const keys = getCourseManagementMenuItems(session, course).map(i => i.key);
 
@@ -82,7 +99,7 @@ describe('getCourseManagementMenuItems', () => {
   });
 
   it('builds hrefs from the active course alias', () => {
-    vi.mocked(userDomain.isAdmin).mockReturnValue(true);
+    vi.mocked(isAdmin).mockReturnValue(true);
 
     const reports = getCourseManagementMenuItems(session, course).find(i => i.key === 'reports');
 

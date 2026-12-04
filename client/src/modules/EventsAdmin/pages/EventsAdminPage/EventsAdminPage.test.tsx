@@ -29,14 +29,18 @@ const { getEvents, createEvent, updateEvent, deleteEvent, getDisciplines } = vi.
   getDisciplines: vi.fn(),
 }));
 
+function MockDisciplinesApi() {
+  return { getDisciplines };
+}
+
+function MockEventsApi() {
+  return { getEvents, createEvent, updateEvent, deleteEvent };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  EventsApi: function EventsApi() {
-    return { getEvents, createEvent, updateEvent, deleteEvent };
-  },
-  DisciplinesApi: function DisciplinesApi() {
-    return { getDisciplines };
-  },
+  EventsApi: MockEventsApi,
+  DisciplinesApi: MockDisciplinesApi,
 }));
 
 const disciplines: DisciplineDto[] = [
@@ -53,7 +57,7 @@ const events = [
     description: 'Alpha description',
     discipline: { id: 10, name: 'Frontend' },
   },
-] as unknown as EventDto[];
+] as EventDto[];
 
 function getEventRow(name: string) {
   // eslint-disable-next-line testing-library/no-node-access -- Avoid computing accessible names for every table row.

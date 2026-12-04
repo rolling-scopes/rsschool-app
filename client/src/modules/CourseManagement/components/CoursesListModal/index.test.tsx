@@ -8,15 +8,17 @@ const { getCourses } = vi.hoisted(() => ({
   getCourses: vi.fn(),
 }));
 
+function MockCoursesApi() {
+  return { getCourses };
+}
+
 vi.mock('@client/api', () => ({
-  CoursesApi: function CoursesApi() {
-    return { getCourses };
-  },
+  CoursesApi: MockCoursesApi,
 }));
 
 function makeProps(overrides: Partial<Parameters<typeof CoursesListModal>[0]> = {}) {
   return {
-    data: {} as { id?: number },
+    data: {},
     onSubmit: vi.fn(),
     onCancel: vi.fn(),
     ...overrides,

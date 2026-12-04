@@ -10,7 +10,7 @@ import { TeamsTableColumnKey } from '@client/modules/Teams/constants';
 
 type Props = {
   distribution: TeamDistributionDetailedDto;
-  toggleTeamModal: (data?: Partial<TeamDto> | undefined) => void;
+  toggleTeamModal: (data?: Partial<TeamDto>) => void;
   isManager: boolean;
 };
 

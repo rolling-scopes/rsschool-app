@@ -1,6 +1,6 @@
 import { ArgumentsHost } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
-import * as Sentry from '@sentry/node';
+import { captureException } from '@sentry/node';
 import { SentryFilter } from './sentry.filter';
 
 vi.mock('@sentry/node', () => ({
@@ -15,7 +15,7 @@ const mockHost = {
     }),
     getRequest: () => ({}),
   }),
-} as unknown as ArgumentsHost;
+} as ArgumentsHost;
 
 describe('SentryFilter', () => {
   let filter: SentryFilter;
@@ -25,7 +25,7 @@ describe('SentryFilter', () => {
     filter = new SentryFilter();
     // Stub the base NestJS catch so it doesn't try to build a real HTTP response.
     superCatchSpy = vi.spyOn(BaseExceptionFilter.prototype, 'catch').mockImplementation(() => undefined);
-    vi.mocked(Sentry.captureException).mockClear();
+    vi.mocked(captureException).mockClear();
   });
 
   afterEach(() => {
@@ -46,8 +46,8 @@ describe('SentryFilter', () => {
 
       filter.catch(exception, mockHost);
 
-      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-      expect(Sentry.captureException).toHaveBeenCalledWith(exception);
+      expect(captureException).toHaveBeenCalledTimes(1);
+      expect(captureException).toHaveBeenCalledWith(exception);
     });
 
     it('should delegate to the base exception filter with the same arguments', () => {
@@ -62,7 +62,7 @@ describe('SentryFilter', () => {
     it('should capture before delegating to the base filter', () => {
       const exception = new Error('order');
       const callOrder: string[] = [];
-      vi.mocked(Sentry.captureException).mockImplementation(() => {
+      vi.mocked(captureException).mockImplementation(() => {
         callOrder.push('sentry');
         return '' as never;
       });
@@ -80,7 +80,7 @@ describe('SentryFilter', () => {
 
       filter.catch(exception, mockHost);
 
-      expect(Sentry.captureException).toHaveBeenCalledWith(exception);
+      expect(captureException).toHaveBeenCalledWith(exception);
       expect(superCatchSpy).toHaveBeenCalledWith(exception, mockHost);
     });
   });

@@ -33,10 +33,10 @@ export class CrossCheckService {
         } else {
           await this.courseCrossCheckService.runCompletion(id);
         }
-      } catch (err) {
+      } catch (error) {
         this.logger.error({
           message: `Cross-Check ${action} failed for task with id ${id}!`,
-          reason: err,
+          reason: error,
         });
       }
     }

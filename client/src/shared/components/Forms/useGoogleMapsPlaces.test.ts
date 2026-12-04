@@ -1,17 +1,21 @@
 import { renderHook, act } from '@testing-library/react';
 import { useGoogleMapsPlaces } from './useGoogleMapsPlaces';
-import * as usePlacesAutocompleteModule from 'use-places-autocomplete';
+import usePlacesAutocomplete from 'use-places-autocomplete';
 import { useInterval } from 'ahooks';
 import { Location } from '@common/models/profile';
 
 vi.mock('use-places-autocomplete');
 vi.mock('ahooks');
 
+function renderUseGoogleMapsPlaces(location: Location | null = null) {
+  return renderHook(() => useGoogleMapsPlaces(location));
+}
+
 describe('useGoogleMapsPlaces', () => {
   const mockInit = vi.fn();
   const mockSetValue = vi.fn();
   const mockStopPolling = vi.fn();
-  const usePlacesAutocompleteMock = vi.mocked(usePlacesAutocompleteModule.default);
+  const usePlacesAutocompleteMock = vi.mocked(usePlacesAutocomplete);
   const useIntervalMock = vi.mocked(useInterval);
 
   const defaultAutocompleteState = {
@@ -21,14 +25,11 @@ describe('useGoogleMapsPlaces', () => {
     init: mockInit,
   };
 
-  const renderUseGoogleMapsPlaces = (location: Location | null = null) =>
-    renderHook(() => useGoogleMapsPlaces(location));
-
   const setupPollingCallback = () => {
     let pollCallback: (() => void) | null = null;
 
-    useIntervalMock.mockImplementation((callback: () => void, interval: number | null) => {
-      if (interval !== null) {
+    useIntervalMock.mockImplementation((callback: () => void, interval?: number) => {
+      if (interval !== undefined) {
         pollCallback = callback;
       }
       return mockStopPolling;
@@ -41,7 +42,7 @@ describe('useGoogleMapsPlaces', () => {
     vi.clearAllMocks();
     usePlacesAutocompleteMock.mockReturnValue(defaultAutocompleteState);
     useIntervalMock.mockReturnValue(mockStopPolling);
-    delete (window as unknown as { google?: unknown }).google;
+    delete (window as { google?: unknown }).google;
     delete (Window.prototype as { google?: unknown }).google;
   });
 
@@ -53,7 +54,7 @@ describe('useGoogleMapsPlaces', () => {
     expect(result.current.loading).toBe(false);
     expect(result.current.initialized).toBe(false);
     expect(result.current.error).toBe(null);
-    expect(usePlacesAutocompleteModule.default).toHaveBeenCalledWith(expect.objectContaining({ defaultValue: '' }));
+    expect(usePlacesAutocomplete).toHaveBeenCalledWith(expect.objectContaining({ defaultValue: '' }));
     expect(useInterval).toHaveBeenCalledWith(expect.any(Function), 100);
   });
 
@@ -64,7 +65,7 @@ describe('useGoogleMapsPlaces', () => {
     ])('uses "$expected" as the autocomplete default value', ({ location, expected }) => {
       renderUseGoogleMapsPlaces(location);
 
-      expect(usePlacesAutocompleteModule.default).toHaveBeenCalledWith(
+      expect(usePlacesAutocomplete).toHaveBeenCalledWith(
         expect.objectContaining({
           defaultValue: expected,
           requestOptions: {
@@ -92,7 +93,7 @@ describe('useGoogleMapsPlaces', () => {
 
       expect(result.current.initialized).toBe(true);
       expect(mockInit).toHaveBeenCalled();
-      expect(mockStopPolling).toHaveBeenCalled();
+      expect(useIntervalMock).toHaveBeenLastCalledWith(expect.any(Function), undefined);
       expect(result.current.error).toBe(null);
     });
 
@@ -107,7 +108,7 @@ describe('useGoogleMapsPlaces', () => {
         }
       });
 
-      expect(mockStopPolling).toHaveBeenCalled();
+      expect(useIntervalMock).toHaveBeenLastCalledWith(expect.any(Function), undefined);
       expect(mockInit).not.toHaveBeenCalled();
       expect(result.current.initialized).toBe(false);
       expect(result.current.error?.message).toBe('Google Maps API is not loaded');

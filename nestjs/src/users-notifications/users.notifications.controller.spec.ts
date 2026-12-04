@@ -8,7 +8,7 @@ import { UserNotificationsService } from './users.notifications.service';
 import { AuthService } from '../auth';
 import { UsersService } from '../users/users.service';
 
-const req = (id: number) => ({ user: { id } }) as Partial<CurrentRequest> as CurrentRequest;
+const req = (id: number) => ({ user: { id } }) as CurrentRequest;
 
 describe('UsersNotificationsController', () => {
   let controller: UsersNotificationsController;
@@ -72,7 +72,7 @@ describe('UsersNotificationsController', () => {
       authService.getLoginStateByUserId.mockResolvedValue(null);
       usersService.getUserByUserId.mockResolvedValue({
         discord: { id: '999', username: 'john-doe', discriminator: '0' },
-      } as Partial<User> as User);
+      } as User);
 
       const result = await controller.getUserConnections(req(7));
 
@@ -139,7 +139,7 @@ describe('UsersNotificationsController', () => {
         externalId: 'a@b.com',
         userId: 7,
         enabled: true,
-      } as Partial<NotificationUserConnection> as NotificationUserConnection;
+      } as NotificationUserConnection;
       userNotificationsService.getUserConnection.mockResolvedValue(connection);
 
       const result = await controller.findConnection({ channelId: 'email', externalId: 'a@b.com' });
@@ -161,7 +161,7 @@ describe('UsersNotificationsController', () => {
         externalId: 'a@b.com',
         userId: 7,
         enabled: true,
-      } as Partial<NotificationUserConnection> as NotificationUserConnection;
+      } as NotificationUserConnection;
       userNotificationsService.saveUserConnection.mockResolvedValue(saved);
       const dto = { channelId: 'email' as const, externalId: 'a@b.com', userId: 7, enabled: true };
 

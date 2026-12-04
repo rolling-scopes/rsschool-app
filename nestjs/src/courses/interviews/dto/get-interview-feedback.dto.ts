@@ -1,10 +1,11 @@
+import type { JsonObject } from 'type-fest';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber } from 'class-validator';
 
 export class InterviewFeedbackDto {
   constructor(data: {
     feedback: {
-      json: Record<string, unknown>;
+      json: JsonObject;
       version: number;
     } | null;
     isCompleted: boolean;
@@ -22,7 +23,7 @@ export class InterviewFeedbackDto {
 
   @ApiProperty({ required: false })
   @IsNotEmpty()
-  json?: Record<string, unknown>;
+  json?: JsonObject;
 
   @ApiProperty()
   @IsNotEmpty()

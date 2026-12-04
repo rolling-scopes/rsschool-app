@@ -13,7 +13,9 @@ export function RegistrationNoticeAlert(props: { interview: InterviewDto; startD
 
   const [isDismissed, setDismissed] = useAlert(`registration-notice-alert-${interview.id}`);
 
-  if (isDismissed) return null;
+  if (isDismissed) {
+    return null;
+  }
 
   if (interview.type !== TaskDtoTypeEnum.StageInterview) {
     return null;

@@ -5,16 +5,23 @@ import { StatScope } from '@client/modules/CourseStatistics/constants';
 // Brittle-widget stub: antd DatePicker (year picker) opens a panel that is heavy/flaky
 // in jsdom. Replace with a lightweight input that invokes onChange with a dayjs-like
 // object so we can assert the year-selection wiring without driving the real panel.
-vi.mock('antd', () => {
-  const DatePicker = ({ onChange }: { onChange?: (d: { year: () => number }) => void }) => (
+function Container({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>;
+}
+
+function Switch({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
+  return <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} />;
+}
+
+function DatePicker({ onChange }: { onChange?: (d: { year: () => number }) => void }) {
+  return (
     <button type="button" data-testid="year-picker" onClick={() => onChange?.({ year: () => 2025 })}>
       pick year
     </button>
   );
-  const Switch = ({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) => (
-    <button role="switch" aria-checked={checked} onClick={() => onChange(!checked)} />
-  );
-  const Container = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
+}
+
+vi.mock('antd', () => {
   return { DatePicker, Switch, Flex: Container, Space: Container };
 });
 

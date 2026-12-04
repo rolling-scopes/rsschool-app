@@ -19,5 +19,5 @@ export type ScoreOrderField =
 export type ScoreOrder = {
   field: ScoreOrderField;
   order: 'ascend' | 'descend';
-  column?: { sorter: ScoreOrderField };
+  columnKey?: ScoreOrderField;
 };

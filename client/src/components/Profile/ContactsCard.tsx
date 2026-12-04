@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { theme, Typography } from 'antd';
 import ContactsOutlined from '@ant-design/icons/ContactsOutlined';
 import isEqual from 'lodash/isEqual';
@@ -35,7 +35,6 @@ const ContactsCard = ({ connections, data, isEditingModeEnabled, sendConfirmatio
   const [values, setValues] = useState(displayValues);
   const [hasError, setHasError] = useState(false);
   const { email, epamEmail, telegram, phone, skype, notes, linkedIn, whatsApp } = displayValues;
-  const [isSaveDisabled, setIsSaveDisabled] = useState(true);
 
   const contacts: Contact[] = useMemo(
     () => [
@@ -82,7 +81,7 @@ const ContactsCard = ({ connections, data, isEditingModeEnabled, sendConfirmatio
         key: ContactsKeys.LinkedIn,
       },
     ],
-    [displayValues],
+    [notes, epamEmail, phone, telegram, linkedIn, skype, whatsApp, email],
   );
 
   const filledContacts = contacts.filter(({ value }: Contact) => value);
@@ -141,16 +140,13 @@ const ContactsCard = ({ connections, data, isEditingModeEnabled, sendConfirmatio
     />
   ) : null;
 
-  useEffect(() => {
-    const readyToUpdate = !isEqual(displayValues, values) && !hasError;
-    setIsSaveDisabled(!readyToUpdate);
-  }, [hasError, values, displayValues]);
+  const isSaveDisabled = isEqual(displayValues, values) || hasError;
 
   const { token } = theme.useToken();
 
   const noDataDescriptionWithNote: JSX.Element = (
     <Paragraph style={{ color: token.colorTextDisabled }}>
-      Contacts aren't filled in.
+      Contacts aren&apos;t filled in.
       <br />
       <br />
       <Text strong type="secondary">

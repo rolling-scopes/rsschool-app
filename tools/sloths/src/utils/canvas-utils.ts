@@ -86,7 +86,9 @@ export const drawMerchImage = (
 ) => {
   const tempCanvas = document.createElement('canvas');
   const tempctx = tempCanvas.getContext('2d');
-  if (!tempctx) return;
+  if (!tempctx) {
+    return;
+  }
 
   tempCanvas.width = canvas.width;
   tempCanvas.height = canvas.height;
@@ -152,7 +154,9 @@ const getElementRectXY = (el: CanvasElement): CanvasRectXY => {
 };
 
 export const invertHex = (color: string, backgroundTransparent = false): string => {
-  if (backgroundTransparent) return 'gray';
+  if (backgroundTransparent) {
+    return 'gray';
+  }
 
   let hex = color;
   if (hex.indexOf('#') === 0) {
@@ -163,9 +167,9 @@ export const invertHex = (color: string, backgroundTransparent = false): string 
     hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
   }
 
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
+  const r = Number.parseInt(hex.slice(0, 2), 16);
+  const g = Number.parseInt(hex.slice(2, 4), 16);
+  const b = Number.parseInt(hex.slice(4, 6), 16);
   return r * hexR + g * hexG + b * hexB > contrastLimit ? 'black' : 'white';
 };
 
@@ -351,7 +355,9 @@ export const scaleDownCanvas = (props: CanvasProperties) => {
 };
 
 export const scalingElements = (e: WheelEvent, layers: CanvasElement[], props: CanvasProperties) => {
-  if (e.deltaY === 0) return;
+  if (e.deltaY === 0) {
+    return;
+  }
 
   const dStep = e.deltaY > 0 ? scaleStepDeltaElement : -scaleStepDeltaElement;
 
@@ -368,13 +374,17 @@ export const scalingElements = (e: WheelEvent, layers: CanvasElement[], props: C
   if (!isHovered) {
     if (dStep > 0) {
       scaleUpCanvas(props);
-    } else if (dStep < 0) scaleDownCanvas(props);
+    } else if (dStep < 0) {
+      scaleDownCanvas(props);
+    }
   }
 };
 
 // text
 const drawTextLine = (ctx: CanvasRenderingContext2D, line: string, x: number, y: number, isStroked: boolean) => {
-  if (isStroked) ctx.strokeText(line, x, y);
+  if (isStroked) {
+    ctx.strokeText(line, x, y);
+  }
   ctx.fillText(line, x, y);
 };
 
@@ -426,7 +436,9 @@ export const drawTextDown = (
   isStroked = false,
 ) => {
   ctx.fillStyle = canvasProps.textColor;
-  if (isStroked) ctx.strokeStyle = canvasProps.strokeColor;
+  if (isStroked) {
+    ctx.strokeStyle = canvasProps.strokeColor;
+  }
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
 
@@ -486,7 +498,9 @@ export const drawTextUp = (
   isStroked = false,
 ) => {
   ctx.fillStyle = canvasProps.textColor;
-  if (isStroked) ctx.strokeStyle = canvasProps.strokeColor;
+  if (isStroked) {
+    ctx.strokeStyle = canvasProps.strokeColor;
+  }
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
 
@@ -540,10 +554,14 @@ export const loadImage = (url: string): Promise<HTMLImageElement> => {
 
 export const getCursor = (layers: CanvasElement[]): string => {
   const borderHovered = layers.filter(el => el.isBorderHovered);
-  if (borderHovered.length > 0 && borderHovered[0].isResizable) return 'w-resize';
+  if (borderHovered.length > 0 && borderHovered[0].isResizable) {
+    return 'w-resize';
+  }
 
-  const isHovered = layers.filter(el => el.isHovered).length > 0;
-  if (isHovered) return 'move';
+  const isHovered = layers.some(el => el.isHovered);
+  if (isHovered) {
+    return 'move';
+  }
 
   return 'auto';
 };

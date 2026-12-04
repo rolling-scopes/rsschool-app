@@ -19,13 +19,17 @@ function Instructions({ courseId, discordServerId }: InstructionsProps) {
   const [steps, setSteps] = useState(INSTRUCTIONS_TEXT.steps);
 
   useAsyncEffect(async () => {
-    if (!discordServerId) return;
+    if (!discordServerId) {
+      return;
+    }
 
     const response = await discordServer.getInviteLinkByDiscordServerId(courseId, discordServerId);
     const telegramInviteURL = response.data;
 
     const updatedSteps = steps.map(step => {
-      if (!step.links) return step;
+      if (!step.links) {
+        return step;
+      }
 
       const updatedLinks = step.links.map(link =>
         link.title === 'telegram' ? { ...link, url: telegramInviteURL } : link,

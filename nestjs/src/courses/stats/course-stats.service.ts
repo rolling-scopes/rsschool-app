@@ -208,10 +208,7 @@ export class CourseStatsService {
   }
 
   private mergeCountries(data: CountriesStatsDto[]): CountriesStatsDto {
-    const countries = data
-      .map(item => item.countries)
-      .flat()
-      .filter(el => !!el.countryName);
+    const countries = data.flatMap(item => item.countries).filter(el => !!el.countryName);
 
     const count = countries.reduce<Record<string, number>>((acc, el) => {
       const country = el.countryName;

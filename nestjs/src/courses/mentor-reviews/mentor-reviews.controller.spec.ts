@@ -5,7 +5,7 @@ import { MentorReviewsService } from './mentor-reviews.service';
 
 const courseId = 7;
 
-const mockTaskSolution = {
+const mockTaskSolution = Object.assign(new TaskSolution(), {
   id: 1,
   url: 'https://example.com/pr',
   createdDate: '2026-01-01T00:00:00.000Z',
@@ -17,7 +17,7 @@ const mockTaskSolution = {
     taskChecker: [],
     mentor: null,
   },
-} as unknown as TaskSolution;
+});
 
 const mockPaginated = {
   items: [mockTaskSolution],

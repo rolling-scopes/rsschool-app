@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -28,13 +29,13 @@ function createUpdateQb(executeResult: unknown = { raw: [{}] }) {
   return qb;
 }
 
-const mockUser = {
+const mockUser = Object.assign(new User(), {
   id: 11,
   githubId: 'john-doe',
   firstName: 'John',
   lastName: 'Doe',
   students: [{ id: 100 }, { id: 200 }],
-} as Partial<User> as User;
+});
 
 describe('ProfileService', () => {
   let service: ProfileService;
@@ -95,7 +96,7 @@ describe('ProfileService', () => {
     it('loads courses for every course id on the auth user ordered by start date desc', async () => {
       const courses = [{ id: 1 }, { id: 2 }];
       courseRepository.find.mockResolvedValue(courses);
-      const authUser = { courses: { 1: {}, 2: {} } } as unknown as AuthUser;
+      const authUser = fromPartial<AuthUser>({ courses: { 1: {}, 2: {} } });
 
       const result = await service.getCourses(authUser);
 
@@ -111,7 +112,7 @@ describe('ProfileService', () => {
 
     it('queries with an empty id list when the auth user has no courses', async () => {
       courseRepository.find.mockResolvedValue([]);
-      const authUser = { courses: {} } as unknown as AuthUser;
+      const authUser = { courses: {} } as AuthUser;
 
       const result = await service.getCourses(authUser);
 

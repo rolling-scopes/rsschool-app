@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 if (process.env.NODE_ENV !== 'production') {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('dotenv').config();
@@ -24,4 +25,8 @@ async function bootstrap() {
   await app.listen(port);
 }
 
-bootstrap();
+// oxlint-disable-next-line unicorn/prefer-top-level-await -- Nest compiles this entry point to CommonJS.
+void bootstrap().catch(error => {
+  Logger.error(error, 'Bootstrap');
+  process.exitCode = 1;
+});

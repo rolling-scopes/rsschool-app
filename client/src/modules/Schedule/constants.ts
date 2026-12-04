@@ -56,13 +56,13 @@ export const TAG_NAME_MAP: Record<CourseScheduleItemDto['tag'], string> = {
   'team-distribution': 'Team Distribution',
 };
 
-export const SCHEDULE_STATUSES = Object.keys(CourseScheduleItemDtoStatusEnum).map(key => ({
-  value: (CourseScheduleItemDtoStatusEnum as any)[key] as CourseScheduleItemDtoStatusEnum,
-  text: key,
+export const SCHEDULE_STATUSES = Object.entries(CourseScheduleItemDtoStatusEnum).map(([text, value]) => ({
+  text,
+  value,
 }));
 
 export const TAGS = Object.values(CourseScheduleItemDtoTagEnum).map((value: CourseScheduleItemDtoTagEnum) => ({
-  value: value,
+  value,
   text: TAG_NAME_MAP[value],
 }));
 

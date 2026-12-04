@@ -6,9 +6,11 @@ import { setupUser } from '@client/__tests__/setupUser';
 // Boundary mock: drive the real useAsync callback through a mocked CoursesTasksApi
 // so the data-fetch function (and the options mapping) actually run.
 const { getCourseTasks } = vi.hoisted(() => ({ getCourseTasks: vi.fn() }));
+function MockCoursesTasksApi() {}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
-  function MockCoursesTasksApi() {}
+
   MockCoursesTasksApi.prototype.getCourseTasks = getCourseTasks;
   return { ...actual, CoursesTasksApi: MockCoursesTasksApi };
 });

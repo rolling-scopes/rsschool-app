@@ -82,7 +82,7 @@ export class MentorReviewsService {
       ]);
 
     if (tasks) {
-      const taskIds = tasks.split(',').map(id => parseInt(id));
+      const taskIds = tasks.split(',').map(id => Number.parseInt(id));
       query.andWhere('courseTask.id IN (:...taskIds)', { taskIds });
     }
 

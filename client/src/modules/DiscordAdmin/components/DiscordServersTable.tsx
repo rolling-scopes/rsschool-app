@@ -46,7 +46,7 @@ function getColumns(handleEditItem: (record: DiscordServerDto) => void, handleDe
     {
       title: 'Actions',
       dataIndex: 'actions',
-      render: (_: any, record: DiscordServerDto) => (
+      render: (_: unknown, record: DiscordServerDto) => (
         <>
           <span>
             <Typography.Link onClick={() => handleEditItem(record)}>Edit</Typography.Link>{' '}

@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useEffect, useState } from 'react';
+import { createContext, ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { ConfigProvider, theme } from 'antd';
 
 enum AppTheme {
@@ -20,71 +20,57 @@ const ThemeContext = createContext<ThemeProviderType>({
   changeAutoTheme: () => {},
 });
 
+const mediaQuery = '(prefers-color-scheme: dark)';
+const themeChanged = 'app-theme-change';
+
+function getPreference() {
+  const value = localStorage.getItem('app-theme');
+  return value === AppTheme.Light || value === AppTheme.Dark ? value : null;
+}
+
+function subscribe(listener: () => void) {
+  const media = window.matchMedia(mediaQuery);
+  media.addEventListener('change', listener);
+  window.addEventListener('storage', listener);
+  window.addEventListener(themeChanged, listener);
+  return () => {
+    media.removeEventListener('change', listener);
+    window.removeEventListener('storage', listener);
+    window.removeEventListener(themeChanged, listener);
+  };
+}
+
+function getSystemTheme() {
+  return window.matchMedia(mediaQuery).matches ? AppTheme.Dark : AppTheme.Light;
+}
+
+function toggleAppTheme(theme: AppTheme) {
+  localStorage.setItem('app-theme', theme);
+  window.dispatchEvent(new Event(themeChanged));
+}
+
 const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [appTheme, setAppTheme] = useState<AppTheme>(AppTheme.Light);
-  const [auto, setAuto] = useState<boolean>(false);
-  const DARK_MODE_MEDIA_QUERY = '(prefers-color-scheme: dark)';
-
-  function getSystemTheme(): AppTheme {
-    return window.matchMedia(DARK_MODE_MEDIA_QUERY).matches ? AppTheme.Dark : AppTheme.Light;
-  }
-
-  function applyTheme(newTheme: AppTheme) {
-    const body = document.querySelector('body');
-    if (body) {
-      body.classList.remove(AppTheme.Light, AppTheme.Dark);
-      body.classList.add(newTheme);
-    }
-    setAppTheme(newTheme);
-  }
-
-  function toggleAppTheme(newTheme: AppTheme) {
-    applyTheme(newTheme);
-    setAuto(false);
-    localStorage.setItem('app-theme', newTheme);
-  }
+  const preference = useSyncExternalStore(subscribe, getPreference, () => null);
+  const systemTheme = useSyncExternalStore(subscribe, getSystemTheme, () => AppTheme.Light);
+  const appTheme = preference ?? systemTheme;
+  const auto = preference === null;
 
   function toggleAutoTheme() {
-    setAuto(prev => {
-      const newAutoState = !prev;
-      if (newAutoState) {
-        // Absence of the stored key means "follow the system preference".
-        localStorage.removeItem('app-theme');
-        applyTheme(getSystemTheme());
-      }
-      return newAutoState;
-    });
+    if (auto) {
+      toggleAppTheme(appTheme);
+    } else {
+      localStorage.removeItem('app-theme');
+      window.dispatchEvent(new Event(themeChanged));
+    }
   }
 
   useEffect(() => {
-    if (!auto) return;
-
-    const mediaQuery = window.matchMedia(DARK_MODE_MEDIA_QUERY);
-    applyTheme(getSystemTheme());
-
-    const handleThemeChange = () => auto && applyTheme(getSystemTheme());
-    mediaQuery.addEventListener('change', handleThemeChange);
-
-    return () => mediaQuery.removeEventListener('change', handleThemeChange);
-  }, [auto]);
-
-  useEffect(() => {
-    const storedTheme = localStorage.getItem('app-theme') as AppTheme;
-    const isValidTheme = Object.values(AppTheme).includes(storedTheme);
-
-    if (isValidTheme) {
-      setAuto(false);
-      applyTheme(storedTheme);
-    } else {
-      // No explicit light/dark choice stored (or a legacy "auto"/invalid value): follow the system.
-      // Clear any stale value so auto mode stays represented by the absence of the key, then let
-      // the `[auto]` effect apply the system theme and subscribe to changes.
-      if (storedTheme !== null) {
-        localStorage.removeItem('app-theme');
-      }
-      setAuto(true);
+    document.body.classList.remove(AppTheme.Light, AppTheme.Dark);
+    document.body.classList.add(appTheme);
+    if (auto && localStorage.getItem('app-theme') !== null) {
+      localStorage.removeItem('app-theme');
     }
-  }, []);
+  }, [appTheme, auto]);
 
   const lightTheme = {
     // Link color variants

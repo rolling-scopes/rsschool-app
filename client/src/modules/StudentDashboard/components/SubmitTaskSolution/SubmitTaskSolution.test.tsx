@@ -10,14 +10,18 @@ const { getCourseTasksWithStudentSolution, createTaskSolution } = vi.hoisted(() 
   createTaskSolution: vi.fn(),
 }));
 
+function MockCoursesTaskSolutionsApi() {
+  return { createTaskSolution };
+}
+
+function MockCoursesTasksApi() {
+  return { getCourseTasksWithStudentSolution };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasksWithStudentSolution };
-  },
-  CoursesTaskSolutionsApi: function CoursesTaskSolutionsApi() {
-    return { createTaskSolution };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
+  CoursesTaskSolutionsApi: MockCoursesTaskSolutionsApi,
 }));
 
 // SubmitTaskSolution passes groupBy="deadline" to CourseTaskSelect, which buckets tasks by
@@ -52,7 +56,7 @@ const tasks = [
     studentStartDate: past,
     studentEndDate: future,
   },
-] as unknown as CourseTaskDto[];
+] as CourseTaskDto[];
 
 describe('<SubmitTaskSolution />', () => {
   beforeEach(() => vi.clearAllMocks());

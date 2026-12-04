@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { InputNumber, Form } from 'antd';
 import { CourseTaskDto } from '@client/api';
 

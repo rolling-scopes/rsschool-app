@@ -67,7 +67,9 @@ function SolutionReview(props: SolutionReviewProps) {
   const { message } = useMessage();
 
   useEffect(() => {
-    if (!courseTaskId || !amountUnreadMessages) return;
+    if (!courseTaskId || !amountUnreadMessages) {
+      return;
+    }
 
     notification.info({
       title: howManyUnreadMessagesText,
@@ -82,7 +84,7 @@ function SolutionReview(props: SolutionReviewProps) {
         message.error('An error occurred. Please try later.');
       }
     })();
-  }, [courseTaskId, amountUnreadMessages]);
+  }, [courseTaskId, amountUnreadMessages, message, currentRole, courseService, howManyUnreadMessagesText, id]);
 
   const handleSubmit = async (values: { content: string }) => {
     setLoading(true);

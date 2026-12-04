@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserNotificationsService } from 'src/users-notifications/users.notifications.service';
@@ -15,13 +16,13 @@ describe('TasksController', () => {
   let notificationService: Mocked<Pick<UserNotificationsService, 'sendEventNotification'>>;
 
   beforeEach(async () => {
-    const mockTasksService = {
+    const mockTasksService = fromPartial<TasksService>({
       getPendingTasksDeadline: vi.fn(),
       getPendingCrossCheckDeadline: vi.fn(),
-    } as Partial<TasksService> as TasksService;
-    const mockNotificationService = {
+    });
+    const mockNotificationService = fromPartial<UserNotificationsService>({
       sendEventNotification: vi.fn(),
-    } as Partial<UserNotificationsService> as UserNotificationsService;
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TasksController],

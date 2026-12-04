@@ -8,7 +8,7 @@ describe('CustomPopconfirm', () => {
     const onConfirm = vi.fn();
     render(
       <CustomPopconfirm title="Remove item?" onConfirm={onConfirm}>
-        <button>Delete</button>
+        <button type="button">Delete</button>
       </CustomPopconfirm>,
     );
 
@@ -31,7 +31,7 @@ describe('CustomPopconfirm', () => {
     vi.useFakeTimers();
     render(
       <CustomPopconfirm title="Confirm" placement="bottomLeft">
-        <button>Trigger</button>
+        <button type="button">Trigger</button>
       </CustomPopconfirm>,
     );
 

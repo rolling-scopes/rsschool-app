@@ -7,7 +7,7 @@ import { ReactNode } from 'react';
 type Props = {
   loading: boolean;
   githubId: string;
-  course: Course;
+  course: Course | null;
   title?: string;
   children?: ReactNode;
   showCourseName?: boolean;

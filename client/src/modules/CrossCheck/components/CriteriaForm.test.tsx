@@ -142,7 +142,7 @@ describe('<CriteriaForm />', () => {
 
   it('renders existing comments for a criteria', () => {
     const comments: CrossCheckComment[] = [
-      { text: 'Looks good', criteriaId: 'c1', timestamp: 1700000000000, authorGithubId: 'someone' },
+      { text: 'Looks good', criteriaId: 'c1', timestamp: 1_700_000_000_000, authorGithubId: 'someone' },
     ];
     render(<CriteriaForm {...makeProps({ comments })} />);
 
@@ -151,7 +151,7 @@ describe('<CriteriaForm />', () => {
 
   it('renders a dash for an existing comment with empty text', () => {
     const comments: CrossCheckComment[] = [
-      { text: '', criteriaId: 'c1', timestamp: 1700000000000, authorGithubId: 'someone' },
+      { text: '', criteriaId: 'c1', timestamp: 1_700_000_000_000, authorGithubId: 'someone' },
     ];
     render(<CriteriaForm {...makeProps({ comments })} />);
 

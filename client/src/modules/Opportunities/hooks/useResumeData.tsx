@@ -14,12 +14,12 @@ export function useResumeData({ githubId, actualTime }: Props) {
     try {
       const { data } = await opportunitiesService.getResume(githubId);
       return data;
-    } catch (err) {
-      const error = err as AxiosError;
+    } catch (error_) {
+      const error = error_ as AxiosError;
       if (error.response?.status === 404) {
         return null;
       }
-      throw err;
+      throw error_;
     }
   }, [actualTime]);
 

@@ -5,5 +5,5 @@ export * from './CourseTaskSelect';
 export * from './ModalForm';
 export * from './LocationSelect';
 export * from './PreparedComment';
-export * from './MarkdownInput';
+export { default as MarkdownInput } from './MarkdownInput';
 export { ModalSubmitForm } from './ModalSubmitForm';

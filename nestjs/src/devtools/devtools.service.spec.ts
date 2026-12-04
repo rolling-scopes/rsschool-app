@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -65,7 +66,7 @@ describe('DevtoolsService', () => {
     it('maps mentor and student course aliases and passes through raw students', async () => {
       const students = [{ course: { alias: 'js-2026' } }, { course: { alias: 'react-2026' } }];
       const mentors = [{ course: { alias: 'node-2026' } }];
-      userRepository.find.mockResolvedValue([{ id: 1, githubId: 'john-doe', students, mentors }] as unknown as User[]);
+      userRepository.find.mockResolvedValue([{ id: 1, githubId: 'john-doe', students, mentors }] as User[]);
 
       const result = await service.getUsers();
 
@@ -81,9 +82,9 @@ describe('DevtoolsService', () => {
     });
 
     it('falls back to empty arrays when mentors and students are missing', async () => {
-      userRepository.find.mockResolvedValue([
-        { id: 2, githubId: 'jane-doe', students: undefined, mentors: undefined },
-      ] as unknown as User[]);
+      userRepository.find.mockResolvedValue(
+        fromPartial<User[]>([{ id: 2, githubId: 'jane-doe', students: undefined, mentors: undefined }]),
+      );
 
       const result = await service.getUsers();
 
@@ -99,14 +100,16 @@ describe('DevtoolsService', () => {
     });
 
     it('maps an undefined course alias when course relation is absent', async () => {
-      userRepository.find.mockResolvedValue([
-        {
-          id: 3,
-          githubId: 'no-course',
-          students: [{ course: undefined }],
-          mentors: [{ course: undefined }],
-        },
-      ] as unknown as User[]);
+      userRepository.find.mockResolvedValue(
+        fromPartial<User[]>([
+          {
+            id: 3,
+            githubId: 'no-course',
+            students: [{ course: undefined }],
+            mentors: [{ course: undefined }],
+          },
+        ]),
+      );
 
       const result = await service.getUsers();
 

@@ -10,10 +10,10 @@ type TabItem = {
 };
 
 export const tabsRenderer = (statuses?: Status[], activeTab?: Status): TabItem[] =>
-  TASKS_STATUSES.reduce((tabs: TabItem[], { label, key }: { label: string; key: string }) => {
+  TASKS_STATUSES.map(({ label, key }: { label: string; key: string }) => {
     const count = statuses?.filter(el => el === key).length ?? 0;
     const badgeStatus = activeTab === key ? 'processing' : 'default';
-    const readableLabel = label.replace(/([A-Z])/g, ' $1');
+    const readableLabel = label.replaceAll(/([A-Z])/g, ' $1');
 
     const tab = {
       key,
@@ -25,5 +25,5 @@ export const tabsRenderer = (statuses?: Status[], activeTab?: Status): TabItem[]
       ),
     };
 
-    return [...tabs, tab];
-  }, []);
+    return tab;
+  });

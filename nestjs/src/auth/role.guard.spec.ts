@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -10,12 +11,12 @@ type GuardUser = {
   courses: Record<number, { roles: CourseRole[] }>;
 };
 
-const createContext = (user: Partial<GuardUser>, params: Record<string, unknown> = {}): ExecutionContext =>
-  ({
+const createContext = (user: Partial<GuardUser>, params: Record<string, string | number> = {}): ExecutionContext =>
+  fromPartial<ExecutionContext>({
     getHandler: () => () => undefined,
     getClass: () => class {},
     getArgs: () => [{ user, params }],
-  }) as unknown as ExecutionContext;
+  });
 
 describe('RoleGuard', () => {
   let guard: RoleGuard;

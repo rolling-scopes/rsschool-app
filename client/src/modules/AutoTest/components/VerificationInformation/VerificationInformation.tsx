@@ -23,7 +23,7 @@ function VerificationInformation({
   startTask,
   reload,
   showAnswers,
-}: VerificationInformationProps): any {
+}: VerificationInformationProps) {
   const { maxScore, verifications } = courseTask;
   const { explanation, attemptsLeftMessage, allowStartTask, allowCheckAnswers } = useAttemptsMessage(courseTask);
 

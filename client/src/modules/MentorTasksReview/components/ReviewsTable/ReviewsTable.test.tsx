@@ -18,8 +18,12 @@ vi.mock('../AssignReviewerModal', () => ({
     review ? (
       <div role="dialog" aria-label="assign-reviewer">
         <span>assigning: {review.student}</span>
-        <button onClick={onClose}>close-modal</button>
-        <button onClick={onSubmit}>submit-modal</button>
+        <button type="button" onClick={onClose}>
+          close-modal
+        </button>
+        <button type="button" onClick={onSubmit}>
+          submit-modal
+        </button>
       </div>
     ) : null,
 }));
@@ -98,7 +102,7 @@ describe('MentorReviewsTable', () => {
   });
 
   it('should fall back to 0 in the score column when the review has no score', () => {
-    renderTable({ content: [buildReview({ score: null as unknown as number })] });
+    renderTable({ content: [buildReview({ score: undefined })] });
 
     expect(screen.getByText(/0 \/ 100/)).toBeInTheDocument();
   });

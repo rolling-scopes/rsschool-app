@@ -28,7 +28,7 @@ export default defineComponent({
     HomeCatalog,
   },
 
-  data(): { categories: string[] } {
+  data() {
     return {
       categories: ['memory', 'create', 'guess', 'merch'],
     };

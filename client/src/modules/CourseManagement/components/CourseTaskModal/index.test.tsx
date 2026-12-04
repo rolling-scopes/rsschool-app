@@ -17,18 +17,22 @@ const { getTasks } = vi.hoisted(() => ({
   getTasks: vi.fn(),
 }));
 
+function MockTasksApi() {
+  return { getTasks };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  TasksApi: function TasksApi() {
-    return { getTasks };
-  },
+  TasksApi: MockTasksApi,
 }));
 
 // UserService backs the UserSearch remote search. Stubbed to a no-op resolver.
+function MockUserService() {
+  return { searchUser: vi.fn().mockResolvedValue([]) };
+}
+
 vi.mock('@client/services/user', () => ({
-  UserService: function UserService() {
-    return { searchUser: vi.fn().mockResolvedValue([]) };
-  },
+  UserService: MockUserService,
 }));
 
 // UserSearch is a remote-data Select (brittle). Replace with a minimal controlled
@@ -38,7 +42,7 @@ vi.mock('@client/shared/components/UserSearch', () => ({
   UserSearch: (props: {
     value?: number;
     onChange?: (v: number) => void;
-    searchFn?: (text: string) => Promise<unknown>;
+    searchFn?: NonNullable<import('@client/shared/components/UserSearch').UserProps['searchFn']>;
   }) => (
     <input
       data-testid="task-owner"

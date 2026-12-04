@@ -4,13 +4,13 @@ import { CourseGuard } from './course.guard';
 
 type GuardUser = {
   isAdmin: boolean;
-  courses: Record<number, unknown>;
+  courses: Record<number, { roles: string[] }>;
 };
 
-const createContext = (user: Partial<GuardUser>, params: Record<string, unknown> = {}): ExecutionContext =>
+const createContext = (user: Partial<GuardUser>, params: Record<string, string | number> = {}): ExecutionContext =>
   ({
     getArgs: () => [{ user, params }],
-  }) as unknown as ExecutionContext;
+  }) as ExecutionContext;
 
 describe('CourseGuard', () => {
   let guard: CourseGuard;

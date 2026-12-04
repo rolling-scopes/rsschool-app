@@ -22,7 +22,7 @@ vi.mock('@client/modules/CrossCheck/components/SolutionReviewSettingsPanel', () 
 function review(overrides: Partial<CrossCheckSolutionReviewDto> = {}): CrossCheckSolutionReviewDto {
   return {
     id: 1,
-    dateTime: 1700000000000,
+    dateTime: 1_700_000_000_000,
     comment: `${markdownLabel}Great job`,
     score: 70,
     author: { id: 1, githubId: 'reviewer-gh', discord: null },

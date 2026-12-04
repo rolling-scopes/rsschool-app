@@ -6,6 +6,15 @@ type FinishListener = () => void;
 
 type RawRes = { statusCode: number; on: ReturnType<typeof vi.fn> };
 
+function buildContext<Req extends object, Res>(req: Req, res: Res): ExecutionContext {
+  return {
+    switchToHttp: () => ({
+      getRequest: () => req,
+      getResponse: () => res,
+    }),
+  } as ExecutionContext;
+}
+
 describe('LoggingInterceptor', () => {
   let interceptor: LoggingInterceptor;
   let logSpy: ReturnType<typeof vi.spyOn>;
@@ -17,18 +26,12 @@ describe('LoggingInterceptor', () => {
     return {
       statusCode,
       on: vi.fn((event: string, cb: FinishListener) => {
-        if (event === 'finish') finishListener = cb;
+        if (event === 'finish') {
+          finishListener = cb;
+        }
       }),
     };
   };
-
-  const buildContext = (req: Record<string, unknown>, res: unknown): ExecutionContext =>
-    ({
-      switchToHttp: () => ({
-        getRequest: () => req,
-        getResponse: () => res,
-      }),
-    }) as unknown as ExecutionContext;
 
   const request = { url: '/api/courses', query: { page: '1' }, method: 'GET' };
 
@@ -72,7 +75,7 @@ describe('LoggingInterceptor', () => {
     finishListener?.();
 
     expect(logSpy).toHaveBeenCalledTimes(1);
-    const payload = logSpy.mock.calls[0][0] as Record<string, unknown>;
+    const payload = logSpy.mock.calls[0][0] as { duration: number; status: number; userId: number | null };
     expect(payload).toMatchObject({
       msg: 'Processed request',
       url: '/api/x',
@@ -93,7 +96,7 @@ describe('LoggingInterceptor', () => {
     finishListener?.();
 
     expect(raw.on).toHaveBeenCalledWith('finish', expect.any(Function));
-    const payload = logSpy.mock.calls[0][0] as Record<string, unknown>;
+    const payload = logSpy.mock.calls[0][0] as { duration: number; status: number; userId: number | null };
     expect(payload.status).toBe(404);
   });
 
@@ -101,7 +104,7 @@ describe('LoggingInterceptor', () => {
     interceptor.intercept(buildContext({ ...request, user: { id: 42 } }, buildRawRes()), next).subscribe();
     finishListener?.();
 
-    const payload = logSpy.mock.calls[0][0] as Record<string, unknown>;
+    const payload = logSpy.mock.calls[0][0] as { duration: number; status: number; userId: number | null };
     expect(payload.userId).toBe(42);
   });
 });

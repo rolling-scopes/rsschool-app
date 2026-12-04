@@ -5,6 +5,9 @@ import base from '../oxlint.config.mts';
 
 export default defineConfig({
   extends: [base],
+  env: base.env,
+  options: base.options,
+  ignorePatterns: ['src/api/**'],
   settings: {
     'import/resolver': {
       typescript: {

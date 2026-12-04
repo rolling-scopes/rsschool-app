@@ -20,7 +20,9 @@ describe('FilteredTags', () => {
       <FilteredTags tagFilters={tags} onTagClose={onTagClose} onClearAllButtonClick={onClearAllButtonClick} />,
     );
 
-    for (const tag of tags) expect(screen.getByText(getTagLabel(tag))).toBeInTheDocument();
+    for (const tag of tags) {
+      expect(screen.getByText(getTagLabel(tag))).toBeInTheDocument();
+    }
     const interviewTag = screen.getByText(getTagLabel(TagsEnum.Interview));
     fireEvent.click(within(interviewTag).getByRole('img', { name: 'Close' }));
     expect(onTagClose).toHaveBeenCalledWith(TagsEnum.Interview);

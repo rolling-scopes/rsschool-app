@@ -26,11 +26,13 @@ const { getUserNotificationSettings, saveUserNotifications } = vi.hoisted(() => 
   saveUserNotifications: vi.fn(),
 }));
 
+function MockNotificationsService() {
+  return { getUserNotificationSettings, saveUserNotifications };
+}
+
 vi.mock('@client/modules/Notifications/services/notifications', async () => ({
   ...(await vi.importActual('@client/modules/Notifications/services/notifications')),
-  NotificationsService: function NotificationsService() {
-    return { getUserNotificationSettings, saveUserNotifications };
-  },
+  NotificationsService: MockNotificationsService,
 }));
 
 // --- Fixtures --------------------------------------------------------------

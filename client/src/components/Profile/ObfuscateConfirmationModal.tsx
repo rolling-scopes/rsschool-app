@@ -36,7 +36,7 @@ const ObfuscationModal = ({ githubId, setIsModalVisible, open }: Props) => {
       <Space orientation="vertical">
         <Paragraph>
           <Text>
-            Please type the GitHub nickname <Text strong>"{githubId}"</Text> to confirm obfuscation.
+            Please type the GitHub nickname <Text strong>&quot;{githubId}&quot;</Text> to confirm obfuscation.
           </Text>
         </Paragraph>
         <Paragraph type="warning">

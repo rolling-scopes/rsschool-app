@@ -128,10 +128,7 @@ export class CourseTasksController {
   @ApiOperation({ operationId: 'createCourseTask' })
   @RequiredRoles([Role.Admin, CourseRole.Manager])
   public async createCourseTask(@Param('courseId', ParseIntPipe) courseId: number, @Body() dto: CreateCourseTaskDto) {
-    await this.courseTasksService.createCourseTask({
-      ...(dto as CourseTask),
-      courseId,
-    });
+    await this.courseTasksService.createCourseTask(Object.assign(new CourseTask(), dto as CourseTask, { courseId }));
   }
 
   @Put('/:courseTaskId')
@@ -145,11 +142,10 @@ export class CourseTasksController {
     @Param('courseTaskId', ParseIntPipe) courseTaskId: number,
     @Body() dto: UpdateCourseTaskDto,
   ) {
-    await this.courseTasksService.updateCourseTask(courseTaskId, {
-      ...dto,
-      courseId,
-      id: courseTaskId,
-    } as Partial<CourseTask>);
+    await this.courseTasksService.updateCourseTask(
+      courseTaskId,
+      Object.assign(new UpdateCourseTaskDto(), dto, { courseId, id: courseTaskId }) as Partial<CourseTask>,
+    );
   }
 
   @Delete('/:courseTaskId')

@@ -31,13 +31,13 @@ export function EditPage() {
         try {
           const { data } = await service.getResume(githubId);
           setResume(data);
-        } catch (err) {
-          const error = err as AxiosError;
+        } catch (error_) {
+          const error = error_ as AxiosError;
           if (error.response?.status === 404) {
             setResume(null);
             return;
           }
-          throw err;
+          throw error_;
         }
       }
       setConsent(data.consent);

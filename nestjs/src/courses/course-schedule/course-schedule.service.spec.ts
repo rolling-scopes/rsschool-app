@@ -28,7 +28,7 @@ enum MockDate {
   DateAfter = '2022-03-23T00:00:00.000Z',
 }
 
-const mockCrossCheckCourseTask = {
+const mockCrossCheckCourseTask: CourseTask = Object.assign(new CourseTask(), {
   id: 111,
   createdDate: '2022-10-29T15:28:29.054Z',
   updatedDate: '2022-11-01T14:33:47.015Z',
@@ -69,12 +69,12 @@ const mockCrossCheckCourseTask = {
     attributes: {},
   },
   taskOwner: {
-    id: 98765,
+    id: 98_765,
     firstName: 'John',
     lastName: 'Doe',
     githubId: 'john-doe',
   },
-} as unknown as CourseTask;
+});
 
 describe('CourseScheduleService', () => {
   let service: CourseScheduleService;
@@ -147,7 +147,7 @@ describe('CourseScheduleService', () => {
     it('should create 2 items from task', () => {
       const mockStatus = CourseScheduleItemStatus.Available;
       vi.spyOn(service, 'getCrossCheckItemStatus').mockReturnValue(mockStatus);
-      const [submitItem, reviewItem] = service.transformCrossCheckTask(mockCrossCheckCourseTask, true, null, 12345);
+      const [submitItem, reviewItem] = service.transformCrossCheckTask(mockCrossCheckCourseTask, true, null, 12_345);
 
       expect(submitItem).toEqual({
         id: mockCrossCheckCourseTask.id,
@@ -384,6 +384,149 @@ const NOW = new Date('2022-03-22T00:00:00.000Z');
 const PAST = new Date('2022-03-20T00:00:00.000Z');
 const FUTURE = new Date('2022-03-24T00:00:00.000Z');
 
+function setupCourses(deps: ReturnType<typeof buildService>, fromStart: Date, toStart: Date) {
+  deps.courseRepository.findOneByOrFail
+    .mockResolvedValueOnce({ id: 1, startDate: fromStart })
+    .mockResolvedValueOnce({ id: 2, startDate: toStart });
+}
+
+async function statusFor<Task extends object>(opts: {
+  task: Task;
+  studentId?: number;
+  taskResults?: unknown[];
+  taskSolutions?: unknown[];
+}) {
+  const deps = buildService();
+  deps.courseTaskRepository.find.mockResolvedValue([opts.task]);
+  deps.courseEventRepository.find.mockResolvedValue([]);
+  deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
+  deps.taskResultRepository.find.mockResolvedValue(opts.taskResults ?? []);
+  deps.taskInterviewResultRepository.find.mockResolvedValue([]);
+  deps.stageInterviewRepository.find.mockResolvedValue([]);
+  deps.taskSolutionRepository.find.mockResolvedValue(opts.taskSolutions ?? []);
+  deps.taskCheckerRepository.find.mockResolvedValue([]);
+  deps.teamDistributionStudentRepository.find.mockResolvedValue([]);
+  const [item] = await deps.service.getAll(333, opts.studentId);
+  return item!.status;
+}
+
+function autoTestTask<Overrides extends object>(overrides?: Overrides) {
+  return {
+    id: 1,
+    courseId: 333,
+    studentStartDate: PAST,
+    studentEndDate: FUTURE,
+    maxScore: 100,
+    scoreWeight: 1,
+    crossCheckEndDate: null,
+    checker: Checker.AutoTest,
+    type: 'jstask',
+    taskOwner: null,
+    task: { name: 'T', descriptionUrl: 'u', type: 'jstask' },
+    ...overrides,
+  };
+}
+
+async function eventResult<Event extends object>(event: Event) {
+  const deps = buildService();
+  deps.courseTaskRepository.find.mockResolvedValue([]);
+  deps.courseEventRepository.find.mockResolvedValue([
+    {
+      id: 7,
+      courseId: 333,
+      dateTime: PAST,
+      endTime: null,
+      duration: 60,
+      organizer: { id: 1, firstName: 'A', lastName: 'B', githubId: 'ab' },
+      event: { name: 'E', descriptionUrl: 'u', type: EventType.Online },
+      ...event,
+    },
+  ]);
+  deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
+  const [item] = await deps.service.getAll(333);
+  return item;
+}
+
+function taskWithType(courseTaskType: string | null, taskType: string) {
+  return {
+    id: 1,
+    courseId: 333,
+    studentStartDate: PAST,
+    studentEndDate: FUTURE,
+    maxScore: 100,
+    scoreWeight: 1,
+    crossCheckEndDate: null,
+    checker: Checker.Mentor,
+    type: courseTaskType,
+    taskOwner: null,
+    task: { name: 'T', descriptionUrl: 'u', type: taskType },
+  };
+}
+
+function setupEmptyStudentSources(deps: ReturnType<typeof buildService>) {
+  deps.taskResultRepository.find.mockResolvedValue([]);
+  deps.taskInterviewResultRepository.find.mockResolvedValue([]);
+  deps.stageInterviewRepository.find.mockResolvedValue([]);
+  deps.taskSolutionRepository.find.mockResolvedValue([]);
+  deps.taskCheckerRepository.find.mockResolvedValue([]);
+  deps.teamDistributionStudentRepository.find.mockResolvedValue([]);
+}
+
+function regularTask<Overrides extends object>(overrides?: Overrides) {
+  return {
+    id: 1,
+    courseId: 333,
+    studentStartDate: PAST,
+    studentEndDate: FUTURE,
+    maxScore: 100,
+    scoreWeight: 2,
+    crossCheckEndDate: null,
+    checker: Checker.Mentor,
+    type: 'jstask',
+    taskOwner: { id: 9, firstName: 'Jane', lastName: 'Roe', githubId: 'jane' },
+    task: { name: 'Coding Task', descriptionUrl: 'desc-url', type: 'jstask' },
+    ...overrides,
+  };
+}
+
+async function scoreFor(opts: { taskResults?: unknown[]; interviewResults?: unknown[]; stageInterviews?: unknown[] }) {
+  const deps = buildService();
+  const courseTask = {
+    id: 5,
+    courseId: 333,
+    studentStartDate: PAST,
+    studentEndDate: FUTURE,
+    maxScore: 100,
+    scoreWeight: 1,
+    crossCheckEndDate: null,
+    checker: Checker.Mentor,
+    type: 'jstask',
+    taskOwner: null,
+    task: { name: 'Task', descriptionUrl: 'url', type: 'jstask' },
+  };
+  deps.courseTaskRepository.find.mockResolvedValue([courseTask]);
+  deps.courseEventRepository.find.mockResolvedValue([]);
+  deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
+  deps.taskResultRepository.find.mockResolvedValue(opts.taskResults ?? []);
+  deps.taskInterviewResultRepository.find.mockResolvedValue(opts.interviewResults ?? []);
+  deps.stageInterviewRepository.find.mockResolvedValue(opts.stageInterviews ?? []);
+  deps.taskSolutionRepository.find.mockResolvedValue([]);
+  deps.taskCheckerRepository.find.mockResolvedValue([]);
+  deps.teamDistributionStudentRepository.find.mockResolvedValue([]);
+
+  const [item] = await deps.service.getAll(333, 777);
+  return item!.score;
+}
+
+async function tagForTask(courseTaskType: string | null, taskType: string) {
+  const deps = buildService();
+  deps.courseTaskRepository.find.mockResolvedValue([taskWithType(courseTaskType, taskType)]);
+  deps.courseEventRepository.find.mockResolvedValue([]);
+  deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
+  const [item] = await deps.service.getAll(333);
+  return item!.tag;
+}
+
 describe('CourseScheduleService (branch coverage)', () => {
   beforeEach(() => {
     vi.useFakeTimers().setSystemTime(NOW);
@@ -421,38 +564,6 @@ describe('CourseScheduleService (branch coverage)', () => {
   describe('getCurrentTaskScore (via getAll integration)', () => {
     // getCurrentTaskScore is private; exercise it through getAll which feeds
     // score sources and reads the resulting item.score.
-    async function scoreFor(opts: {
-      taskResults?: unknown[];
-      interviewResults?: unknown[];
-      stageInterviews?: unknown[];
-    }) {
-      const deps = buildService();
-      const courseTask = {
-        id: 5,
-        courseId: 333,
-        studentStartDate: PAST,
-        studentEndDate: FUTURE,
-        maxScore: 100,
-        scoreWeight: 1,
-        crossCheckEndDate: null,
-        checker: Checker.Mentor,
-        type: 'jstask',
-        taskOwner: null,
-        task: { name: 'Task', descriptionUrl: 'url', type: 'jstask' },
-      };
-      deps.courseTaskRepository.find.mockResolvedValue([courseTask]);
-      deps.courseEventRepository.find.mockResolvedValue([]);
-      deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
-      deps.taskResultRepository.find.mockResolvedValue(opts.taskResults ?? []);
-      deps.taskInterviewResultRepository.find.mockResolvedValue(opts.interviewResults ?? []);
-      deps.stageInterviewRepository.find.mockResolvedValue(opts.stageInterviews ?? []);
-      deps.taskSolutionRepository.find.mockResolvedValue([]);
-      deps.taskCheckerRepository.find.mockResolvedValue([]);
-      deps.teamDistributionStudentRepository.find.mockResolvedValue([]);
-
-      const [item] = await deps.service.getAll(333, 777);
-      return item!.score;
-    }
 
     it('prefers the task result score', async () => {
       expect(await scoreFor({ taskResults: [{ courseTaskId: 5, score: 42 }] })).toBe(42);
@@ -511,32 +622,6 @@ describe('CourseScheduleService (branch coverage)', () => {
   });
 
   describe('getAll', () => {
-    function regularTask(overrides: Record<string, unknown> = {}) {
-      return {
-        id: 1,
-        courseId: 333,
-        studentStartDate: PAST,
-        studentEndDate: FUTURE,
-        maxScore: 100,
-        scoreWeight: 2,
-        crossCheckEndDate: null,
-        checker: Checker.Mentor,
-        type: 'jstask',
-        taskOwner: { id: 9, firstName: 'Jane', lastName: 'Roe', githubId: 'jane' },
-        task: { name: 'Coding Task', descriptionUrl: 'desc-url', type: 'jstask' },
-        ...overrides,
-      };
-    }
-
-    function setupEmptyStudentSources(deps: ReturnType<typeof buildService>) {
-      deps.taskResultRepository.find.mockResolvedValue([]);
-      deps.taskInterviewResultRepository.find.mockResolvedValue([]);
-      deps.stageInterviewRepository.find.mockResolvedValue([]);
-      deps.taskSolutionRepository.find.mockResolvedValue([]);
-      deps.taskCheckerRepository.find.mockResolvedValue([]);
-      deps.teamDistributionStudentRepository.find.mockResolvedValue([]);
-    }
-
     it('maps a regular (non-cross-check) task to a single schedule item with organizer', async () => {
       const deps = buildService();
       deps.courseTaskRepository.find.mockResolvedValue([regularTask()]);
@@ -735,7 +820,11 @@ describe('CourseScheduleService (branch coverage)', () => {
       descriptionUrl: 'u',
     };
 
-    async function statusFor(td: Record<string, unknown>, students: unknown[], studentId: number | undefined = 777) {
+    async function statusFor<Distribution extends object>(
+      td: Distribution,
+      students: unknown[],
+      studentId: number | undefined = 777,
+    ) {
       const deps = buildService();
       deps.courseTaskRepository.find.mockResolvedValue([]);
       deps.courseEventRepository.find.mockResolvedValue([]);
@@ -838,31 +927,6 @@ describe('CourseScheduleService (branch coverage)', () => {
   });
 
   describe('getCourseTaskTag / getCourseEventTag / getEventStatus (via getAll)', () => {
-    function taskWithType(courseTaskType: string | null, taskType: string) {
-      return {
-        id: 1,
-        courseId: 333,
-        studentStartDate: PAST,
-        studentEndDate: FUTURE,
-        maxScore: 100,
-        scoreWeight: 1,
-        crossCheckEndDate: null,
-        checker: Checker.Mentor,
-        type: courseTaskType,
-        taskOwner: null,
-        task: { name: 'T', descriptionUrl: 'u', type: taskType },
-      };
-    }
-
-    async function tagForTask(courseTaskType: string | null, taskType: string) {
-      const deps = buildService();
-      deps.courseTaskRepository.find.mockResolvedValue([taskWithType(courseTaskType, taskType)]);
-      deps.courseEventRepository.find.mockResolvedValue([]);
-      deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
-      const [item] = await deps.service.getAll(333);
-      return item!.tag;
-    }
-
     it('tags selfeducation tasks as Test', async () => {
       expect(await tagForTask('selfeducation', 'jstask')).toBe(CourseScheduleItemTag.Test);
     });
@@ -886,26 +950,6 @@ describe('CourseScheduleService (branch coverage)', () => {
     it('tags everything else as Coding', async () => {
       expect(await tagForTask('jstask', 'jstask')).toBe(CourseScheduleItemTag.Coding);
     });
-
-    async function eventResult(event: Record<string, unknown>) {
-      const deps = buildService();
-      deps.courseTaskRepository.find.mockResolvedValue([]);
-      deps.courseEventRepository.find.mockResolvedValue([
-        {
-          id: 7,
-          courseId: 333,
-          dateTime: PAST,
-          endTime: null,
-          duration: 60,
-          organizer: { id: 1, firstName: 'A', lastName: 'B', githubId: 'ab' },
-          event: { name: 'E', descriptionUrl: 'u', type: EventType.Online },
-          ...event,
-        },
-      ]);
-      deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
-      const [item] = await deps.service.getAll(333);
-      return item;
-    }
 
     it('tags self-study events as SelfStudy', async () => {
       const item = await eventResult({ event: { name: 'E', descriptionUrl: 'u', type: EventType.SelfStudy } });
@@ -950,43 +994,6 @@ describe('CourseScheduleService (branch coverage)', () => {
   });
 
   describe('getCourseTaskStatus (via getAll)', () => {
-    function autoTestTask(overrides: Record<string, unknown> = {}) {
-      return {
-        id: 1,
-        courseId: 333,
-        studentStartDate: PAST,
-        studentEndDate: FUTURE,
-        maxScore: 100,
-        scoreWeight: 1,
-        crossCheckEndDate: null,
-        checker: Checker.AutoTest,
-        type: 'jstask',
-        taskOwner: null,
-        task: { name: 'T', descriptionUrl: 'u', type: 'jstask' },
-        ...overrides,
-      };
-    }
-
-    async function statusFor(opts: {
-      task: Record<string, unknown>;
-      studentId?: number;
-      taskResults?: unknown[];
-      taskSolutions?: unknown[];
-    }) {
-      const deps = buildService();
-      deps.courseTaskRepository.find.mockResolvedValue([opts.task]);
-      deps.courseEventRepository.find.mockResolvedValue([]);
-      deps.courseTeamDistributionRepository.find.mockResolvedValue([]);
-      deps.taskResultRepository.find.mockResolvedValue(opts.taskResults ?? []);
-      deps.taskInterviewResultRepository.find.mockResolvedValue([]);
-      deps.stageInterviewRepository.find.mockResolvedValue([]);
-      deps.taskSolutionRepository.find.mockResolvedValue(opts.taskSolutions ?? []);
-      deps.taskCheckerRepository.find.mockResolvedValue([]);
-      deps.teamDistributionStudentRepository.find.mockResolvedValue([]);
-      const [item] = await deps.service.getAll(333, opts.studentId);
-      return item!.status;
-    }
-
     it('is Archived when start or end date is missing', async () => {
       const status = await statusFor({ task: autoTestTask({ studentStartDate: null }) });
       expect(status).toBe(CourseScheduleItemStatus.Archived);
@@ -1051,12 +1058,6 @@ describe('CourseScheduleService (branch coverage)', () => {
   });
 
   describe('copyFromTo', () => {
-    function setupCourses(deps: ReturnType<typeof buildService>, fromStart: Date, toStart: Date) {
-      deps.courseRepository.findOneByOrFail
-        .mockResolvedValueOnce({ id: 1, startDate: fromStart })
-        .mockResolvedValueOnce({ id: 2, startDate: toStart });
-    }
-
     it('copies tasks, events and team distributions shifting all dates by the course offset', async () => {
       const deps = buildService();
       const fromStart = new Date('2022-01-01T00:00:00.000Z');

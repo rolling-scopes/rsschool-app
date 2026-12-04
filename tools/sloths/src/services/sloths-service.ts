@@ -17,30 +17,28 @@ export class SlothsService {
 
     items.sort((a: Sloth, b: Sloth) => {
       if (Number.isNaN(+a[orderField])) {
-        if (a[orderField] === b[orderField]) return 0;
+        if (a[orderField] === b[orderField]) {
+          return 0;
+        }
         return a[orderField] < b[orderField] ? -1 * orderMultiplier : 1 * orderMultiplier;
       }
       return (+a[orderField] - +b[orderField]) * orderMultiplier;
     });
     if (filter) {
       const filterTags = filter.split(',');
-      items = items.filter(sloth => {
-        return sloth.tags.some(tag => filterTags.includes(tag));
-      });
+      items = items.filter(sloth => sloth.tags.some(tag => filterTags.includes(tag)));
     }
     if (searchText) {
+      const query = searchText.toLowerCase();
       items = items.filter(
-        sloth =>
-          sloth.name.toLowerCase().includes(searchText.toLowerCase()) ||
-          sloth.description.toLowerCase().includes(searchText.toLowerCase()),
+        sloth => sloth.name.toLowerCase().includes(query) || sloth.description.toLowerCase().includes(query),
       );
     }
 
     const count = items.length;
 
     const start = (page - 1) * limit;
-    const end = start + limit;
-    items = items.slice(start, end);
+    items = items.slice(start, start + limit);
 
     return { data: { items, count }, status: 200 };
   }

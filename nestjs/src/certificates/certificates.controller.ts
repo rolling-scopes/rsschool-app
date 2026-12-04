@@ -92,7 +92,9 @@ export class CertificatesController {
     const responseType = publicId.endsWith('.json') ? 'json' : 'pdf';
 
     const certificate = await this.certificatesService.getByPublicId(normalizedPublicId);
-    if (!certificate) throw new NotFoundException();
+    if (!certificate) {
+      throw new NotFoundException();
+    }
 
     try {
       switch (responseType) {
@@ -119,7 +121,7 @@ export class CertificatesController {
 
     const [notificationData] = await Promise.all([
       this.certificatesService.buildNotificationData(student, dto),
-      this.certificatesService.saveCertificate({ ...dto, studentId }),
+      this.certificatesService.saveCertificate(Object.assign(new SaveCertificateDto(), dto, { studentId })),
     ]);
 
     const { userId, notification } = notificationData;
@@ -127,7 +129,7 @@ export class CertificatesController {
     await this.notificationService.sendEventNotification({
       data: notification,
       notificationId: 'courseCertificate',
-      userId: userId,
+      userId,
     });
   }
 

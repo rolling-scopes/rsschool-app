@@ -1,7 +1,9 @@
 import { renderHook, act } from '@testing-library/react';
 import { ProfileCourseDto } from '@client/api';
 import { useActiveCourse } from './useActiveCourse';
-import * as ReactUse from 'react-use';
+import { useLocalStorage } from 'react-use';
+
+vi.mock('react-use', { spy: true });
 
 describe('useActiveCourse', () => {
   const courses = [
@@ -21,7 +23,7 @@ describe('useActiveCourse', () => {
   });
 
   it('should return the previously selected course when it is stored in local storage', () => {
-    vi.spyOn(ReactUse, 'useLocalStorage').mockReturnValueOnce(['2', vi.fn(), vi.fn()]);
+    vi.mocked(useLocalStorage).mockReturnValueOnce(['2', vi.fn(), vi.fn()]);
     const { result } = renderHook(() => useActiveCourse(courses));
     expect(result.current[0]).toEqual(courses[1]);
   });

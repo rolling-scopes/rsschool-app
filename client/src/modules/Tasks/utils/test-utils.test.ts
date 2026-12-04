@@ -16,7 +16,7 @@ describe('generateTasksData (test fixture helper)', () => {
   it('falls back to the JS task type once the task-type catalogue is exhausted', () => {
     // Asking for more tasks than TASK_TYPES has entries exercises `TASK_TYPES[i]?.id ?? Jstask`.
     const tasks = generateTasksData(TASK_TYPES.length + 1);
-    const last = tasks[tasks.length - 1];
+    const last = tasks.at(-1);
     expect(last.type).toBe(TaskDtoTypeEnum.Jstask);
   });
 });

@@ -18,18 +18,38 @@ function makeQb(terminal: 'getMany' | 'getRawMany', rows: unknown[]) {
   return qb;
 }
 
+function createCourseEventRepository() {
+  return { query: vi.fn() };
+}
+
+function createHistoryRepository() {
+  return { createQueryBuilder: vi.fn() };
+}
+
+function createUserRepository() {
+  return { createQueryBuilder: vi.fn() };
+}
+
+function createCourseService() {
+  return { getByIds: vi.fn() };
+}
+
 describe('ScheduleService', () => {
   let service: ScheduleService;
-  let courseService: { getByIds: ReturnType<typeof vi.fn> };
-  let userRepository: { createQueryBuilder: ReturnType<typeof vi.fn> };
-  let historyRepository: { createQueryBuilder: ReturnType<typeof vi.fn> };
-  let courseEventRepository: { query: ReturnType<typeof vi.fn> };
+
+  let courseService: ReturnType<typeof createCourseService>;
+
+  let userRepository: ReturnType<typeof createUserRepository>;
+
+  let historyRepository: ReturnType<typeof createHistoryRepository>;
+
+  let courseEventRepository: ReturnType<typeof createCourseEventRepository>;
 
   beforeEach(async () => {
-    courseService = { getByIds: vi.fn() };
-    userRepository = { createQueryBuilder: vi.fn() };
-    historyRepository = { createQueryBuilder: vi.fn() };
-    courseEventRepository = { query: vi.fn() };
+    courseService = createCourseService();
+    userRepository = createUserRepository();
+    historyRepository = createHistoryRepository();
+    courseEventRepository = createCourseEventRepository();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -359,7 +379,7 @@ describe('ScheduleService', () => {
         event: 'course_task',
         update: { courseId: 5, taskId: 200, studentStartDate: '2024-01-01', studentEndDate: '2024-01-10' },
         previous: null,
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [insertRecord]));
 
       // buildTaskEventMap query resolves task names
@@ -389,7 +409,7 @@ describe('ScheduleService', () => {
         event: 'course_event',
         update: { courseId: 5, eventId: 300, dateTime: '2024-01-01' },
         previous: null,
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [insertRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 300, name: 'Event 300', type: 'event' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -408,7 +428,7 @@ describe('ScheduleService', () => {
         event: 'course_task',
         update: { courseId: 5, taskId: 200 },
         previous: { courseId: 5, taskId: 200, studentStartDate: '2024-01-01', studentEndDate: '2024-01-10' },
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [removeRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 200, name: 'Task 200', type: 'task' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -426,7 +446,7 @@ describe('ScheduleService', () => {
         event: 'course_task',
         update: { courseId: 5, taskId: 200, disabled: true },
         previous: { courseId: 5, taskId: 200, studentStartDate: '2024-01-01', studentEndDate: '2024-01-10' },
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [disableRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 200, name: 'Task 200', type: 'task' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -444,7 +464,7 @@ describe('ScheduleService', () => {
         event: 'course_event',
         update: { courseId: 5, eventId: 300, place: 'New', dateTime: '2024-02-01' },
         previous: { courseId: 5, eventId: 300, place: 'Old', dateTime: '2024-01-01' },
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [updateRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 300, name: 'Event 300', type: 'event' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -468,7 +488,7 @@ describe('ScheduleService', () => {
         event: 'course_event',
         update: {},
         previous: { courseId: 5, eventId: 300, dateTime: '2024-01-01' },
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [removeRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 300, name: 'Event 300', type: 'event' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -496,7 +516,7 @@ describe('ScheduleService', () => {
           update: { courseId: 5, eventId: 300, dateTime: '2024-01-05' },
           previous: null,
         },
-      ] as unknown as History[];
+      ] as History[];
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', records));
       courseEventRepository.query.mockResolvedValue([
         { id: 200, name: 'Task 200', type: 'task' },
@@ -528,7 +548,7 @@ describe('ScheduleService', () => {
           update: { courseId: 5, eventId: 300, dateTime: '2024-01-01', place: 'New' },
           previous: { courseId: 5, eventId: 300, dateTime: '2024-01-01', place: 'Old' },
         },
-      ] as unknown as History[];
+      ] as History[];
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', records));
       courseEventRepository.query.mockResolvedValue([{ id: 300, name: 'Event 300', type: 'event' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -549,7 +569,7 @@ describe('ScheduleService', () => {
         event: 'course_task',
         update: { courseId: 5, taskId: 200 },
         previous: { courseId: 5, taskId: 200 },
-      } as unknown as History;
+      };
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [unknownRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 200, name: 'Task 200', type: 'task' }]);
       courseService.getByIds.mockResolvedValue([]);
@@ -579,7 +599,7 @@ describe('ScheduleService', () => {
           studentEndDate: '2024-01-10',
           crossCheckStatus: CrossCheckStatus.Distributed,
         },
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [noopRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 200, name: 'Task 200', type: 'task' }]);
       courseService.getByIds.mockResolvedValue([]);
@@ -608,7 +628,7 @@ describe('ScheduleService', () => {
           studentEndDate: '2024-01-10',
           crossCheckStatus: CrossCheckStatus.Initial,
         },
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [startedRecord]));
       courseEventRepository.query.mockResolvedValue([{ id: 200, name: 'Task 200', type: 'task' }]);
       courseService.getByIds.mockResolvedValue([{ id: 5, alias: 'course-a', name: 'Course A', completed: false }]);
@@ -626,7 +646,7 @@ describe('ScheduleService', () => {
         event: 'course_task',
         update: { courseId: 5, taskId: 200, studentStartDate: '2024-01-01', studentEndDate: '2024-01-10' },
         previous: null,
-      } as unknown as History;
+      } as History;
       historyRepository.createQueryBuilder.mockReturnValue(makeQb('getMany', [insertRecord]));
       // no matching name rows returned
       courseEventRepository.query.mockResolvedValue([]);

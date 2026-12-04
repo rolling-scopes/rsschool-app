@@ -20,10 +20,10 @@ export class UpdateCourseEventDto {
   @IsOptional()
   duration?: number;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, nullable: true, type: String })
   @IsString()
   @IsOptional()
-  place?: string;
+  place?: string | null;
 
   @ApiProperty({ required: false })
   @IsOptional()

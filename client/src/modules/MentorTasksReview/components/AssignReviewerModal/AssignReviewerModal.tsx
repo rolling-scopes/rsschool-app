@@ -1,3 +1,4 @@
+import type { AxiosError } from 'axios';
 import { Col, Form, message, Row, Typography } from 'antd';
 import { useState } from 'react';
 import { ModalSubmitForm } from '@client/shared/components/Forms';
@@ -41,9 +42,9 @@ function AssignReviewerModal({ review, onClose, onSubmit }: AssignReviewerModalP
       await assignReviewer(course.id, payload);
       setSubmitted(true);
       onSubmit();
-    } catch (e: any) {
-      const error = e.response?.data?.message ?? e.message;
-      setErrorText(error);
+    } catch (error_: unknown) {
+      const error = error_ as AxiosError<{ message?: string }>;
+      setErrorText(error.response?.data?.message ?? error.message);
     }
   };
 

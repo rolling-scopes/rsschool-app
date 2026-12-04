@@ -1,7 +1,8 @@
+import type { JsonObject } from 'type-fest';
 import { render, screen } from '@testing-library/react';
 import { PrescreeningFeedback } from './PrescreeningFeedback';
 
-type Steps = Record<string, { isCompleted?: boolean; values?: Record<string, unknown> }>;
+type Steps = Record<string, { isCompleted?: boolean; values?: JsonObject }>;
 
 function makeFeedback(steps: Steps) {
   return { feedback: { steps } as never };
@@ -9,7 +10,7 @@ function makeFeedback(steps: Steps) {
 
 describe('PrescreeningFeedback', () => {
   describe('when the interview is NOT rejected', () => {
-    const steps: Steps = {
+    const steps = {
       decision: { values: { redFlags: 'none observed', comment: 'strong candidate' } },
       english: {
         values: {
@@ -24,7 +25,7 @@ describe('PrescreeningFeedback', () => {
           comment: 'good theory',
           questions: [
             { id: '1', topic: 'Closures', title: 'Explain closures', value: 4 },
-            { id: '2', title: 'No topic question', value: 3 },
+            { id: '2', topic: '', title: 'No topic question', value: 3 },
           ],
         },
       },
@@ -34,7 +35,7 @@ describe('PrescreeningFeedback', () => {
           questions: [{ id: '3', topic: 'Arrays', title: 'Reverse an array', value: 5 }],
         },
       },
-    };
+    } satisfies Steps;
 
     it('renders feedback items and both skill sections', () => {
       render(<PrescreeningFeedback {...makeFeedback(steps)} />);
@@ -56,13 +57,13 @@ describe('PrescreeningFeedback', () => {
   });
 
   describe('when the interview IS rejected', () => {
-    const steps: Steps = {
+    const steps = {
       decision: { values: { redFlags: 'hidden', comment: 'hidden' } },
       english: { values: {} },
       intro: { values: { interviewResult: 'missed', comment: 'candidate did not show up' } },
       theory: { values: { questions: [] } },
       practice: { values: { questions: [] } },
-    };
+    } satisfies Steps;
 
     it('renders only the intro comment and no skill sections', () => {
       render(<PrescreeningFeedback {...makeFeedback(steps)} />);
@@ -75,13 +76,13 @@ describe('PrescreeningFeedback', () => {
   });
 
   describe('not rejected but with missing/empty values', () => {
-    const steps: Steps = {
+    const steps = {
       decision: { values: { redFlags: '', comment: '' } },
       english: { values: {} },
       intro: { values: { interviewResult: 'completed' } },
       theory: { values: undefined },
       practice: { values: undefined },
-    };
+    } satisfies Steps;
 
     it('renders no FeedbackItems for empty values and no skill sections when values are undefined', () => {
       render(<PrescreeningFeedback {...makeFeedback(steps)} />);

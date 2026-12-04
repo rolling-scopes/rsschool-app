@@ -7,9 +7,9 @@ import { DiscordService } from './discord.service';
 // HttpService is consumed via lastValueFrom(this.httpService.post(...)), so the
 // mock returns an rxjs observable. Mirrors the HttpService mock style used in
 // src/auth/auth.service.spec.ts (provide/useValue) but with the post method stubbed.
-const mockHttpService = {
+const mockHttpService = Object.assign(new HttpService(), {
   post: vi.fn(),
-} as Partial<HttpService> as HttpService;
+});
 
 type GratitudeData = Parameters<DiscordService['sendGratitudeMessage']>[0];
 
@@ -20,6 +20,20 @@ const baseParams: GratitudeData = {
   comment: 'Thanks for the great help!',
   gratitudeUrl: 'https://discord.com/api/webhooks/abc/def',
 };
+
+async function loadProdService() {
+  vi.stubEnv('NODE_ENV', 'production');
+  vi.resetModules();
+  // Dynamic re-import so the module-level isProd reads the stubbed NODE_ENV.
+  // Path is built indirectly so NodeNext type resolution stays happy while
+  // the vite/swc runtime resolves it normally.
+  const modulePath = './discord.service';
+  const mod: typeof import('./discord.service') = await import(modulePath);
+  const prodModule: TestingModule = await Test.createTestingModule({
+    providers: [mod.DiscordService, { provide: HttpService, useValue: mockHttpService }],
+  }).compile();
+  return prodModule.get(mod.DiscordService) as DiscordService;
+}
 
 describe('DiscordService', () => {
   let service: DiscordService;
@@ -50,7 +64,7 @@ describe('DiscordService', () => {
     });
 
     it('logs the prepared message instead of sending it', async () => {
-      const logSpy = vi.spyOn((service as unknown as { logger: { log: (m: string) => void } }).logger, 'log');
+      const logSpy = vi.spyOn(service['logger'], 'log');
 
       await service.sendGratitudeMessage(baseParams);
 
@@ -63,7 +77,7 @@ describe('DiscordService', () => {
     });
 
     it('builds a discord mention when toDiscordId is provided', async () => {
-      const logSpy = vi.spyOn((service as unknown as { logger: { log: (m: string) => void } }).logger, 'log');
+      const logSpy = vi.spyOn(service['logger'], 'log');
 
       await service.sendGratitudeMessage({ ...baseParams, toDiscordId: '987' });
 
@@ -73,7 +87,7 @@ describe('DiscordService', () => {
     });
 
     it('falls back to a github mention when toDiscordId is null', async () => {
-      const logSpy = vi.spyOn((service as unknown as { logger: { log: (m: string) => void } }).logger, 'log');
+      const logSpy = vi.spyOn(service['logger'], 'log');
 
       await service.sendGratitudeMessage({ ...baseParams, toDiscordId: null });
 
@@ -91,20 +105,6 @@ describe('DiscordService', () => {
       vi.unstubAllEnvs();
       vi.resetModules();
     });
-
-    const loadProdService = async () => {
-      vi.stubEnv('NODE_ENV', 'production');
-      vi.resetModules();
-      // Dynamic re-import so the module-level isProd reads the stubbed NODE_ENV.
-      // Path is built indirectly so NodeNext type resolution stays happy while
-      // the vite/swc runtime resolves it normally.
-      const modulePath = './discord.service';
-      const mod: typeof import('./discord.service') = await import(modulePath);
-      const prodModule: TestingModule = await Test.createTestingModule({
-        providers: [mod.DiscordService, { provide: HttpService, useValue: mockHttpService }],
-      }).compile();
-      return prodModule.get(mod.DiscordService) as DiscordService;
-    };
 
     it('posts the webhook payload with a discord mention to the gratitude URL', async () => {
       const prodService = await loadProdService();

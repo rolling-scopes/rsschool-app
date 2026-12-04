@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen } from '@testing-library/react';
 import HomeSummary from './HomeSummary';
 import type { StudentSummaryDto } from '@client/api';
@@ -12,7 +13,7 @@ function makeSummary(overrides: Partial<StudentSummaryDto> = {}): StudentSummary
     totalScore: 120,
     isActive: true,
     rank: 3,
-    results: [{ score: 10 } as any, { score: 0 } as any, { score: 5 } as any],
+    results: [{ score: 10 }, { score: 0 }, { score: 5 }],
     mentor: null,
     ...overrides,
   } as StudentSummaryDto;
@@ -40,7 +41,7 @@ describe('<HomeSummary />', () => {
       contactsNotes: null,
       contactsWhatsApp: null,
     };
-    rerender(<HomeSummary summary={makeSummary({ isActive: false, mentor: mentor as any })} courseTasks={[]} />);
+    rerender(<HomeSummary summary={makeSummary({ isActive: false, mentor: fromPartial(mentor) })} courseTasks={[]} />);
 
     expect(screen.getByText('Inactive')).toBeInTheDocument();
     expect(screen.getByText('Your mentor')).toBeInTheDocument();

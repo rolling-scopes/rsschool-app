@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { render, screen, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
 import { MentorStudentDto } from '@client/api';
@@ -39,11 +40,11 @@ function buildStudent(overrides: Partial<MentorStudentDto> = {}): MentorStudentD
   } as MentorStudentDto;
 }
 
-const SESSION = {
+const SESSION = fromPartial<Session>({
   id: 1,
   githubId: 'mentor-github',
   courses: { 400: { mentorId: 99, roles: ['mentor'] } as CourseInfo },
-} as unknown as Session;
+});
 
 function renderStudents(students: MentorStudentDto[] = [buildStudent()], loading = false) {
   vi.mocked(useMentorStudents).mockReturnValue({ students, loading, reload: vi.fn() });

@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { CallHandler, ExecutionContext } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { of } from 'rxjs';
@@ -14,9 +15,9 @@ describe('NoCacheInterceptor', () => {
         getRequest: () => ({ method }),
         getResponse: () => response,
       }),
-    }) as unknown as ExecutionContext;
+    }) as ExecutionContext;
 
-  const buildInterceptor = () => new NoCacheInterceptor({ httpAdapter: { setHeader } } as unknown as HttpAdapterHost);
+  const buildInterceptor = () => new NoCacheInterceptor(fromPartial<HttpAdapterHost>({ httpAdapter: { setHeader } }));
 
   it('should be defined', () => {
     expect(buildInterceptor()).toBeDefined();

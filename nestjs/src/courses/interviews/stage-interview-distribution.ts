@@ -39,17 +39,16 @@ const MIN_INTERVIEW_COUNT = 4;
 
 export function createInterviews(allMentors: MentorDetails[], allStudents: Student[], interviews: InterviewInfo[]) {
   // filter students who has interview already
-  const availableStudents = allStudents.filter(s => !interviews.find(i => i.student.githubId === s.githubId));
+  const availableStudents = allStudents.filter(s => !interviews.some(i => i.student.githubId === s.githubId));
 
   // create pairs if student already has mentor
   let distibution: DistibutionPair[] = allMentors
     // filter mentors who has students
     .filter(m => m.students.length)
     // create pairs
-    .map(m => m.students.map((s: { id: number }) => ({ student: { id: s.id }, mentor: { id: m.id } })))
-    .flat()
+    .flatMap(m => m.students.map((s: { id: number }) => ({ student: { id: s.id }, mentor: { id: m.id } })))
     // filter students who has interview already
-    .filter(pair => !interviews.find(i => i.interviewer.id === pair.mentor.id && i.student.id === pair.student.id));
+    .filter(pair => !interviews.some(i => i.interviewer.id === pair.mentor.id && i.student.id === pair.student.id));
 
   const freeStudents = filterFreeStudents(distibution, availableStudents);
 
@@ -80,7 +79,7 @@ export function createInterviews(allMentors: MentorDetails[], allStudents: Stude
 }
 
 function filterFreeStudents(distibution: DistibutionPair[], students: Student[]) {
-  return students.filter(s => !distibution.find(d => d.student.id === s.id));
+  return students.filter(s => !distibution.some(d => d.student.id === s.id));
 }
 
 function assignStudents(mentors: Mentor[], students: Student[], predicate = (_: Student) => true) {
@@ -109,7 +108,7 @@ function findStudents(
   const mentorCapacity = sumBy(mentors, 'capacity');
   const freeStudents = allStudents
     .filter(s => {
-      const newStudent = !students.find(student => student.id === s.id);
+      const newStudent = !students.some(student => student.id === s.id);
       return predicate(s) && newStudent;
     })
     .sort((a, b) => b.totalScore - a.totalScore)
@@ -119,27 +118,25 @@ function findStudents(
 }
 
 function filterMentors(mentors: MentorDetails[], interviews: InterviewInfo[]): Mentor[] {
-  return mentors
-    .map(m => {
-      const studentsCount = m.students.length;
+  return mentors.flatMap(m => {
+    const studentsCount = m.students.length;
 
-      let lowGrade = false;
-      const capacity = m.maxStudentsLimit - studentsCount;
-      let maxCapacity: number;
+    let lowGrade = false;
+    const capacity = m.maxStudentsLimit - studentsCount;
+    let maxCapacity: number;
 
-      if (studentsCount + capacity < MIN_INTERVIEW_COUNT) {
-        if (capacity === 0) {
-          lowGrade = true;
-        }
-        maxCapacity = MIN_INTERVIEW_COUNT - studentsCount;
-      } else {
-        maxCapacity = capacity > 1 ? capacity + 2 : capacity === 1 ? capacity + 1 : 0;
+    if (studentsCount + capacity < MIN_INTERVIEW_COUNT) {
+      if (capacity === 0) {
+        lowGrade = true;
       }
-      const interviewCount = interviews.filter(i => i.interviewer.githubId === m.githubId).length;
-      const leftCapacity = Math.max(0, maxCapacity - interviewCount);
-      return { ...m, capacity: leftCapacity, lowGrade };
-    })
-    .filter(m => m.capacity > 0);
+      maxCapacity = MIN_INTERVIEW_COUNT - studentsCount;
+    } else {
+      maxCapacity = capacity > 1 ? capacity + 2 : capacity === 1 ? capacity + 1 : 0;
+    }
+    const interviewCount = interviews.filter(i => i.interviewer.githubId === m.githubId).length;
+    const leftCapacity = Math.max(0, maxCapacity - interviewCount);
+    return leftCapacity > 0 ? [{ ...m, capacity: leftCapacity, lowGrade }] : [];
+  });
 }
 
 export function distributeStudentsRandomly(mentors: Mentor[], students: Student[]) {

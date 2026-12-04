@@ -2,7 +2,7 @@ import { Avatar, Button, Card, Form, Grid, Input, Pagination, Row, Select, Space
 import { FormLayout } from 'antd/es/form/Form';
 import { useCallback, useEffect, useState } from 'react';
 import Masonry from 'react-masonry-css';
-import heroesBadges from '@client/configs/heroes-badges';
+import { getHeroBadge } from '@client/configs/heroes-badges';
 import styles from './index.module.css';
 import {
   GratitudeService,
@@ -26,13 +26,15 @@ export const fields = {
   courseId: 'courseId',
 } as const;
 
+const gratitudeService = new GratitudeService();
+
 export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void }) => {
   const { courses } = useActiveCourseContext();
 
   const [heroesData, setHeroesData] = useState<IGratitudeGetResponse[]>([]);
   const [heroesCount, setHeroesCount] = useState(initialPage);
   const [currentPage, setCurrentPage] = useState(initialPage);
-  const gratitudeService = new GratitudeService();
+
   const [form] = Form.useForm();
   const { xs } = useBreakpoint();
   const formLayout: FormLayout = xs ? 'vertical' : 'inline';
@@ -47,7 +49,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
       setLoading(false);
     };
     getHeroes();
-  }, []);
+  }, [setLoading]);
 
   const makeRequest = useCallback(
     async (data: IGratitudeGetRequest) => {
@@ -58,7 +60,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
       setCurrentPage(initialPage);
       setLoading(false);
     },
-    [heroesData],
+    [setLoading],
   );
 
   const handleSubmit = useCallback(
@@ -67,7 +69,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
       setCurrentPage(initialPage);
       await makeRequest(data);
     },
-    [heroesData],
+    [makeRequest],
   );
 
   const onClear = useCallback(async () => {
@@ -78,7 +80,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
     setCurrentPage(initialPage);
     setLoading(false);
     form.resetFields();
-  }, [heroesData]);
+  }, [setLoading, form]);
 
   const onClickPagination = useCallback(
     async (current: number, pageSize?: number) => {
@@ -86,7 +88,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
       await makeRequest({ current, pageSize: pageSize!, ...formData });
       setCurrentPage(current);
     },
-    [currentPage],
+    [form, makeRequest],
   );
 
   return (
@@ -129,7 +131,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
             <Card style={{ position: 'relative', background: 'none' }}>
               <div
                 className={styles.badgeBg}
-                style={{ backgroundImage: `url(/static/svg/badges/${heroesBadges[feedback.badgeId]?.url})` }}
+                style={{ backgroundImage: `url(/static/svg/badges/${getHeroBadge(feedback.badgeId)?.url})` }}
               />
               <div className={styles.badgeNote} style={{ marginBottom: 48 }}>
                 <Paragraph style={{ margin: 0 }}>
@@ -144,7 +146,7 @@ export const HeroesForm = ({ setLoading }: { setLoading: (arg: boolean) => void 
               <div className={styles.flexCenter} style={{ marginBottom: 48 }}>
                 <div className={styles.badge}>
                   <Avatar
-                    src={`/static/svg/badges/${heroesBadges[feedback.badgeId]?.url}`}
+                    src={`/static/svg/badges/${getHeroBadge(feedback.badgeId)?.url}`}
                     alt={`${feedback.badgeId} badge`}
                     size={128}
                   />

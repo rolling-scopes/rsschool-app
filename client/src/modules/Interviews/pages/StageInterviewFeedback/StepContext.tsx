@@ -85,7 +85,7 @@ export function StepContextProvider(props: PropsWithChildren<ContextProps>) {
         setIsFinished(isInterviewCanceled(activeStep.id, values));
       }
     },
-    [activeStep?.id],
+    [activeStep],
   );
 
   const next = useCallback(
@@ -108,7 +108,7 @@ export function StepContextProvider(props: PropsWithChildren<ContextProps>) {
         return index + 1;
       });
     },
-    [feedback.steps, isFinalStep, activeStepIndex],
+    [feedback.steps, isFinalStep, router, saveFeedbackRequest, course.alias],
   );
 
   const prev = useCallback(() => {
@@ -131,7 +131,7 @@ export function StepContextProvider(props: PropsWithChildren<ContextProps>) {
       loading: saveFeedbackRequest.loading,
       isFinalStep,
     }),
-    [activeStepIndex, feedback.steps, isFinalStep, onValuesChange, saveFeedbackRequest.loading],
+    [activeStepIndex, feedback.steps, isFinalStep, onValuesChange, saveFeedbackRequest.loading, prev, next],
   );
 
   return <StepContext.Provider value={api}>{children}</StepContext.Provider>;

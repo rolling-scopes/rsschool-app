@@ -32,7 +32,9 @@ export class TasksService {
       }));
 
       for (const student of students) {
-        if (student.isExpelled) continue;
+        if (student.isExpelled) {
+          continue;
+        }
         for (const solutionInfo of taskSolutions) {
           const { studentHasSolution, ...rest } = solutionInfo;
           if (!studentHasSolution.has(student.id)) {
@@ -65,10 +67,14 @@ export class TasksService {
         message: `course: ${course.id} has ${courseTasks.length} cross-check tasks pending deadline`,
       });
 
-      if (!courseTasks.length) continue;
+      if (!courseTasks.length) {
+        continue;
+      }
 
       for (const student of students) {
-        if (student.isExpelled) continue;
+        if (student.isExpelled) {
+          continue;
+        }
         for (const courseTask of courseTasks) {
           const studentPendingTasks = studentMap.get(student.userId) ?? [];
           studentPendingTasks.push({

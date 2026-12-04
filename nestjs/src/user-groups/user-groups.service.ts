@@ -16,7 +16,7 @@ export class UserGroupsService {
 
   public async getAll() {
     const userGroups = await this.repository.find();
-    const usersIds: number[] = [...new Set(userGroups.reduce((acc, { users }) => [...acc, ...users], [] as number[]))];
+    const usersIds: number[] = [...new Set(userGroups.flatMap(({ users }) => users))];
     const users = await this.usersService.getUsersByUserIds(usersIds);
 
     return this.formatGroups(userGroups, users);

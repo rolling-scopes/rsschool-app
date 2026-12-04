@@ -38,8 +38,8 @@ describe('GratitudeService', () => {
 
   it('coerces string pagination values to numbers', async () => {
     await new GratitudeService().getGratitude({
-      pageSize: '15' as unknown as number,
-      current: '3' as unknown as number,
+      pageSize: '15',
+      current: '3',
     });
 
     expect(getGratitudes).toHaveBeenCalledWith(undefined, undefined, undefined, 15, 3);

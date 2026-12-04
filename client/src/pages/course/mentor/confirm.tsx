@@ -1,5 +1,5 @@
 import { Button, Col, Form, message, Result, Row, Typography } from 'antd';
-import { AuthApi, CourseDto as Course, DiscordServersApi } from '@client/api';
+import { AuthApi, MentorDetailsDtoStudentsPreferenceEnum, CourseDto as Course, DiscordServersApi } from '@client/api';
 import { PageLayout, PageLayoutSimple } from '@client/shared/components/PageLayout';
 import { useRouter } from 'next/router';
 import { useContext, useMemo, useState } from 'react';
@@ -24,6 +24,25 @@ const mentorRegistry = new MentorRegistryService();
 const discordServer = new DiscordServersApi();
 const authApi = new AuthApi();
 
+function mapMentorData(
+  mentor: MentorResponse | null,
+  course: Course | null,
+): Omit<MentorResponse, 'preferedStudentsLocation'> {
+  const courseMinStudentsPerMentorValue = course?.minStudentsPerMentor || 0;
+  const shouldUseCourseMinimum = courseMinStudentsPerMentorValue > Number(mentor?.maxStudentsLimit || 0);
+  if (mentor) {
+    return {
+      ...mentor,
+      maxStudentsLimit: shouldUseCourseMinimum ? courseMinStudentsPerMentorValue : mentor.maxStudentsLimit,
+    };
+  }
+  return {
+    maxStudentsLimit: courseMinStudentsPerMentorValue,
+    preferredCourses: [],
+    preselectedCourses: [],
+  };
+}
+
 function Page() {
   const session = useContext(SessionContext);
   const [form] = Form.useForm();
@@ -41,25 +60,6 @@ function Page() {
     }
     return new CourseService(course.id);
   }, [course]);
-
-  const mapMentorData = (
-    mentor: MentorResponse | null,
-    course: Course | null,
-  ): Omit<MentorResponse, 'preferedStudentsLocation'> => {
-    const courseMinStudentsPerMentorValue = course?.minStudentsPerMentor || 0;
-    const shouldUseCourseMinimum = courseMinStudentsPerMentorValue > Number(mentor?.maxStudentsLimit || 0);
-    if (mentor) {
-      return {
-        ...mentor,
-        maxStudentsLimit: shouldUseCourseMinimum ? courseMinStudentsPerMentorValue : mentor.maxStudentsLimit,
-      };
-    }
-    return {
-      maxStudentsLimit: courseMinStudentsPerMentorValue,
-      preferredCourses: [],
-      preselectedCourses: [],
-    };
-  };
 
   useAsync(async () => {
     try {
@@ -92,7 +92,11 @@ function Page() {
     }
   }, [router.query.course]);
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: {
+    maxStudentsLimit: number;
+    preferedStudentsLocation: MentorDetailsDtoStudentsPreferenceEnum;
+    students?: { value: string | number }[];
+  }) => {
     if (loading) {
       return;
     }
@@ -102,7 +106,7 @@ function Page() {
       await courseService?.createMentor(session.githubId, {
         maxStudentsLimit: values.maxStudentsLimit,
         preferedStudentsLocation: values.preferedStudentsLocation,
-        students: values.students?.map((s: any) => Number(s.value)) ?? [],
+        students: values.students?.map(s => Number(s.value)) ?? [],
       });
 
       await authApi.clearAuthUserSessionCache(session.id);
@@ -196,7 +200,9 @@ const SuccessComponent = ({ courseId, discordServerId }: SuccessComponentProps) 
     setMentorsChat(telegramInviteLinkResponse.data);
   }, [discordServerId]);
 
-  if (!mentorsChat) return <LoadingScreen show={!mentorsChat} />;
+  if (!mentorsChat) {
+    return <LoadingScreen show={!mentorsChat} />;
+  }
 
   const titleCmp = (
     <Row gutter={24} justify="center">
@@ -217,7 +223,7 @@ const SuccessComponent = ({ courseId, discordServerId }: SuccessComponentProps) 
   return <Result status="success" title={titleCmp} />;
 };
 
-export default function () {
+export default function CourseMentorConfirmRoute() {
   return (
     <SessionProvider>
       <Page />

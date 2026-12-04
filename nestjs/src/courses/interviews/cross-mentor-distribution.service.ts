@@ -18,9 +18,8 @@ export class CrossMentorDistributionService {
     }, {});
 
     let students = mentors
-      .map(m => m.students ?? [])
-      .reduce((acc, v) => acc.concat(v), [] as { id: number }[])
-      .filter(v => !existingPairs.find(p => p.studentId === v.id))
+      .flatMap(m => m.students ?? [])
+      .filter(v => !existingPairs.some(p => p.studentId === v.id))
       .filter(v => registeredStudentsIds?.includes(v.id) ?? true);
 
     const maxStudentsPerMentor = mentors.map(({ id, students }) => {
@@ -34,7 +33,7 @@ export class CrossMentorDistributionService {
     if (students.length < maxStudentsTotal && registeredStudentsIds) {
       students = students.concat(
         registeredStudentsIds
-          .filter(id => !existingPairs.find(p => p.studentId === id) && !students.find(st => st.id === id))
+          .filter(id => !existingPairs.some(p => p.studentId === id) && !students.some(st => st.id === id))
           .slice(0, maxStudentsTotal - students.length)
           .map(id => ({ id })),
       );

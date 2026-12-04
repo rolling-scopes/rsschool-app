@@ -6,9 +6,9 @@ import { DEFAULT_FORM_ITEM_LAYOUT, FORM_TITLES } from '@client/modules/Registry/
 import { useFormLayout } from '@client/modules/Registry/hooks';
 import { useMemo } from 'react';
 
-type Props = {
-  form: FormInstance;
-  handleSubmit: (values: any) => Promise<void>;
+type Props<Values> = {
+  form: FormInstance<Values>;
+  handleSubmit: (values: Values) => Promise<void>;
   steps: {
     title: string;
     content: JSX.Element;
@@ -18,7 +18,14 @@ type Props = {
   type?: 'mentor' | 'student';
 };
 
-export function RegistrationForm({ form, handleSubmit, steps, currentStep, initialValues, type = 'mentor' }: Props) {
+export function RegistrationForm<Values>({
+  form,
+  handleSubmit,
+  steps,
+  currentStep,
+  initialValues,
+  type = 'mentor',
+}: Props<Values>) {
   const update = useUpdate();
   const { formLayout, isSmallScreen } = useFormLayout();
   const stepItems = useMemo(

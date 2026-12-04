@@ -1,4 +1,3 @@
-import { StageInterview } from '@entities/stageInterview';
 import { StageInterviewFeedbackJson } from '@common/models';
 import { exportStageInterviewRating, getInterviewRatings } from './export-helpers';
 
@@ -10,11 +9,11 @@ const baseFeedback = (): StageInterviewFeedbackJson =>
       dataStructures: { array: 5, list: 5, stack: 5, queue: 5, tree: 5, hashTable: 5, heap: 5 },
     },
     programmingTask: { codeWritingLevel: 3 },
-  }) as unknown as StageInterviewFeedbackJson;
+  }) as StageInterviewFeedbackJson;
 
 describe('getInterviewRatings', () => {
   it('returns the resume score directly as rating when it is defined', () => {
-    const feedback = { ...baseFeedback(), resume: { score: 77 } } as unknown as StageInterviewFeedbackJson;
+    const feedback = { ...baseFeedback(), resume: { score: 77 } } as StageInterviewFeedbackJson;
 
     const result = getInterviewRatings(feedback);
 
@@ -41,7 +40,7 @@ describe('getInterviewRatings', () => {
   });
 
   it('defaults skill aggregates to NaN when skills are absent', () => {
-    const feedback = { programmingTask: { codeWritingLevel: 3 } } as unknown as StageInterviewFeedbackJson;
+    const feedback = { programmingTask: { codeWritingLevel: 3 } } as StageInterviewFeedbackJson;
 
     const result = getInterviewRatings(feedback);
 
@@ -54,9 +53,7 @@ describe('getInterviewRatings', () => {
 
 describe('exportStageInterviewRating', () => {
   it('returns null when there are no completed interviews', () => {
-    const interviews = [
-      { isCompleted: false, stageInterviewFeedbacks: [], score: null },
-    ] as unknown as StageInterview[];
+    const interviews = [{ isCompleted: false, stageInterviewFeedbacks: [], score: null }];
 
     expect(exportStageInterviewRating(interviews)).toBeNull();
   });
@@ -68,7 +65,7 @@ describe('exportStageInterviewRating', () => {
         score: 88,
         stageInterviewFeedbacks: [{ updatedDate: '2024-01-01', json: '{}' }],
       },
-    ] as unknown as StageInterview[];
+    ];
 
     expect(exportStageInterviewRating(interviews)).toBe(88);
   });
@@ -80,7 +77,7 @@ describe('exportStageInterviewRating', () => {
         score: null,
         stageInterviewFeedbacks: [{ updatedDate: '2024-01-01', json: JSON.stringify({ resume: { score: 55 } }) }],
       },
-    ] as unknown as StageInterview[];
+    ];
 
     expect(exportStageInterviewRating(interviews)).toBe(55);
   });
@@ -95,14 +92,14 @@ describe('exportStageInterviewRating', () => {
           { updatedDate: '2024-06-01', json: JSON.stringify({ resume: { score: 90 } }) },
         ],
       },
-    ] as unknown as StageInterview[];
+    ];
 
     // both feedbacks flow through the comparator; the newest (2024-06-01 -> 90) wins
     expect(exportStageInterviewRating(interviews)).toBe(90);
   });
 
   it('returns null when a completed interview has no feedbacks (no last interview)', () => {
-    const interviews = [{ isCompleted: true, score: 50, stageInterviewFeedbacks: [] }] as unknown as StageInterview[];
+    const interviews = [{ isCompleted: true, score: 50, stageInterviewFeedbacks: [] }];
 
     // completed interview but empty feedbacks -> mapped to [] -> lastInterview is undefined -> null
     expect(exportStageInterviewRating(interviews)).toBeNull();
@@ -115,7 +112,7 @@ describe('exportStageInterviewRating', () => {
         score: 0,
         stageInterviewFeedbacks: [{ updatedDate: '2024-01-01', json: '{}' }],
       },
-    ] as unknown as StageInterview[];
+    ];
 
     expect(exportStageInterviewRating(interviews)).toBe(0);
   });

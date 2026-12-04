@@ -1,3 +1,4 @@
+import get from 'lodash/get';
 import { TaskChecker } from '@entities/taskChecker';
 import { CourseEvent } from '@entities/courseEvent';
 import { Checker, CourseTask } from '@entities/courseTask';
@@ -85,19 +86,19 @@ export class CourseScheduleService {
   ) {}
 
   private scheduleSort(a: CourseScheduleItem, b: CourseScheduleItem) {
-    const tagPriority: { [key in CourseScheduleItemTag]?: number } = {
-      'self-study': 1,
-      test: 2,
-      coding: 3,
-    };
+    const tagPriority = new Map<CourseScheduleItemTag, number>([
+      [CourseScheduleItemTag.SelfStudy, 1],
+      [CourseScheduleItemTag.Test, 2],
+      [CourseScheduleItemTag.Coding, 3],
+    ]);
 
     const timeDifference = differenceInMinutes(a.startDate, b.startDate);
     if (timeDifference !== 0) {
       return timeDifference;
     }
 
-    const aTagPriority = tagPriority[a.tag] || Infinity;
-    const bTagPriority = tagPriority[b.tag] || Infinity;
+    const aTagPriority = tagPriority.get(a.tag) ?? Infinity;
+    const bTagPriority = tagPriority.get(b.tag) ?? Infinity;
 
     return aTagPriority - bTagPriority;
   }
@@ -420,13 +421,9 @@ export class CourseScheduleService {
         ...(technicalScreeningResults
           .find(task => task.courseTaskId === courseTaskId)
           ?.stageInterviewFeedbacks.map(feedback => JSON.parse(feedback.json))
-          .map((json: any) => {
-            const resumeScore = json?.resume?.score;
-            const decisionScore = json?.steps?.decision?.values?.finalScore;
-            return resumeScore ?? decisionScore ?? 0;
-          }) ?? []),
+          .map(json => Number(get(json, 'resume.score') ?? get(json, 'steps.decision.values.finalScore') ?? 0)) ?? []),
       );
-    const currentScore = isFinite(scoreRaw) ? scoreRaw : null;
+    const currentScore = Number.isFinite(scoreRaw) ? scoreRaw : null;
     return currentScore;
   }
 

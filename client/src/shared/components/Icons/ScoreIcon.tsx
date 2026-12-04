@@ -20,9 +20,17 @@ export function ScoreIcon(props: Props) {
 }
 
 function getColor({ maxScore, score, isOutdatedScore = false }: Props) {
-  if (typeof maxScore === 'undefined') return Score.Undefined;
-  if (isOutdatedScore) return Score.Outdated;
-  if (score <= 0) return Score.Min;
-  if (score === maxScore) return Score.Max;
+  if (maxScore === undefined) {
+    return Score.Undefined;
+  }
+  if (isOutdatedScore) {
+    return Score.Outdated;
+  }
+  if (score <= 0) {
+    return Score.Min;
+  }
+  if (score === maxScore) {
+    return Score.Max;
+  }
   return Score.Average;
 }

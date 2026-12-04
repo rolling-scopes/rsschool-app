@@ -45,7 +45,7 @@ export function TasksChart({ data, onItemSelected }: Props) {
       color: {
         position: 'right',
         layout: { justifyContent: 'center' },
-        itemLabelText: (datum: string | { label: string; [key: string]: unknown }) => {
+        itemLabelText: (datum: string | { label: string }) => {
           const status = typeof datum === 'object' ? datum.label : datum;
           return status ? capitalize(status) : '';
         },
@@ -68,9 +68,17 @@ export function TasksChart({ data, onItemSelected }: Props) {
     },
     onEvent: (_chart, event) => {
       if (event.type === 'element:click') {
-        const clickedData = (event as unknown as { data: { data: Item } }).data?.data;
-        if (clickedData) {
-          onItemSelected(clickedData);
+        const detail = 'data' in event ? event.data : undefined;
+        const clickedData = detail && typeof detail === 'object' && 'data' in detail ? detail.data : undefined;
+        if (
+          clickedData &&
+          typeof clickedData === 'object' &&
+          'status' in clickedData &&
+          typeof clickedData.status === 'string' &&
+          'value' in clickedData &&
+          typeof clickedData.value === 'number'
+        ) {
+          onItemSelected({ status: clickedData.status, value: clickedData.value });
         }
       }
     },

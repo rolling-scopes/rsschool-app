@@ -1,15 +1,16 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { ResumeDtoEnglishLevelEnum, ResumeDto, ResumeDtoMilitaryServiceEnum } from '@client/api';
 import mapValues from 'lodash/mapValues';
 import { transformInitialCvData } from './transformInitialCvData';
 
-const mockInitialData = {
-  id: 12345,
+const mockInitialData = fromPartial<ResumeDto>({
+  id: 12_345,
   uuid: '0882dc34-415d-4fa2-919d-37cab831db3a',
   avatarLink: 'https://example.com/avatar.png',
   desiredPosition: 'Senior Cookie Manager',
   email: 'example@gmail.com',
   englishLevel: ResumeDtoEnglishLevelEnum.A2,
-  expires: '1666626604224',
+  expires: 1_666_626_604_224,
   fullTime: true,
   githubUsername: 'some-github-username',
   linkedin: 'linkedin',
@@ -24,10 +25,10 @@ const mockInitialData = {
   telegram: 'telegram',
   website: 'https://example.com',
   visibleCourses: [11, 21, 53],
-  gratitudes: [0, 1, 2],
-  courses: [3, 4, 5],
-  feedbacks: [6, 7, 8],
-} as unknown as ResumeDto;
+  gratitudes: [{ id: 1 }],
+  courses: [{ id: 3 }, { id: 4 }, { id: 5 }],
+  feedbacks: [{ recommendationComment: 'Feedback' }],
+});
 
 describe('transformInitialCvData', () => {
   it('should return correct data', () => {
@@ -92,7 +93,7 @@ describe('transformInitialCvData', () => {
 
   it('should correctly handle mising values', () => {
     const { userData, contacts, courses, visibleCourses } = transformInitialCvData(
-      mapValues(mockInitialData, () => undefined) as unknown as ResumeDto,
+      fromPartial<ResumeDto>(mapValues(mockInitialData, () => undefined)),
     );
 
     expect(userData).toEqual({

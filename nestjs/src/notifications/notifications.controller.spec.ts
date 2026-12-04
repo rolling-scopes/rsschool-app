@@ -4,22 +4,22 @@ import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 
-const mockNotification = {
+const mockNotification = Object.assign(new Notification(), {
   id: 'taskGrade',
   name: 'Task grade',
   enabled: true,
   type: 'event',
   channels: [{ channelId: 'email', template: { subject: 's', body: 'b' } }],
   parent: { id: 'messages' },
-} as Partial<Notification> as Notification;
+});
 
-const mockDto = {
+const mockDto = Object.assign(new UpdateNotificationDto(), {
   id: 'taskGrade',
   name: 'Task grade',
   enabled: true,
   type: 'event',
   channels: [],
-} as Partial<UpdateNotificationDto> as UpdateNotificationDto;
+});
 
 describe('NotificationsController', () => {
   let controller: NotificationsController;

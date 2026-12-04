@@ -7,7 +7,7 @@ const DEV_USERNAME = 'dev-user';
 
 const mockConfig = {
   auth: { dev: { username: DEV_USERNAME, admin: true } },
-} as Partial<ConfigService> as ConfigService;
+} as ConfigService;
 
 const mockAuthUser = { id: 11, githubId: DEV_USERNAME, isAdmin: true };
 

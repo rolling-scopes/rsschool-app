@@ -13,10 +13,12 @@ const { createDiscipline, updateDiscipline } = vi.hoisted(() => ({
   updateDiscipline: vi.fn(),
 }));
 
+function MockDisciplinesApi() {
+  return { createDiscipline, updateDiscipline };
+}
+
 vi.mock('@client/api', () => ({
-  DisciplinesApi: function DisciplinesApi() {
-    return { createDiscipline, updateDiscipline };
-  },
+  DisciplinesApi: MockDisciplinesApi,
 }));
 
 const editDiscipline: DisciplineDto = { id: 7, name: 'Frontend' };

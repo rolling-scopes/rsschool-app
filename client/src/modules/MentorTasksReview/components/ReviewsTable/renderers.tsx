@@ -72,7 +72,7 @@ export const getColumns = (
       dataIndex: ColumnKey.SubmittedLink,
       width: '12.5%',
       render: solutionUrl => (
-        <a target="_blank" href={solutionUrl}>
+        <a target="_blank" href={solutionUrl} rel="noreferrer">
           {stringTrimRenderer(solutionUrl)}
         </a>
       ),

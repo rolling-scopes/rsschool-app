@@ -34,19 +34,25 @@ const { getTasks, getDisciplines, getTaskCriteria, updateTask, createTask, updat
 
 // Boundary: generated API clients. They are instantiated with `new`, so the
 // mock implementations must be constructable (regular functions, not arrows).
+function MockDisciplinesApi() {
+  return { getDisciplines };
+}
+
+function MockTasksCriteriaApi() {
+  return { getTaskCriteria, updateTaskCriteria, createTaskCriteria };
+}
+
+function MockTasksApi() {
+  return { getTasks, updateTask, createTask };
+}
+
 vi.mock('@client/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@client/api')>();
   return {
     ...actual,
-    TasksApi: function TasksApi() {
-      return { getTasks, updateTask, createTask };
-    },
-    TasksCriteriaApi: function TasksCriteriaApi() {
-      return { getTaskCriteria, updateTaskCriteria, createTaskCriteria };
-    },
-    DisciplinesApi: function DisciplinesApi() {
-      return { getDisciplines };
-    },
+    TasksApi: MockTasksApi,
+    TasksCriteriaApi: MockTasksCriteriaApi,
+    DisciplinesApi: MockDisciplinesApi,
   };
 });
 

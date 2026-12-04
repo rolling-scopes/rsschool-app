@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -15,7 +16,7 @@ import { VisibilityDto } from './dto/visibility.dto';
 import { ResumeDto } from './dto/resume.dto';
 import { ApplicantResumeDto } from './dto/applicant-resume.dto';
 
-const mockResume = {
+const mockResume = Object.assign(new Resume(), {
   uuid: 'uuid-1',
   userId: 7,
   visibleCourses: [],
@@ -37,7 +38,7 @@ const mockResume = {
   startFrom: null,
   telegram: null,
   website: null,
-} as Partial<Resume> as Resume;
+});
 
 const resumeData = {
   resume: mockResume,
@@ -224,7 +225,7 @@ describe('OpportunitiesController', () => {
 
   describe('getApplicants', () => {
     it('maps each applicant resume into an ApplicantResumeDto', async () => {
-      const applicant = { ...mockResume, user: { githubId: 'john' } } as Partial<Resume> as Resume;
+      const applicant = Object.assign(clone(mockResume), { user: { githubId: 'john' } }) as Resume;
       service.getApplicantResumes.mockResolvedValue([applicant]);
 
       const result = await controller.getApplicants();

@@ -75,8 +75,8 @@ export function SubmitScorePage() {
       setSubmitResults(submitResults);
       setSelectedFileList(new Map());
       message.success('Score has been submitted.');
-    } catch (err) {
-      const error = err as Error;
+    } catch (error_) {
+      const error = error_ as Error;
       if (error.message.match(/^Incorrect data/)) {
         message.error(error.message);
       } else {
@@ -198,7 +198,7 @@ async function parseFiles(incomingFiles: IncomingFiles): Promise<StudentScore[]>
       file =>
         new Promise<string>((res, rej) => {
           const reader = new FileReader();
-          reader.readAsText(file.originFileObj as Blob, 'utf-8');
+          reader.readAsText(file.originFileObj as Blob, 'utf8');
           reader.onload = ({ target }) => res((target?.result as string) || '');
           reader.onerror = e => rej(e);
         }),
@@ -217,8 +217,8 @@ async function parseFiles(incomingFiles: IncomingFiles): Promise<StudentScore[]>
       throw new Error('Incorrect data: CSV file should contain the headers named "GitHub" and "Score"!');
     }
 
-    const parsedScore = parseInt(normalizedItem.score, 10);
-    if (isNaN(parsedScore)) {
+    const parsedScore = Number.parseInt(normalizedItem.score, 10);
+    if (Number.isNaN(parsedScore)) {
       throw new Error(`Incorrect data: Cannot parse "Score" for GitHub ${normalizedItem.github}`);
     }
 

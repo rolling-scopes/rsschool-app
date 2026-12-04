@@ -45,7 +45,9 @@ describe('<CourseSelector />', () => {
       const match = Array.from(document.querySelectorAll('.ant-select-item-option')).find(el =>
         el.textContent?.includes('Old Course'),
       );
-      if (!match) throw new Error('option not rendered yet');
+      if (!match) {
+        throw new Error('option not rendered yet');
+      }
       return match as HTMLElement;
     });
     fireEvent.click(option);

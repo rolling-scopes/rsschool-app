@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { RegistryController } from './registry.controller';
@@ -229,7 +230,7 @@ describe('RegistryController', () => {
 
   describe('getMentorRegistries', () => {
     it('returns all registries via the admin fast-path when req.query is absent', async () => {
-      const req = { user: { isAdmin: true, courses: {} }, query: undefined } as unknown as CurrentRequest;
+      const req = fromPartial<CurrentRequest>({ user: { isAdmin: true, courses: {} }, query: undefined });
       mockRegistryService.findAllMentorRegistries.mockResolvedValue([mockMentorRegistryEntity]);
 
       const result = await controller.getMentorRegistries(req);
@@ -241,10 +242,10 @@ describe('RegistryController', () => {
     });
 
     it('filters with undefined course/discipline scoping for an admin when req.query is present', async () => {
-      const req = {
+      const req = fromPartial<CurrentRequest>({
         user: { isAdmin: true, courses: {} },
         query: { status: 'all' },
-      } as unknown as CurrentRequest;
+      });
       mockRegistryService.filterMentorRegistries.mockResolvedValue({ total: 0, mentors: [] });
 
       const result = await controller.getMentorRegistries(req);
@@ -263,7 +264,7 @@ describe('RegistryController', () => {
     });
 
     it('scopes a non-admin manager to their managed course ids and discipline names', async () => {
-      const req = {
+      const req = fromPartial<CurrentRequest>({
         user: {
           isAdmin: false,
           courses: {
@@ -273,7 +274,7 @@ describe('RegistryController', () => {
           },
         },
         query: { status: 'new' },
-      } as unknown as CurrentRequest;
+      });
       mockCoursesService.getByIds.mockResolvedValue([{ disciplineId: 1 }, { disciplineId: 2 }, { disciplineId: null }]);
       mockDisciplinesService.getByIds.mockResolvedValue([{ name: 'frontend' }, { name: 'backend' }]);
       mockRegistryService.filterMentorRegistries.mockResolvedValue({
@@ -312,10 +313,10 @@ describe('RegistryController', () => {
     });
 
     it('falls back to default page/limit for a non-admin when pagination is omitted', async () => {
-      const req = {
+      const req = fromPartial<CurrentRequest>({
         user: { isAdmin: false, courses: {} },
         query: { status: 'all' },
-      } as unknown as CurrentRequest;
+      });
       mockCoursesService.getByIds.mockResolvedValue([]);
       mockDisciplinesService.getByIds.mockResolvedValue([]);
       mockRegistryService.filterMentorRegistries.mockResolvedValue({ total: 0, mentors: [] });

@@ -4,7 +4,8 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { IPaginationInfo } from '@client/shared/utils/pagination';
 import { AdminPageLayout } from '@client/shared/components/PageLayout';
 import { dateTimeRenderer } from '@client/shared/components/Table';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRequest } from 'ahooks';
+import { useCallback, useMemo, useState } from 'react';
 import { CourseService } from '@client/services/course';
 import { CourseTaskDetailedDto, CoursesTasksApi, CrossCheckMessageDtoRoleEnum, CrossCheckPairDto } from '@client/api';
 import PreparedComment from '@client/shared/components/Forms/PreparedComment';
@@ -32,7 +33,7 @@ export default function Page() {
   const { course, courses } = useActiveCourseContext();
   const [modal, contextHolder] = Modal.useModal();
   const courseId = course.id;
-  const courseService = useMemo(() => new CourseService(courseId), [course]);
+  const courseService = useMemo(() => new CourseService(courseId), [courseId]);
 
   const [loading, setLoading] = useState(false);
   const [courseTasks, setCourseTasks] = useState<CourseTaskDetailedDto[]>([]);
@@ -43,30 +44,22 @@ export default function Page() {
   });
   const [loaded, setLoaded] = useState(false);
 
-  const loadInitialData = useCallback(async () => {
-    try {
-      setLoading(true);
+  const initial = useRequest(
+    async () => {
       const [{ data: crossCheckData }, tasksFromReq] = await Promise.all([
-        api.getCrossCheckPairs(
-          courseId,
-          crossCheckList.pagination.pageSize,
-          crossCheckList.pagination.current,
-          crossCheckList.orderBy.field,
-          crossCheckList.orderBy.order,
-        ),
+        api.getCrossCheckPairs(courseId, 50, 1, DEFAULT_ORDER_BY, DEFAULT_ORDER_DIRECTION),
         courseService.getCourseTasksDetails(),
       ]);
       setCourseTasks(tasksFromReq.filter(task => task.pairsCount));
       setCrossCheckList({
         content: crossCheckData.items,
         pagination: crossCheckData.pagination,
-        orderBy: crossCheckList.orderBy,
+        orderBy: { field: DEFAULT_ORDER_BY, order: DEFAULT_ORDER_DIRECTION },
       });
       setLoaded(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    { refreshDeps: [courseId] },
+  );
 
   const getCourseScore = useCallback(
     async (
@@ -108,12 +101,8 @@ export default function Page() {
         setLoading(false);
       }
     },
-    [crossCheckList.content],
+    [courseId],
   );
-
-  useEffect(() => {
-    loadInitialData();
-  }, []);
 
   const handleViewComment = ({ historicalScores, checker, messages }: CrossCheckPairDto) => {
     modal.info({
@@ -153,7 +142,7 @@ export default function Page() {
   };
 
   return (
-    <AdminPageLayout loading={loading} title="Cross-Check" showCourseName courses={courses}>
+    <AdminPageLayout loading={loading || initial.loading} title="Cross-Check" showCourseName courses={courses}>
       {contextHolder}
       <BadReviewControllers courseTasks={courseTasks} courseId={course?.id} />
       <CrossCheckPairsTable

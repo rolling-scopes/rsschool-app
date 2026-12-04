@@ -1,3 +1,6 @@
+import type { PartialDeep } from 'type-fest';
+import type { AuthUser } from 'src/auth/auth-user.model';
+import type { CurrentRequest } from 'src/auth/auth.service';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StudentsController } from './students.controller';
@@ -22,7 +25,7 @@ const mockStudentsService = {
   getById: vi.fn(),
 };
 
-const createReq = (user: Record<string, unknown>) => ({ user }) as never;
+const createReq = (user: PartialDeep<AuthUser>) => ({ user }) as CurrentRequest;
 
 describe('StudentsController', () => {
   let controller: StudentsController;

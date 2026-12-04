@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ForbiddenException } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
@@ -28,7 +29,7 @@ const createConfig = (isDev: boolean) =>
   ({
     isDev,
     auth: { dev: { username: 'dev-user', admin: true } },
-  }) as Partial<ConfigService> as ConfigService;
+  }) as ConfigService;
 
 async function createController({ isDev }: { isDev: boolean } = { isDev: false }): Promise<AuthController> {
   const module: TestingModule = await Test.createTestingModule({
@@ -61,7 +62,7 @@ describe('AuthController', () => {
       const devUser = { id: 11, githubId: 'dev-user' };
       mockAuthService.createAuthUser.mockResolvedValue(devUser);
       mockAuthService.validateGithub.mockReturnValue('dev-token');
-      const req = { query: {} } as unknown as CurrentRequest;
+      const req = { query: {} } as CurrentRequest;
       const res = {};
 
       await controller.githubLogin(req, res);
@@ -85,7 +86,7 @@ describe('AuthController', () => {
       const controller = await createController({ isDev: true });
       mockAuthService.createAuthUser.mockResolvedValue({ id: 11 });
       mockAuthService.validateGithub.mockReturnValue(null);
-      const req = { query: {} } as unknown as CurrentRequest;
+      const req = { query: {} } as CurrentRequest;
 
       await expect(controller.githubLogin(req, {})).rejects.toThrow('Invalid token');
       expect(mockHttpAdapter.setHeader).not.toHaveBeenCalled();
@@ -95,7 +96,7 @@ describe('AuthController', () => {
     it('in prod mode redirects to the authorize url built from the request url', async () => {
       const controller = await createController({ isDev: false });
       mockGithubStrategy.getAuthorizeUrl.mockResolvedValue('https://github.com/login/oauth/authorize?state=state-id');
-      const req = { query: { url: '/course/students' } } as unknown as CurrentRequest;
+      const req = fromPartial<CurrentRequest>({ query: { url: '/course/students' } });
       const res = {};
 
       await controller.githubLogin(req, res);
@@ -119,7 +120,7 @@ describe('AuthController', () => {
       const controller = await createController({ isDev: false });
       mockAuthService.validateGithub.mockReturnValue('jwt-token');
       mockAuthService.getRedirectUrl.mockReturnValue('/home');
-      const req = { user: { id: 11 }, loginState: undefined } as unknown as CurrentRequest;
+      const req = { user: { id: 11 }, loginState: undefined } as CurrentRequest;
       const res = {};
 
       await controller.githubCallback(req, res);
@@ -142,7 +143,7 @@ describe('AuthController', () => {
       mockAuthService.validateGithub.mockReturnValue('jwt-token');
       mockAuthService.onConnectionComplete.mockResolvedValue(undefined);
       const loginState = { channelId: 'telegram', externalId: 'tg-1' };
-      const req = { user: { id: 11 }, loginState } as unknown as CurrentRequest;
+      const req = { user: { id: 11 }, loginState } as CurrentRequest;
       const res = {};
 
       await controller.githubCallback(req, res);
@@ -162,7 +163,7 @@ describe('AuthController', () => {
       mockAuthService.validateGithub.mockImplementation(() => {
         throw error;
       });
-      const req = { user: { id: 11 } } as unknown as CurrentRequest;
+      const req = { user: { id: 11 } } as CurrentRequest;
 
       await expect(controller.githubCallback(req, {})).rejects.toBe(error);
       expect(mockHttpAdapter.setHeader).not.toHaveBeenCalled();
@@ -204,7 +205,7 @@ describe('AuthController', () => {
   describe('clearAuthUserSessionCache', () => {
     it('clears the cache for the current user', async () => {
       const controller = await createController();
-      const req = { user: { id: 11 } } as unknown as CurrentRequest;
+      const req = { user: { id: 11 } } as CurrentRequest;
       mockAuthService.clearAuthUserSessionCache.mockResolvedValue(undefined);
 
       await controller.clearAuthUserSessionCache(11, req);
@@ -214,7 +215,7 @@ describe('AuthController', () => {
 
     it('throws ForbiddenException when clearing another user cache', async () => {
       const controller = await createController();
-      const req = { user: { id: 11 } } as unknown as CurrentRequest;
+      const req = { user: { id: 11 } } as CurrentRequest;
 
       await expect(controller.clearAuthUserSessionCache(99, req)).rejects.toBeInstanceOf(ForbiddenException);
       expect(mockAuthService.clearAuthUserSessionCache).not.toHaveBeenCalled();

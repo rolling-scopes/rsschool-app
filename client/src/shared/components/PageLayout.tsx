@@ -16,7 +16,6 @@ type Props = {
 };
 
 export function PageLayout(props: Props) {
-  if (process.env.NODE_ENV !== 'production' && props.error) console.error(props.error);
   const withMargin = props.withMargin ?? true;
   const { token } = theme.useToken();
 

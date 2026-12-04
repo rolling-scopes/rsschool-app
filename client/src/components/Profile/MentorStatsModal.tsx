@@ -30,7 +30,7 @@ const MentorStatsModal = ({ stats, isVisible, onHide }: Props) => {
                     <ScoreWidget score={totalScore} />
                     <Space>
                       <GithubOutlined />
-                      <a href={githubLink} target="_blank">
+                      <a href={githubLink} target="_blank" rel="noreferrer">
                         {githubId}
                       </a>
                     </Space>

@@ -1,3 +1,4 @@
+import type { JsonObject } from 'type-fest';
 import { Button, Divider, Form, Input, InputNumber, Radio, Rate, Space, Typography } from 'antd';
 import { AxiosError } from 'axios';
 import { GithubAvatar } from '@client/shared/components/GithubAvatar';
@@ -8,7 +9,7 @@ import get from 'lodash/get';
 import keys from 'lodash/keys';
 import set from 'lodash/set';
 import { SessionContext, SessionProvider, useActiveCourseContext } from '@client/modules/Course/contexts';
-import { ChangeEvent, useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { CourseService } from '@client/services/course';
 import { CourseRole, StudentBasic } from '@client/services/models';
@@ -55,7 +56,7 @@ type SerializedFormValues = {
   };
 };
 
-type HandleChangeValue = (skillName: string) => (value: any) => void;
+type HandleChangeValue = (skillName: string) => (value: number | { target: { value?: unknown } }) => void;
 
 const SKILLS_LEVELS = [
   `Doesn't know`,
@@ -216,7 +217,7 @@ const renderProgrammingTask = (handleSkillChange: HandleChangeValue) => (
         <Space orientation="vertical">
           <Radio value={1}>Yes, he/she has</Radio>
           <Radio value={2}>Yes, he/she has, but with tips</Radio>
-          <Radio value={3}>No, he/she hasn't</Radio>
+          <Radio value={3}>No, he/she hasn&apos;t</Radio>
         </Space>
       </Radio.Group>
     </Form.Item>
@@ -250,6 +251,7 @@ const renderEnglishLevel = (handleSkillChange: HandleChangeValue) => (
       <a
         target="_blank"
         href="https://www.bellenglish.com/sites/default/files/public/uploads/General/LanguageLevels.png"
+        rel="noreferrer"
       >
         this chart
       </a>{' '}
@@ -277,7 +279,7 @@ const renderResume = (handleSkillChange: HandleChangeValue) => (
           <Radio value={'yes'}>Yes, I do.</Radio>
           <Radio value={'no'}>No, I do not.</Radio>
           <Radio value={'noButGoodCandidate'}>No, I do not, but he/she is a good candidate.</Radio>
-          <Radio value={'didNotDecideYet'}>I didn't decide yet. I'll submit the feedback later.</Radio>
+          <Radio value={'didNotDecideYet'}>I didn&apos;t decide yet. I&apos;ll submit the feedback later.</Radio>
         </Space>
       </Radio.Group>
     </Form.Item>
@@ -298,6 +300,24 @@ const renderResume = (handleSkillChange: HandleChangeValue) => (
     </Form.Item>
   </>
 );
+
+function calculateResult(result: SerializedFormValues) {
+  const { skills, programmingTask } = result;
+  const commonSkills = Object.values(skills.common).filter(Boolean) as number[];
+  const dataStructuresSkills = Object.values(skills.dataStructures).filter(Boolean) as number[];
+  const htmlCss = skills.htmlCss.level;
+
+  const common = commonSkills.length ? commonSkills.reduce((acc, cur) => acc + cur, 0) / commonSkills.length : 0;
+  const dataStructures = dataStructuresSkills.length
+    ? dataStructuresSkills.reduce((acc, cur) => acc + cur, 0) / dataStructuresSkills.length
+    : 0;
+
+  const ratingsCount = 4;
+  const ratings = [htmlCss, common, dataStructures, programmingTask.codeWritingLevel].filter(Boolean) as number[];
+
+  const rating = ratings.reduce((sum, num) => sum + num, 0) / ratingsCount;
+  return Math.floor(rating * 10);
+}
 
 function Page() {
   const { message } = useMessage();
@@ -348,24 +368,6 @@ function Page() {
     },
   );
 
-  const calculateResult = (result: SerializedFormValues) => {
-    const { skills, programmingTask } = result;
-    const commonSkills = Object.values(skills.common).filter(Boolean) as number[];
-    const dataStructuresSkills = Object.values(skills.dataStructures).filter(Boolean) as number[];
-    const htmlCss = skills.htmlCss.level;
-
-    const common = commonSkills.length ? commonSkills.reduce((acc, cur) => acc + cur, 0) / commonSkills.length : 0;
-    const dataStructures = dataStructuresSkills.length
-      ? dataStructuresSkills.reduce((acc, cur) => acc + cur, 0) / dataStructuresSkills.length
-      : 0;
-
-    const ratingsCount = 4;
-    const ratings = [htmlCss, common, dataStructures, programmingTask.codeWritingLevel].filter(Boolean) as number[];
-
-    const rating = ratings.reduce((sum, num) => sum + num, 0) / ratingsCount;
-    return Math.floor(rating * 10);
-  };
-
   const handleSubmitRequest = useRequest(
     async (values: FormValues) => {
       if (!githubId || !values['resume-verdict'] || loading) {
@@ -387,8 +389,8 @@ function Page() {
         });
         message.success('You interview feedback has been submitted. Thank you.');
         form.resetFields();
-      } catch (e) {
-        const error = e as AxiosError<{ data?: { message?: string } }>;
+      } catch (error_) {
+        const error = error_ as AxiosError<{ data?: { message?: string } }>;
         const errorMessage = error?.response?.data?.data?.message ?? 'An error occurred. Please try later.';
         message.error(errorMessage);
       }
@@ -398,11 +400,13 @@ function Page() {
 
   const loading = interviewsRequest.loading || feedbackRequest.loading || handleSubmitRequest.loading;
 
-  const handleTotalScoreChange = (skillName: string) => (value: ChangeEvent<HTMLInputElement> | number) => {
-    const comment = (value as ChangeEvent<HTMLInputElement>)?.target?.value;
+  const handleTotalScoreChange = (skillName: string) => (value: number | { target: { value?: unknown } }) => {
     let newResult;
-    if (comment !== undefined) {
-      newResult = { ...resume, [skillName]: comment };
+    if (typeof value !== 'number') {
+      if (typeof value.target.value !== 'string' && typeof value.target.value !== 'number') {
+        return;
+      }
+      newResult = { ...resume, [skillName]: value.target.value };
     } else {
       const result = calculateResult(serializeToJson({ ...resume, [skillName]: value }));
       newResult = { ...resume, [skillName]: value, 'resume-score': result };
@@ -452,16 +456,16 @@ function serializeToJson(values: FormValues): SerializedFormValues {
     }, {} as SerializedFormValues);
 }
 
-function deserializeFromJson(json: Record<string, unknown>): FormValues {
+function deserializeFromJson(json: JsonObject): FormValues {
   return keys(defaultInitialValues)
     .filter(key => key !== 'githubId')
     .reduce((acc, key) => {
-      (acc as any)[key] = get(json, key.split('-'));
+      set(acc, [key], get(json, key.split('-')));
       return acc;
     }, {} as FormValues);
 }
 
-export default function () {
+export default function TechnicalScreeningRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Mentor, CourseRole.Manager]}>
       <Page />

@@ -30,7 +30,7 @@ const mockStudentRecord = {
 };
 
 const createQb = (method: 'getOne' | 'getMany', result: unknown) => {
-  const qb: Record<string, ReturnType<typeof vi.fn>> = {
+  const qb = {
     innerJoin: vi.fn(),
     addSelect: vi.fn(),
     where: vi.fn(),
@@ -38,7 +38,7 @@ const createQb = (method: 'getOne' | 'getMany', result: unknown) => {
     getOne: vi.fn(),
     getMany: vi.fn(),
   };
-  Object.keys(qb).forEach(k => qb[k]!.mockReturnValue(qb));
+  Object.values(qb).forEach(method => method.mockReturnValue(qb));
   qb[method]!.mockResolvedValue(result);
   return qb;
 };

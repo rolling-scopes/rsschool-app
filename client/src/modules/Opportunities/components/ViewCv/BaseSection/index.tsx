@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { Card, Avatar, Typography } from 'antd';
 
 const { Title } = Typography;

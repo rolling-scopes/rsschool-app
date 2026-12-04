@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { ArgumentsHost, Logger } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ValidationFilter } from './validation.filter';
@@ -10,7 +11,7 @@ const mockHost = {
     getResponse: () => mockResponse,
     getRequest: () => ({}),
   }),
-} as unknown as ArgumentsHost;
+} as ArgumentsHost;
 
 describe('ValidationFilter', () => {
   let filter: ValidationFilter;
@@ -18,7 +19,7 @@ describe('ValidationFilter', () => {
   const reply = vi.fn();
 
   beforeEach(() => {
-    filter = new ValidationFilter({ httpAdapter: { reply } } as unknown as HttpAdapterHost);
+    filter = new ValidationFilter(fromPartial<HttpAdapterHost>({ httpAdapter: { reply } }));
     warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   });
 

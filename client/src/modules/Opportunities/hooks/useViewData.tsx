@@ -55,7 +55,7 @@ export function useViewData({ initialData: resume }: Props) {
       notes,
       name,
       selfIntroLink,
-      militaryService: militaryService,
+      militaryService,
       avatarLink,
       locations,
       desiredPosition,
@@ -82,7 +82,7 @@ export function useViewData({ initialData: resume }: Props) {
     setExpires(expires);
     setUuid(uuid);
     setLoading(false);
-  }, []);
+  }, [resume]);
 
   useAsync(fetchData, []);
 

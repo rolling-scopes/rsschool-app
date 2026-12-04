@@ -11,11 +11,16 @@ type Props = {
   visibleCourses: number[];
 };
 
-export const VisibleCoursesForm = forwardRef((props: Props, ref: ForwardedRef<FormInstance>) => {
+export const VisibleCoursesForm = forwardRef(function VisibleCoursesForm(
+  props: Props,
+  ref: ForwardedRef<FormInstance>,
+) {
   const [form] = Form.useForm();
   const { courses, visibleCourses } = props;
 
-  if (!courses?.length) return <Typography.Text>No courses to show</Typography.Text>;
+  if (!courses?.length) {
+    return <Typography.Text>No courses to show</Typography.Text>;
+  }
 
   const data = courses.reduce((acc: Record<string, boolean>, { id }) => {
     acc[id] = visibleCourses.includes(id);

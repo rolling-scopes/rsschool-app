@@ -24,7 +24,9 @@ const getDateColor = (date: string): TextProps['type'] => {
 
   const isDeadlineSoon = now <= currentDate && currentDate.diff(now, 'hours') < 48;
 
-  if (isDeadlineSoon) return 'danger';
+  if (isDeadlineSoon) {
+    return 'danger';
+  }
 };
 
 export function Actions({

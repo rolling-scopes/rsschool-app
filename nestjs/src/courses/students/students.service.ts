@@ -101,12 +101,12 @@ export class StudentsService {
   }
 
   private addCourseCondition(query: SelectQueryBuilder<User>, courseIds: string, paramName: string): void {
-    const ids = courseIds.split(',').map(id => parseInt(id));
+    const ids = courseIds.split(',').map(id => Number.parseInt(id));
     query.andWhere(`student.courseId IN (:...${paramName})`, { [paramName]: ids });
   }
 
   private addPreviousCoursesCondition(query: SelectQueryBuilder<User>, previousCourses: string): void {
-    const previousCourseIds = previousCourses.split(',').map(id => parseInt(id));
+    const previousCourseIds = previousCourses.split(',').map(id => Number.parseInt(id));
     query.andWhere(
       new Brackets(qb => {
         qb.where('student.courseId IN (:...previousCourseIds)', { previousCourseIds }).andWhere(
@@ -117,8 +117,8 @@ export class StudentsService {
   }
 
   public async findUserStudents(reqQuery: UserStudentsQueryDto) {
-    const page = parseInt(reqQuery.current ?? 1);
-    const limit = parseInt(reqQuery.pageSize ?? 20);
+    const page = Number.parseInt(reqQuery.current ?? 1);
+    const limit = Number.parseInt(reqQuery.pageSize ?? 20);
     const query = this.buildUserStudentsQuery(reqQuery);
     const data = await paginate(query, { page, limit });
     return data;

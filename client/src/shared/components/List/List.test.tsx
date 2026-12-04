@@ -1,6 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { List } from './index';
 
+function rowKey(item: { id: number }) {
+  return String(item.id);
+}
+
 describe('List', () => {
   it('renders empty, populated, header, render callback, and row-key variants', () => {
     const { rerender } = render(<List dataSource={[]} renderItem={item => <span>{String(item)}</span>} />);
@@ -20,7 +24,6 @@ describe('List', () => {
     expect(screen.queryByText('My Header')).not.toBeInTheDocument();
     expect(renderItem).toHaveBeenCalledWith('Rumor', 0);
 
-    const rowKey = (item: { id: number }) => String(item.id);
     rerender(
       <List
         dataSource={[{ id: 10, label: 'Foo' }]}

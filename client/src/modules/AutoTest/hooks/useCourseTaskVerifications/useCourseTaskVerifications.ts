@@ -31,7 +31,7 @@ export function useCourseTaskVerifications(courseId: number) {
   });
 
   const courseTasks = data;
-  const courseService = useMemo(() => new CourseService(courseId), []);
+  const courseService = useMemo(() => new CourseService(courseId), [courseId]);
 
   const {
     loading,

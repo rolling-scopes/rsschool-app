@@ -16,15 +16,15 @@ vi.mock('openai', () => ({
   },
 }));
 
-const mockUser = { id: 7, githubId: 'john-doe', firstName: 'John', lastName: 'Doe' } as Partial<User> as User;
-const mockMentor = { id: 21, userId: 7, courseId: 5 } as Partial<Mentor> as Mentor;
-const mockCourse = { id: 5, name: 'RS 2024', discipline: { id: 1, name: 'JS' } } as Partial<Course> as Course;
-const mockFeedback = { id: 1, toUserId: 7, comment: 'great' } as Partial<Feedback> as Feedback;
-const mockPrompt = {
+const mockUser = Object.assign(new User(), { id: 7, githubId: 'john-doe', firstName: 'John', lastName: 'Doe' });
+const mockMentor = Object.assign(new Mentor(), { id: 21, userId: 7, courseId: 5 });
+const mockCourse = Object.assign(new Course(), { id: 5, name: 'RS 2024', discipline: { id: 1, name: 'JS' } });
+const mockFeedback = Object.assign(new Feedback(), { id: 1, toUserId: 7, comment: 'great' });
+const mockPrompt = Object.assign(new Prompt(), {
   type: 'endorsement',
   text: 'Hello {{user.firstName}}',
   temperature: 0.5,
-} as Partial<Prompt> as Prompt;
+});
 
 describe('EndorsementService', () => {
   let service: EndorsementService;

@@ -6,7 +6,7 @@ import { UserSearch } from '@client/shared/components/UserSearch';
 import { useMessage } from '@client/hooks';
 import { SessionProvider, useActiveCourseContext } from '@client/modules/Course/contexts';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAsync } from 'react-use';
 import { type UserBasic, UserService } from '@client/services/user';
 
@@ -19,6 +19,10 @@ interface IGratitude {
 
 const gratitudesApi = new GratitudesApi();
 const userService = new UserService();
+
+async function loadUsers(searchText: string) {
+  return userService.searchUser(searchText);
+}
 
 function GratitudePage() {
   const { message } = useMessage();
@@ -36,13 +40,10 @@ function GratitudePage() {
     setBadges(badges);
   }, []);
 
-  useEffect(() => {
-    if (githubId && typeof githubId === 'string') {
-      loadUserByGithubId(githubId);
+  useAsync(async () => {
+    if (typeof githubId !== 'string' || !githubId) {
+      return;
     }
-  }, [githubId]);
-
-  const loadUserByGithubId = async (githubId: string) => {
     try {
       setLoadingUser(true);
       const users = await userService.searchUser(githubId);
@@ -51,16 +52,12 @@ function GratitudePage() {
         setPreselectedUser(user);
         form.setFieldsValue({ userIds: [user.id] });
       }
-    } catch (error) {
-      console.error('Failed to load user by githubId:', error);
+    } catch {
+      message.error('Failed to load the selected user.');
     } finally {
       setLoadingUser(false);
     }
-  };
-
-  const loadUsers = async (searchText: string) => {
-    return userService.searchUser(searchText);
-  };
+  }, [githubId, form, message]);
 
   const handleSubmit = async (values: IGratitude) => {
     try {
@@ -68,8 +65,8 @@ function GratitudePage() {
       await gratitudesApi.createGratitude(values);
       form.resetFields();
       message.success('Your feedback has been submitted.');
-    } catch (e) {
-      const error = e as AxiosError<{ message: string }>;
+    } catch (error_) {
+      const error = error_ as AxiosError<{ message: string }>;
       const response = error.response;
       const errorMessage = response?.data?.message ?? 'An error occurred. Please try later.';
       message.error(errorMessage);
@@ -158,7 +155,7 @@ function GratitudePage() {
               {
                 validator: (_, value) => {
                   if (value.includes('@')) {
-                    return Promise.reject();
+                    return Promise.reject(new Error('Comments cannot contain @'));
                   }
                   return Promise.resolve();
                 },

@@ -231,8 +231,12 @@ const courseManagementMenuItems: CourseManagementMenuItemsData[] = [
 
 export function getCourseManagementMenuItems(session: Session, activeCourse: Course | null): MenuItemsRenderData[] {
   return activeCourse
-    ? courseManagementMenuItems
-        .filter(route => isAdmin(session) || (route.courseAccess(session, activeCourse.id) ?? true))
-        .map(({ name, key, icon, getUrl }) => ({ name, icon, key, href: getUrl(activeCourse) }))
+    ? courseManagementMenuItems.flatMap(route => {
+        if (!(isAdmin(session) || (route.courseAccess(session, activeCourse.id) ?? true))) {
+          return [];
+        }
+        const { name, key, icon, getUrl } = route;
+        return [{ name, icon, key, href: getUrl(activeCourse) }];
+      })
     : [];
 }

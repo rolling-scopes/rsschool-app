@@ -8,8 +8,8 @@ export class MentorRegistryDto {
     this.englishMentoring = mentorRegistry.englishMentoring;
     this.githubId = mentorRegistry.user.githubId;
     this.cityName = mentorRegistry.user.cityName;
-    this.preferedCourses = mentorRegistry.preferedCourses.map(id => Number(id));
-    this.preselectedCourses = mentorRegistry.preselectedCourses.map(id => Number(id));
+    this.preferedCourses = mentorRegistry.preferedCourses.map(Number);
+    this.preselectedCourses = mentorRegistry.preselectedCourses.map(Number);
     this.maxStudentsLimit = mentorRegistry.maxStudentsLimit;
     this.preferedStudentsLocation = mentorRegistry.preferedStudentsLocation;
     this.name = PersonDto.getName({ firstName: mentorRegistry.user.firstName, lastName: mentorRegistry.user.lastName });

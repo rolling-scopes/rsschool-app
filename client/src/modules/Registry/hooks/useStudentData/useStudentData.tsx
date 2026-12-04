@@ -1,6 +1,7 @@
+import { getLanguageCodes } from '@client/components/SelectLanguages';
 import { useAsync } from 'react-use';
 import { Course } from '@client/services/models';
-import { UserFull, UserService } from '@client/services/user';
+import { UserService } from '@client/services/user';
 import { Location, StudentStats } from '@common/models';
 import { useCallback, useEffect, useState } from 'react';
 import { CdnService } from '@client/services/cdn';
@@ -81,6 +82,7 @@ export function useStudentData(githubId: string, userId: number, courseAlias?: s
           .map(({ course }) => course)
           .sort(sortByStartDate);
 
+    setLocation(profile ? { countryName: profile.countryName ?? '', cityName: profile.cityName ?? '' } : null);
     form.setFieldsValue(getInitialValues(profile, activeCourses));
 
     return {
@@ -161,7 +163,7 @@ export function useStudentData(githubId: string, userId: number, courseAlias?: s
         }
       }
     },
-    [loading, dataLoading, userId, student?.registeredForCourses],
+    [loading, dataLoading, userId, student, modal, token.colorInfo, message],
   );
 
   function getCourseName() {
@@ -182,13 +184,7 @@ export function useStudentData(githubId: string, userId: number, courseAlias?: s
       message.success('You are already registered to the course. Redirecting to Home page in 5 seconds...');
       setTimeout(() => router.push('/'), 5000);
     }
-  }, [registered, router]);
-
-  useEffect(() => {
-    setLocation(
-      student?.profile ? { countryName: student.profile.countryName, cityName: student.profile.cityName } : null,
-    );
-  }, [student?.profile]);
+  }, [registered, router, message]);
 
   return {
     courses: student?.courses ?? [],
@@ -204,7 +200,15 @@ export function useStudentData(githubId: string, userId: number, courseAlias?: s
 }
 
 function getInitialValues(
-  { countryName, cityName, languages, firstName, lastName, primaryEmail, contactsEpamEmail }: Partial<UserFull> = {},
+  {
+    countryName,
+    cityName,
+    languages,
+    firstName,
+    lastName,
+    primaryEmail,
+    contactsEpamEmail,
+  }: Partial<Awaited<ReturnType<UserService['getMyProfile']>>> = {},
   courses: Course[] = [],
 ) {
   const location: Location | null = countryName && cityName ? { countryName, cityName } : null;
@@ -213,7 +217,7 @@ function getInitialValues(
     lastName,
     primaryEmail,
     contactsEpamEmail,
-    languagesMentoring: languages,
+    languagesMentoring: languages && getLanguageCodes(languages),
     courseId: courses[0]?.id,
     location,
   } as const;
@@ -300,8 +304,7 @@ async function getMissingDisciplines(
     const studentCertifiedDisciplineNames = [
       ...new Set(
         courses
-          .filter(course => certifiedStudentCourseIds.includes(course.id))
-          .map(course => course.discipline?.name)
+          .flatMap(course => (certifiedStudentCourseIds.includes(course.id) ? [course.discipline?.name] : []))
           .filter(Boolean),
       ),
     ];

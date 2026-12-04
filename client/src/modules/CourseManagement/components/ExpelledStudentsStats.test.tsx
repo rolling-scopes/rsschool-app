@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 /* eslint-disable testing-library/no-node-access */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
@@ -35,7 +36,7 @@ const rows: ExpelledStatsDto[] = [
     reasonForLeaving: ['lost_motivation', 'no_time'],
     otherComment: 'Some comment, with comma',
     submittedAt: '2024-01-15T10:00:00.000Z',
-  } as unknown as ExpelledStatsDto,
+  } as ExpelledStatsDto,
   {
     id: 'row-2',
     course: { logo: 'unknownLogo', alias: 'react-2024', name: 'React Course', fullName: '' },
@@ -43,20 +44,20 @@ const rows: ExpelledStatsDto[] = [
     reasonForLeaving: undefined,
     otherComment: 'Quote "here"',
     submittedAt: '2024-02-20T12:00:00.000Z',
-  } as unknown as ExpelledStatsDto,
+  } as ExpelledStatsDto,
 ];
 
 // A row with missing nested objects (no course/user) and null scalar fields exercises the
 // CSV value-extraction null-guards (the array dataIndex path that resolves to undefined and
 // the string dataIndex path that resolves to null).
-const sparseRow = {
+const sparseRow = fromPartial<ExpelledStatsDto>({
   id: 'row-3',
   course: { logo: 'jsRs', alias: 'sparse', name: '', fullName: '' },
   user: undefined,
   reasonForLeaving: undefined,
   otherComment: undefined,
-  submittedAt: null,
-} as unknown as ExpelledStatsDto;
+  submittedAt: undefined,
+});
 
 describe('<ExpelledStudentsStats />', () => {
   beforeEach(() => {

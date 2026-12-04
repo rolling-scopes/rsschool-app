@@ -5,7 +5,9 @@ vi.mock('@client/shared/components/Timer', () => ({
   Timer: ({ seconds, onElapsed }: { seconds: number; onElapsed: () => void }) => (
     <span>
       timer:{seconds}
-      <button onClick={onElapsed}>elapse</button>
+      <button type="button" onClick={onElapsed}>
+        elapse
+      </button>
     </span>
   ),
 }));

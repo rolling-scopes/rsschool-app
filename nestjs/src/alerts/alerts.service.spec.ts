@@ -7,13 +7,13 @@ import { AlertsService } from './alerts.service';
 import { CreateAlertDto } from './dto/create-alert.dto';
 import { UpdateAlertDto } from './dto/update-alert.dto';
 
-const mockAlert = {
+const mockAlert = Object.assign(new Alert(), {
   id: 1,
   text: 'Maintenance window tonight',
   type: AlertType.WARN,
   courseId: 5,
   enabled: true,
-} as Partial<Alert> as Alert;
+});
 
 describe('AlertsService', () => {
   let service: AlertsService;

@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 /* eslint-disable testing-library/no-node-access */
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { setupUser } from '@client/__tests__/setupUser';
@@ -29,13 +30,13 @@ vi.mock('@client/modules/Score/data/getExportCsvUrl', () => ({ getExportCsvUrl }
 vi.mock('@client/modules/Score/data/isExportEnabled', () => ({ isExportEnabled }));
 
 function makeProps() {
-  return {
+  return fromPartial<Parameters<typeof ScoreTableTabs>[0]>({
     tabProps: {
       course: { id: 42, name: 'Test Course' },
       session: { githubId: 'tester', isAdmin: true },
       onLoading: vi.fn(),
     },
-  } as unknown as Parameters<typeof ScoreTableTabs>[0];
+  });
 }
 
 // The settings button has only an icon (title="Settings") so it has no accessible text

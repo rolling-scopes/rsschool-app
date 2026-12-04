@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -7,7 +8,7 @@ import { WriteScoreService } from './write-score.service';
 
 // A persisted TaskResult as returned by the repository for the "update" path.
 // Only the fields touched by WriteScoreService are populated.
-const mockExistingResult = {
+const mockExistingResult = Object.assign(new TaskResult(), {
   id: 555,
   studentId: 10,
   courseTaskId: 20,
@@ -17,7 +18,7 @@ const mockExistingResult = {
   githubPrUrl: 'https://pr/old',
   historicalScores: [],
   lastCheckerId: 7,
-} as Partial<TaskResult> as TaskResult;
+});
 
 describe('WriteScoreService', () => {
   let service: WriteScoreService;
@@ -125,12 +126,13 @@ describe('WriteScoreService', () => {
 
     describe('when an existing result is unchanged (no-op path)', () => {
       it('returns { created: true } and persists nothing when url, comment and rounded score all match', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          githubRepoUrl: 'https://pr', // compared against incoming githubPrUrl
-          comment: 'same',
-          score: 50,
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            githubRepoUrl: 'https://pr',
+            comment: 'same',
+            score: 50,
+          }) as TaskResult,
+        );
 
         const result = await service.saveScoreWithStatus(10, 20, {
           score: 49.6, // rounds to 50, equals current.score
@@ -150,7 +152,9 @@ describe('WriteScoreService', () => {
       });
 
       it('updates score, appends a historical record, and updates lastCheckerId when authorId > 0', async () => {
-        taskResultRepository.findOne.mockResolvedValue({ ...mockExistingResult, historicalScores: [] } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), { historicalScores: [] }) as TaskResult,
+        );
 
         const result = await service.saveScoreWithStatus(10, 20, {
           authorId: 99,
@@ -171,12 +175,13 @@ describe('WriteScoreService', () => {
       });
 
       it('returns previousScore as a snapshot of the result before mutation', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          score: 50,
-          comment: 'old comment',
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            score: 50,
+            comment: 'old comment',
+          }) as TaskResult,
+        );
 
         const result = await service.saveScoreWithStatus(10, 20, { score: 80, comment: 'updated' });
 
@@ -186,12 +191,9 @@ describe('WriteScoreService', () => {
       });
 
       it('does not change lastCheckerId when score changes but authorId is 0', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          lastCheckerId: 7,
-          score: 50,
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), { historicalScores: [], lastCheckerId: 7, score: 50 }) as TaskResult,
+        );
 
         await service.saveScoreWithStatus(10, 20, { authorId: 0, score: 80, comment: 'updated' });
 
@@ -201,13 +203,14 @@ describe('WriteScoreService', () => {
       });
 
       it('updates githubPrUrl only when a truthy url is provided', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          githubPrUrl: 'https://pr/old',
-          score: 50,
-          comment: 'old comment',
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            githubPrUrl: 'https://pr/old',
+            score: 50,
+            comment: 'old comment',
+          }) as TaskResult,
+        );
 
         await service.saveScoreWithStatus(10, 20, {
           score: 80,
@@ -220,13 +223,14 @@ describe('WriteScoreService', () => {
       });
 
       it('keeps the existing githubPrUrl when no url is provided', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          githubPrUrl: 'https://pr/old',
-          score: 50,
-          comment: 'old comment',
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            githubPrUrl: 'https://pr/old',
+            score: 50,
+            comment: 'old comment',
+          }) as TaskResult,
+        );
 
         await service.saveScoreWithStatus(10, 20, { score: 80, comment: 'updated' });
 
@@ -235,14 +239,15 @@ describe('WriteScoreService', () => {
       });
 
       it('does not append a historical record or change score when only the url changes', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          score: 50,
-          comment: 'old comment',
-          githubRepoUrl: 'https://repo',
-          githubPrUrl: 'https://pr/old',
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            score: 50,
+            comment: 'old comment',
+            githubRepoUrl: 'https://repo',
+            githubPrUrl: 'https://pr/old',
+          }) as TaskResult,
+        );
 
         const result = await service.saveScoreWithStatus(10, 20, {
           score: 50, // unchanged
@@ -258,12 +263,13 @@ describe('WriteScoreService', () => {
       });
 
       it('keeps the existing comment when an empty comment is provided', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          comment: 'old comment',
-          score: 50,
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            comment: 'old comment',
+            score: 50,
+          }) as TaskResult,
+        );
 
         await service.saveScoreWithStatus(10, 20, { score: 80, comment: '' });
 
@@ -275,12 +281,13 @@ describe('WriteScoreService', () => {
       });
 
       it('rounds the incoming score before comparing and persisting', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          score: 50,
-          comment: 'old comment',
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            score: 50,
+            comment: 'old comment',
+          }) as TaskResult,
+        );
 
         await service.saveScoreWithStatus(10, 20, { score: 80.4, comment: 'updated' });
 
@@ -289,12 +296,13 @@ describe('WriteScoreService', () => {
       });
 
       it('trims comments longer than 8KiB before comparing/persisting', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          score: 50,
-          comment: 'old comment',
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            score: 50,
+            comment: 'old comment',
+          }) as TaskResult,
+        );
 
         const longComment = 'x'.repeat(8 * 1024 + 100);
         await service.saveScoreWithStatus(10, 20, { score: 80, comment: longComment });
@@ -304,16 +312,18 @@ describe('WriteScoreService', () => {
       });
 
       it('treats a null comment input as empty (retains existing comment) but still updates score', async () => {
-        taskResultRepository.findOne.mockResolvedValue({
-          ...mockExistingResult,
-          historicalScores: [],
-          comment: 'old comment',
-          score: 50,
-        } as TaskResult);
+        taskResultRepository.findOne.mockResolvedValue(
+          Object.assign(clone(mockExistingResult), {
+            historicalScores: [],
+            comment: 'old comment',
+            score: 50,
+          }) as TaskResult,
+        );
 
         await service.saveScoreWithStatus(10, 20, {
           score: 80,
-          comment: null as unknown as string,
+          // @ts-expect-error Older clients can send a null comment
+          comment: null,
         });
 
         const [, patch] = taskResultRepository.update.mock.calls[0] as [number, Partial<TaskResult>];
@@ -334,12 +344,13 @@ describe('WriteScoreService', () => {
     });
 
     it('returns the previousScore snapshot on the update path', async () => {
-      taskResultRepository.findOne.mockResolvedValue({
-        ...mockExistingResult,
-        historicalScores: [],
-        score: 50,
-        comment: 'old comment',
-      } as TaskResult);
+      taskResultRepository.findOne.mockResolvedValue(
+        Object.assign(clone(mockExistingResult), {
+          historicalScores: [],
+          score: 50,
+          comment: 'old comment',
+        }) as TaskResult,
+      );
       taskResultRepository.update.mockResolvedValue({} as never);
 
       const result = await service.saveScore(10, 20, { score: 80, comment: 'updated' });

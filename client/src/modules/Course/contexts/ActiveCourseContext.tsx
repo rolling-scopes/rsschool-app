@@ -58,12 +58,15 @@ export const ActiveCourseProvider = ({ children, publicRoutes }: Props) => {
     },
   });
 
-  const setCourse = useCallback((course: ProfileCourseDto | null) => {
-    if (course) {
-      setActiveCourse(course);
-      setStorageCourseId(course.id.toString());
-    }
-  }, []);
+  const setCourse = useCallback(
+    (course: ProfileCourseDto | null) => {
+      if (course) {
+        setActiveCourse(course);
+        setStorageCourseId(course.id.toString());
+      }
+    },
+    [setStorageCourseId],
+  );
 
   const value = useMemo(
     () => (data && activeCourse ? { course: activeCourse, courses: data?.[1] ?? [], setCourse, refresh } : undefined),

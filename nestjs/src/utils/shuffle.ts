@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomBytes } from 'node:crypto';
 
 class Generator {
   buff: Uint8Array;
@@ -18,7 +18,9 @@ class Generator {
 }
 
 export function isShuffledArrays<T>(a: T[], b: T[]): boolean {
-  if (a.length !== b.length) return false;
+  if (a.length !== b.length) {
+    return false;
+  }
 
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) {

@@ -4,7 +4,7 @@ import { StudentsWithMentorsCard } from './StudentsWithMentorsCard';
 import { Colors } from '../../data';
 
 vi.mock('next/dynamic', () => ({
-  default: (loader: () => Promise<unknown>) => {
+  default: <Module,>(loader: () => Promise<Module>) => {
     void loader();
     return ({ count, total, color }: { count: number; total: number; color: string }) => (
       <div data-testid="liquid-chart" data-count={count} data-total={total} data-color={color} />

@@ -10,11 +10,13 @@ import { ScoreTable, getTableWidth } from './index';
 // Generated CoursesTasksApi: returns the course tasks that become task columns.
 const { getCourseTasks } = vi.hoisted(() => ({ getCourseTasks: vi.fn() }));
 
+function MockCoursesTasksApi() {
+  return { getCourseTasks };
+}
+
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getCourseTasks };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 // CourseService: getCourseScore (initial + on table change) and getStudentCourseScore
@@ -24,10 +26,12 @@ const { getCourseScore, getStudentCourseScore } = vi.hoisted(() => ({
   getStudentCourseScore: vi.fn(),
 }));
 
+function MockCourseService() {
+  return { getCourseScore, getStudentCourseScore };
+}
+
 vi.mock('@client/services/course', () => ({
-  CourseService: function CourseService() {
-    return { getCourseScore, getStudentCourseScore };
-  },
+  CourseService: MockCourseService,
 }));
 
 // useScorePaging returns [getPagedData]; ScoreTable calls it on pagination/filter/sort
@@ -66,7 +70,7 @@ const courseTasks = [
   },
 ];
 
-const makeStudent = (over: Partial<Record<string, unknown>> = {}) => ({
+const makeStudent = <Overrides extends object>(over?: Overrides) => ({
   name: 'Alice',
   githubId: 'alice',
   id: 1,
@@ -98,7 +102,7 @@ const page = (content: ReturnType<typeof makeStudent>[]) => ({
 // MAIN (last) table to count things once.
 const mainTable = () => {
   const tables = screen.getAllByRole('table');
-  return tables[tables.length - 1]!;
+  return tables.at(-1)!;
 };
 
 function makeProps(over: Partial<Parameters<typeof ScoreTable>[0]> = {}) {
@@ -110,7 +114,7 @@ function makeProps(over: Partial<Parameters<typeof ScoreTable>[0]> = {}) {
     isVisibleSetting: false,
     setIsVisibleSettings: vi.fn(),
     ...over,
-  } as unknown as Parameters<typeof ScoreTable>[0];
+  } as Parameters<typeof ScoreTable>[0];
 }
 
 beforeEach(() => {

@@ -31,9 +31,9 @@ export const useScheduleSettings = (): ScheduleSettings => {
       setTagColors,
       columnsHidden,
       setColumnsHidden,
-      tagsHidden: tagsHidden,
-      setTagsHidden: setTagsHidden,
+      tagsHidden,
+      setTagsHidden,
     }),
-    [timezone, tagColors, columnsHidden, tagsHidden],
+    [timezone, tagColors, columnsHidden, tagsHidden, setTagsHidden, setTagColors, setColumnsHidden, setTimezone],
   );
 };

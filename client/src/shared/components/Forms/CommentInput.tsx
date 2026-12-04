@@ -1,6 +1,6 @@
 import { Input, Form } from 'antd';
 
-export function CommentInput(props: { [key: string]: unknown; notRequired?: boolean }) {
+export function CommentInput(props: React.ComponentProps<typeof Form.Item> & { notRequired?: boolean }) {
   const { notRequired, ...otherProps } = props;
   return (
     <Form.Item

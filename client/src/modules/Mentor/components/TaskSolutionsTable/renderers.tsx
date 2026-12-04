@@ -75,7 +75,9 @@ export const getColumns = (handleSubmitClick: (data: MentorDashboardDto) => void
 ];
 
 function renderName(value: string, { studentName, studentGithubId }: MentorDashboardDto) {
-  if (!studentName) return value;
+  if (!studentName) {
+    return value;
+  }
 
   return (
     <Link target="_blank" href={`/profile?githubId=${studentGithubId}`}>
@@ -85,7 +87,9 @@ function renderName(value: string, { studentName, studentGithubId }: MentorDashb
 }
 
 function renderTask(value: string, { taskDescriptionUrl }: MentorDashboardDto) {
-  if (!taskDescriptionUrl) return value;
+  if (!taskDescriptionUrl) {
+    return value;
+  }
 
   return (
     <Link target="_blank" href={taskDescriptionUrl}>
@@ -95,7 +99,9 @@ function renderTask(value: string, { taskDescriptionUrl }: MentorDashboardDto) {
 }
 
 function renderSolutionUrl(value: string, { solutionUrl }: MentorDashboardDto) {
-  if (!solutionUrl) return value;
+  if (!solutionUrl) {
+    return value;
+  }
 
   return (
     <Link target="_blank" href={solutionUrl}>
@@ -105,7 +111,9 @@ function renderSolutionUrl(value: string, { solutionUrl }: MentorDashboardDto) {
 }
 
 function renderScore(_v: string, { maxScore, resultScore }: MentorDashboardDto) {
-  if (!maxScore) return null;
+  if (!maxScore) {
+    return null;
+  }
 
   return (
     <Text>

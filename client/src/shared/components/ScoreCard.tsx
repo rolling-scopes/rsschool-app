@@ -10,9 +10,15 @@ type Props = {
 
 export const ScoreCard: React.FC<Props> = ({ value, selected, onSelect }) => {
   const getSelectedClass = () => {
-    if (!selected) return '';
-    if (value <= 4) return styles.selectedRed;
-    if (value <= 7) return styles.selectedYellow;
+    if (!selected) {
+      return '';
+    }
+    if (value <= 4) {
+      return styles.selectedRed;
+    }
+    if (value <= 7) {
+      return styles.selectedYellow;
+    }
     return styles.selectedGreen;
   };
   const { token } = theme.useToken();

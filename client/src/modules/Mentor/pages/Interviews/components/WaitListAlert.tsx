@@ -16,7 +16,9 @@ export function WaitListAlert({
   const { token } = theme.useToken();
   const [isDismissed, setDismissed] = useAlert(`waitlist-alert-${interviewId}`);
 
-  if (isDismissed) return null;
+  if (isDismissed) {
+    return null;
+  }
 
   return (
     <div className={styles.waitListAlert}>
@@ -34,7 +36,7 @@ export function WaitListAlert({
                 style={{ fontWeight: 'bold', color: token.blue7, letterSpacing: '0.1ch' }}
                 href={getInterviewWaitList(courseAlias, interviewId)}
               >
-                students' waitlist.
+                students&apos; waitlist.
               </Link>
             </Typography.Text>
             <div className={styles.iconGroup} />

@@ -1,3 +1,4 @@
+import clone from 'lodash/clone';
 import { Controller, Post, Body, UseGuards, ParseIntPipe, Param, Get, Delete, Put, Req, Query } from '@nestjs/common';
 import { TeamDistributionService } from './team-distribution.service';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -5,7 +6,6 @@ import { CourseGuard, CourseRole, CurrentRequest, DefaultGuard, RequiredRoles, R
 import {
   TeamDistributionDetailedDto,
   TeamDistributionDto,
-  TeamDistributionStudentDto,
   UpdateTeamDistributionDto,
   CreateTeamDistributionDto,
   StudentsWithoutTeamDto,
@@ -34,7 +34,7 @@ export class TeamDistributionController {
   @ApiOperation({ operationId: 'createTeamDistribution' })
   @RequiredRoles([CourseRole.Manager, Role.Admin], true)
   public async create(@Param('courseId', ParseIntPipe) courseId: number, @Body() dto: CreateTeamDistributionDto) {
-    const data = await this.teamDistributionService.create({ courseId, ...dto });
+    const data = await this.teamDistributionService.create(Object.assign(clone(dto), { courseId }));
     return new TeamDistributionDto(data);
   }
 
@@ -84,11 +84,7 @@ export class TeamDistributionController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateTeamDistributionDto,
   ) {
-    await this.teamDistributionService.update(id, {
-      courseId,
-      id: id,
-      ...dto,
-    });
+    await this.teamDistributionService.update(id, Object.assign(clone(dto), { courseId, id }));
   }
 
   @Post('/:id/registry')
@@ -179,7 +175,7 @@ export class TeamDistributionController {
 
   @Get('/:id/students')
   @UseGuards(RoleGuard, RegisteredStudentOrPowerUserGuard)
-  @ApiOkResponse({ type: [TeamDistributionStudentDto] })
+  @ApiOkResponse({ type: StudentsWithoutTeamDto })
   @ApiOperation({ operationId: 'getStudentsWithoutTeam' })
   @RequiredRoles([CourseRole.Student, CourseRole.Manager, CourseRole.Dementor, Role.Admin], true)
   public async getStudentsWithoutTeam(

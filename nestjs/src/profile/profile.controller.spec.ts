@@ -15,13 +15,13 @@ const mockAdminUser = {
   id: 1,
   githubId: 'admin',
   isAdmin: true,
-} as Partial<CurrentRequest['user']> as CurrentRequest['user'];
+} as CurrentRequest['user'];
 
 const mockUser = {
   id: 2,
   githubId: 'john-doe',
   isAdmin: false,
-} as Partial<CurrentRequest['user']> as CurrentRequest['user'];
+} as CurrentRequest['user'];
 
 const mockCourse = {
   id: 5,

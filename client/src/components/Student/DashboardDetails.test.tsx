@@ -6,7 +6,7 @@ import type { StudentDetails } from '@client/services/course';
 // MentorSearch is a remote-search Select; stub with a value emitter.
 vi.mock('@client/shared/components/MentorSearch', () => ({
   MentorSearch: ({ onChange }: { onChange: (v: string) => void }) => (
-    <button data-testid="pick-mentor" onClick={() => onChange('new-mentor')}>
+    <button type="button" data-testid="pick-mentor" onClick={() => onChange('new-mentor')}>
       pick mentor
     </button>
   ),
@@ -17,8 +17,12 @@ vi.mock('@client/shared/components/CommentModal', () => ({
   CommentModal: ({ open, onOk, onCancel }: { open: boolean; onOk: (t: string) => void; onCancel: () => void }) =>
     open ? (
       <div data-testid="comment-modal">
-        <button onClick={() => onOk('expel reason')}>submit-comment</button>
-        <button onClick={onCancel}>cancel-comment</button>
+        <button type="button" onClick={() => onOk('expel reason')}>
+          submit-comment
+        </button>
+        <button type="button" onClick={onCancel}>
+          cancel-comment
+        </button>
       </div>
     ) : null,
 }));
@@ -36,8 +40,12 @@ vi.mock('@client/modules/CourseManagement/components', () => ({
   }) =>
     open ? (
       <div data-testid="issue-modal">
-        <button onClick={() => onSubmit('tpl-1')}>submit-cert</button>
-        <button onClick={onCancel}>cancel-cert</button>
+        <button type="button" onClick={() => onSubmit('tpl-1')}>
+          submit-cert
+        </button>
+        <button type="button" onClick={onCancel}>
+          cancel-cert
+        </button>
       </div>
     ) : null,
 }));

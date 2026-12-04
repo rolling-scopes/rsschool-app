@@ -56,7 +56,7 @@ function getColumns(handleEditItem: (record: EventDto) => void, handleDeleteItem
       title: 'Actions',
       dataIndex: 'actions',
       width: 100,
-      render: (_: any, record: EventDto) => (
+      render: (_: unknown, record: EventDto) => (
         <>
           <span>
             <Typography.Link onClick={() => handleEditItem(record)}>Edit</Typography.Link>{' '}

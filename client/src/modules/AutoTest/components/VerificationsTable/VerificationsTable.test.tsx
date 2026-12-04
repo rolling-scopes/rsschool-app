@@ -1,9 +1,10 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { act, render, screen } from '@testing-library/react';
 import { VerificationsTable, VerificationsTableProps } from '..';
 import { Verification } from '@client/services/course';
 
 function resizeWindow(width: number) {
-  (window as unknown as { innerWidth: number }).innerWidth = width;
+  (window as { innerWidth: number }).innerWidth = width;
   act(() => {
     window.dispatchEvent(new Event('resize'));
   });
@@ -40,7 +41,7 @@ describe('VerificationsTable', () => {
           id: '1',
           name: 'Metadata name',
         },
-      ] as any,
+      ],
       courseTask: {
         type: 'codewars',
       },
@@ -59,7 +60,7 @@ describe('VerificationsTable', () => {
       metadata: [
         { id: '1', url: 'https://codewars.com/a', name: 'Kata A', completed: true },
         { id: '2', url: 'https://codewars.com/b', name: 'Kata B', completed: false },
-      ] as any,
+      ],
       courseTask: { type: 'codewars' },
     } as Verification;
     render(<VerificationsTable {...PROPS_MOCK} verifications={[verification]} />);
@@ -88,7 +89,7 @@ describe('VerificationsTable', () => {
       id: 1,
       score: 20,
       createdDate: '2022-12-10T00:00:00.000Z',
-      details: 'first line\\nsecond line',
+      details: String.raw`first line\nsecond line`,
     } as Verification;
     render(<VerificationsTable {...PROPS_MOCK} verifications={[verification]} />);
 
@@ -97,12 +98,12 @@ describe('VerificationsTable', () => {
   });
 
   it('should default a missing score to 0 in the score column', () => {
-    const verification = {
+    const verification = fromPartial<Verification>({
       id: 1,
-      score: undefined as unknown as number,
+      score: undefined,
       createdDate: '2022-12-10T00:00:00.000Z',
       details: 'no score',
-    } as Verification;
+    });
     render(<VerificationsTable {...PROPS_MOCK} verifications={[verification]} />);
 
     expect(screen.getByText('0 / 100')).toBeInTheDocument();

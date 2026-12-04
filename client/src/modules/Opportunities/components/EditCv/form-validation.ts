@@ -22,7 +22,7 @@ export const contactsValidationRules = {
         if the phonePattern is taken from the upper scope */
         const phonePattern = /^\+[1-9]{1}[0-9]{3,14}$/gi;
         if (!value || phonePattern.test(value)) {
-          return Promise.resolve();
+          return;
         }
         throw new Error(validationMessages.invalid('phone number'));
       },
@@ -80,7 +80,7 @@ export const contactsValidationRules = {
     () => ({
       async validator(_, value) {
         if (!value || githubUsernamePattern.test(value)) {
-          return Promise.resolve();
+          return;
         }
         throw new Error(validationMessages.invalid('github username'));
       },

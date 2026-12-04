@@ -71,8 +71,12 @@ describe('AdminSider', () => {
 
   beforeEach(() => {
     vi.mocked(useLocalStorage).mockImplementation(key => {
-      if (key === 'isSiderCollapsed') return [false, vi.fn()];
-      if (key === 'openedSidebarItems') return [[], vi.fn()];
+      if (key === 'isSiderCollapsed') {
+        return [false, vi.fn()];
+      }
+      if (key === 'openedSidebarItems') {
+        return [[], vi.fn()];
+      }
       return [undefined, vi.fn()];
     });
 
@@ -118,7 +122,9 @@ describe('AdminSider', () => {
     const setIsSiderCollapsed = vi.fn();
 
     vi.mocked(useLocalStorage).mockImplementation(key => {
-      if (key === 'isSiderCollapsed') return [false, setIsSiderCollapsed];
+      if (key === 'isSiderCollapsed') {
+        return [false, setIsSiderCollapsed];
+      }
       return [undefined, vi.fn()];
     });
 
@@ -127,7 +133,9 @@ describe('AdminSider', () => {
     expect(setIsSiderCollapsed).toHaveBeenCalledWith(true);
 
     vi.mocked(useLocalStorage).mockImplementation(key => {
-      if (key === 'isSiderCollapsed') return [true, vi.fn()];
+      if (key === 'isSiderCollapsed') {
+        return [true, vi.fn()];
+      }
       return [[], vi.fn()];
     });
     rerender(

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, ReactNode } from 'react';
+import { useState, useMemo, ReactNode } from 'react';
 import { useRequest } from 'ahooks';
 import { Button, Spin } from 'antd';
 import { NotificationsService } from '@client/modules/Notifications/services/notifications';
@@ -18,21 +18,18 @@ export function AdminNotificationsPage() {
   });
   const notifications = notificationsRequest.data ?? [];
 
-  const edit = useCallback(
-    (notification: NotificationDto) => {
-      setModal(
-        <NotificationSettingsModal
-          notifications={notifications}
-          notification={notification}
-          onCancel={() => setModal(undefined)}
-          onOk={saveNotification}
-        />,
-      );
-    },
-    [saveNotification, notifications],
-  );
+  const edit = (notification: NotificationDto) => {
+    setModal(
+      <NotificationSettingsModal
+        notifications={notifications}
+        notification={notification}
+        onCancel={() => setModal(undefined)}
+        onOk={saveNotification}
+      />,
+    );
+  };
 
-  const create = useCallback(() => {
+  const create = () => {
     setModal(
       <NotificationSettingsModal
         onCancel={() => setModal(undefined)}
@@ -40,7 +37,7 @@ export function AdminNotificationsPage() {
         notifications={notifications}
       />,
     );
-  }, [notifications]);
+  };
 
   return (
     <Spin spinning={notificationsRequest.loading}>

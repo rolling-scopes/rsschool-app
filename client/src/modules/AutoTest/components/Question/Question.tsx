@@ -23,6 +23,7 @@ function Question({ question: selfEducationQuestion }: QuestionProps): JSX.Eleme
             <Col span={24}>
               {questionImage && (
                 <img
+                  alt={'Question illustration'}
                   src={questionImage}
                   style={{
                     width: '100%',
@@ -45,6 +46,7 @@ function Question({ question: selfEducationQuestion }: QuestionProps): JSX.Eleme
                   <>
                     ({answerIndex + 1}){' '}
                     <img
+                      alt={`Answer ${answerIndex + 1}`}
                       src={answer}
                       style={{
                         width: '100%',

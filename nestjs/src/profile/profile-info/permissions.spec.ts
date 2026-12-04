@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { CourseRole, IUserSession } from '@entities/session';
 // Mirrored from server/src/routes/profile/__test__/permissions.test.ts to prove business-logic equivalence
 import { getPermissions, defineRole, getProfilePermissionsSettings, getFullName } from './permissions';
@@ -422,9 +423,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: [{ courseId: 1 }],
           studentCourses: null,
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Manager] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursemanager');
@@ -435,9 +436,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: [{ courseId: 1 }],
           studentCourses: null,
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Supervisor] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursesupervisor');
@@ -448,9 +449,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: null,
           studentCourses: [{ courseId: 1 }],
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Manager] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursemanager');
@@ -462,9 +463,9 @@ describe('defineRole', () => {
           relationsRoles: null,
           registryCourses: null,
           studentCourses: [{ courseId: 1 }],
-          session: {
+          session: fromPartial<IUserSession>({
             courses: { 1: { roles: [CourseRole.Supervisor] } },
-          } as unknown as IUserSession,
+          }),
           userGithubId: 'denis',
         }),
       ).toBe('coursemanager');

@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@intlify/unplugin-vue-i18n": "11.2.9",
+    "@nkzw/oxlint-config": "4.1.1",
     "@types/file-saver": "2.0.7",
     "@types/node": "24.19.4",
     "@vitejs/plugin-vue": "6.1.1",

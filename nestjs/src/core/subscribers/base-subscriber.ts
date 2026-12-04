@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EntitySubscriberInterface, InsertEvent, RemoveEvent, UpdateEvent } from 'typeorm';
 import { History } from '@entities/history';
 
@@ -19,7 +20,7 @@ export class BaseSubscriber implements EntitySubscriberInterface {
 
   async beforeUpdate?(event: UpdateEvent<{ id: number }>): Promise<void> {
     if (!event.entity || !event.entity.id) {
-      console.warn('subscriber missing entity id');
+      Logger.warn('subscriber missing entity id');
       return;
     }
 
@@ -42,12 +43,14 @@ export class BaseSubscriber implements EntitySubscriberInterface {
     );
   }
 
-  async beforeRemove?(event: RemoveEvent<{ id: number }>): Promise<void> {
-    if (!event.entity) return;
+  async beforeRemove?(event: RemoveEvent<{ id?: number }>): Promise<void> {
+    if (!event.entity) {
+      return;
+    }
 
     const entityId = event.entity.id ?? event.entityId;
     if (!entityId) {
-      console.warn('subscriber missing entity id');
+      Logger.warn('subscriber missing entity id');
       return;
     }
 

@@ -8,7 +8,7 @@ import { useMentorStudents } from '@client/modules/Mentor/hooks/useMentorStudent
 import Link from 'next/link';
 import { useContext } from 'react';
 import { useRouter } from 'next/router';
-import * as routes from '@client/services/routes';
+import { getStudentFeedbackRoute, getExpelRoute } from '@client/services/routes';
 
 export function Students() {
   const session = useContext(SessionContext);
@@ -42,7 +42,7 @@ export function Students() {
               actions={[
                 <Button
                   key="feedback"
-                  onClick={() => router.push(routes.getStudentFeedbackRoute(alias, student.id))}
+                  onClick={() => router.push(getStudentFeedbackRoute(alias, student.id))}
                   type="link"
                   icon={completed ? <MessageTwoTone twoToneColor="red" /> : <MessageOutlined />}
                 >
@@ -51,7 +51,7 @@ export function Students() {
                 student.active ? (
                   <Button
                     key="expel"
-                    onClick={() => router.push(routes.getExpelRoute(alias))}
+                    onClick={() => router.push(getExpelRoute(alias))}
                     type="link"
                     icon={<InteractionTwoTone twoToneColor="orange" />}
                   >

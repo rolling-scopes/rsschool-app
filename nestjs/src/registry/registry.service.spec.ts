@@ -1,3 +1,5 @@
+import { fromPartial } from '@total-typescript/shoehorn';
+import { InstanceChecker } from 'typeorm/util/InstanceChecker';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -17,7 +19,7 @@ import { NotificationsService } from 'src/notifications/notifications.service';
 // Fluent QueryBuilder mock: records calls per method, supports Brackets callbacks and paginate's take/skip/getManyAndCount.
 function createFakeQueryBuilder(items: unknown[] = [], total = 0) {
   const calls: Record<string, unknown[][]> = {};
-  const qb: any = {};
+  const qb: Record<string, ReturnType<typeof vi.fn>> = {};
   for (const method of [
     'innerJoin',
     'addSelect',
@@ -47,6 +49,12 @@ const studentRepository = { createQueryBuilder: vi.fn() };
 const mockGetByGithubId = vi.fn();
 const mockGetByIds = vi.fn();
 const mockSendMessage = vi.fn();
+
+function setupQuery(items: unknown[] = [], total = 0) {
+  const { qb, calls } = createFakeQueryBuilder(items, total);
+  mentorsRegistryRepository.createQueryBuilder.mockReturnValue(qb);
+  return { qb, calls };
+}
 
 describe('RegistryService (uncovered methods)', () => {
   let service: RegistryService;
@@ -219,12 +227,6 @@ describe('RegistryService (uncovered methods)', () => {
       limit: 10,
       status: MentorRegistryTabsMode.All,
     };
-
-    function setupQuery(items: unknown[] = [], total = 0) {
-      const { qb, calls } = createFakeQueryBuilder(items, total);
-      mentorsRegistryRepository.createQueryBuilder.mockReturnValue(qb);
-      return { qb, calls };
-    }
 
     it('applies only the canceled filter when no optional filters are provided', async () => {
       const { calls } = setupQuery([{ id: 1 }], 1);
@@ -440,15 +442,13 @@ describe('RegistryService (uncovered methods)', () => {
 async function runFilterAndExtractBrackets(
   service: RegistryService,
   args: Parameters<RegistryService['filterMentorRegistries']>[0],
-  qb: any,
+  qb: ReturnType<typeof createFakeQueryBuilder>['qb'],
   calls: Record<string, unknown[][]>,
 ) {
   await service.filterMentorRegistries(args);
-  const bracketsArgs = (calls.andWhere ?? [])
-    .map(([arg]) => arg)
-    .filter((arg: any) => arg && typeof arg.whereFactory === 'function');
-  for (const brackets of bracketsArgs as any[]) {
-    brackets.whereFactory(qb);
+  const bracketsArgs = (calls.andWhere ?? []).flatMap(([arg]) => (InstanceChecker.isBrackets(arg) ? [arg] : []));
+  for (const brackets of bracketsArgs) {
+    brackets.whereFactory(fromPartial<import('typeorm').WhereExpressionBuilder>(qb));
   }
   return bracketsArgs[0];
 }

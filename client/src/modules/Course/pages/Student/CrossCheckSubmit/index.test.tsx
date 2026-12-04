@@ -35,23 +35,27 @@ const {
   getMyCrossCheckFeedbacks: vi.fn().mockResolvedValue({ data: { reviews: [] } }),
 }));
 
+function MockCourseService() {
+  return {
+    getCourseCrossCheckTasks: vi.fn(),
+    postTaskSolution,
+    deleteTaskSolution,
+    getCrossCheckTaskSolution,
+    getCrossCheckTaskDetails,
+  };
+}
+
 vi.mock('@client/services/course', () => ({
-  CourseService: function CourseService() {
-    return {
-      getCourseCrossCheckTasks: vi.fn(),
-      postTaskSolution,
-      deleteTaskSolution,
-      getCrossCheckTaskSolution,
-      getCrossCheckTaskDetails,
-    };
-  },
+  CourseService: MockCourseService,
 }));
+
+function MockCoursesTasksApi() {
+  return { getMyCrossCheckFeedbacks };
+}
 
 vi.mock('@client/api', async () => ({
   ...(await vi.importActual('@client/api')),
-  CoursesTasksApi: function CoursesTasksApi() {
-    return { getMyCrossCheckFeedbacks };
-  },
+  CoursesTasksApi: MockCoursesTasksApi,
 }));
 
 vi.mock('@client/modules/CrossCheck/hooks', () => ({
@@ -70,7 +74,7 @@ vi.mock('@client/shared/components/PageLayout', () => ({
 }));
 
 vi.mock('@client/shared/components/Forms', () => ({
-  CourseTaskSelect: ({ data, onChange }: { data: any[]; onChange: (v: number) => void }) => (
+  CourseTaskSelect: ({ data, onChange }: { data: { id: number; name: string }[]; onChange: (v: number) => void }) => (
     <select aria-label="task" onChange={e => onChange(Number(e.target.value))}>
       <option value="">--</option>
       {data.map(t => (
@@ -88,7 +92,14 @@ vi.mock('@client/modules/Course/components/NoSubmissionAvailable', () => ({
 }));
 
 vi.mock('@client/modules/CrossCheck/components/CriteriaForm', () => ({
-  CriteriaForm: ({ onChange }: { onChange: (review: any[], comments: any[]) => void }) => (
+  CriteriaForm: ({
+    onChange,
+  }: {
+    onChange: (
+      review: import('@client/services/course').CrossCheckReview[],
+      comments: import('@client/services/course').CrossCheckComment[],
+    ) => void;
+  }) => (
     <button
       type="button"
       data-testid="criteria-form"
@@ -131,19 +142,25 @@ const startedTask = {
   crossCheckStatus: 'distributed',
 };
 
-function setTasks(tasks: any[], loading = false) {
+function setTasks(
+  tasks: (typeof startedTask & {
+    submitText?: string;
+    validations?: { githubIdInUrl?: boolean; githubPrInUrl?: boolean };
+  })[],
+  loading = false,
+) {
   useRequest.mockReturnValue({ data: tasks, loading });
 }
 
 // Drive task selection through the router query (component reads router.query.taskId
 // and calls handleTaskChange in a useEffect).
 function setQueryTaskId(taskId?: number) {
-  vi.mocked(useRouter).mockReturnValue({
+  vi.mocked(useRouter, { partial: true }).mockReturnValue({
     query: taskId ? { taskId: String(taskId) } : {},
     route: '/course/student/cross-check-submit',
     replace: vi.fn(),
     push: vi.fn(),
-  } as any);
+  });
 }
 
 describe('<CrossCheckSubmit />', () => {
@@ -242,12 +259,12 @@ describe('<CrossCheckSubmit />', () => {
 
   it('replaces the task query when a task is chosen from the selector', async () => {
     const replace = vi.fn();
-    vi.mocked(useRouter).mockReturnValue({
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({
       query: {},
       route: '/course/student/cross-check-submit',
       replace,
       push: vi.fn(),
-    } as any);
+    });
     render(<CrossCheckSubmit />);
 
     expect(screen.getByRole('heading', { name: /cross-check submit/i })).toBeInTheDocument();

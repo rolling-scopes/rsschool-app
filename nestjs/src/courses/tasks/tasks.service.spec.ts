@@ -1,3 +1,4 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import type { Mocked } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Course } from '@entities/course';
@@ -11,8 +12,7 @@ type StudentLike = { id: number; userId: number; isExpelled: boolean };
 const makeStudent = (id: number, userId: number, isExpelled = false): StudentLike => ({ id, userId, isExpelled });
 
 // Minimal course shape: students plus the rest of the course info that gets spread into the result.
-const makeCourse = (id: number, students: StudentLike[]) =>
-  ({ id, name: `course-${id}`, students }) as unknown as Course;
+const makeCourse = (id: number, students: StudentLike[]) => ({ id, name: `course-${id}`, students }) as Course;
 
 // Minimal course-task shape as returned by getTasksPendingDeadline (task + taskSolutions relations).
 const makeCourseTask = (taskId: number, solutionStudentIds?: number[] | null) => ({
@@ -34,11 +34,11 @@ describe('TasksService', () => {
   >;
 
   beforeEach(async () => {
-    const mockCoursesService = { getActiveCourses: vi.fn() } as Partial<CoursesService> as CoursesService;
-    const mockCourseTasksService = {
+    const mockCoursesService = fromPartial<CoursesService>({ getActiveCourses: vi.fn() });
+    const mockCourseTasksService = fromPartial<CourseTasksService>({
       getTasksPendingDeadline: vi.fn(),
       getCrossCheckTasksPendingDeadline: vi.fn(),
-    } as Partial<CourseTasksService> as CourseTasksService;
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

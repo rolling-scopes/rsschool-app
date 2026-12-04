@@ -6,7 +6,7 @@ import { CreateTaskDto, TaskDto, UpdateTaskDto } from './dto';
 
 const mockId = 1;
 
-const mockTask = {
+const mockTask = Object.assign(new Task(), {
   id: mockId,
   name: 'Task 1',
   type: 'jstask',
@@ -22,7 +22,7 @@ const mockTask = {
   attributes: {},
   createdDate: '1684609801766',
   updatedDate: '1684609810052',
-} as Partial<Task> as Task;
+});
 
 const mockCreate = vi.fn(() => Promise.resolve(mockTask));
 const mockGetAll = vi.fn(() => Promise.resolve([mockTask, mockTask]));

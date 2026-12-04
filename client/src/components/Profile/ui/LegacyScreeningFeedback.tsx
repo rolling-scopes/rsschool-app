@@ -19,7 +19,7 @@ export function LegacyScreeningFeedback({ feedback }: { feedback: LegacyFeedback
   const { comment, skills, programmingTask, english } = feedback;
 
   const skillSet = [
-    ...(Object.keys(skills) as any[]).map((key: keyof typeof skills) => ({
+    ...(Object.keys(skills) as (keyof typeof skills)[]).map((key: keyof typeof skills) => ({
       rating: skills[key],
       name: SKILL_NAME[key],
       key,

@@ -1,8 +1,8 @@
-import { randomBytes } from 'crypto';
+import { randomBytes } from 'node:crypto';
 import { isShuffledArrays, shuffleRec } from './shuffle';
 
-vi.mock('crypto', async importOriginal => {
-  const actual = await importOriginal<typeof import('crypto')>();
+vi.mock('node:crypto', async importOriginal => {
+  const actual = await importOriginal<typeof import('node:crypto')>();
   return { ...actual, randomBytes: vi.fn(actual.randomBytes) };
 });
 
@@ -38,7 +38,7 @@ describe('shuffle utils', () => {
         const result = shuffleRec(input);
 
         expect(result).toHaveLength(input.length);
-        expect([...result].sort()).toEqual([...input].sort());
+        expect(result).toEqual(expect.arrayContaining(input));
         expect(isShuffledArrays(input, result)).toBe(true);
       },
     );
@@ -57,7 +57,7 @@ describe('shuffle utils', () => {
       const input = [1, 2];
       const result = shuffleRec(input, 0);
       expect(result).toHaveLength(input.length);
-      expect([...result].sort()).toEqual([...input].sort());
+      expect([...result].sort((a, b) => a - b)).toEqual([...input].sort((a, b) => a - b));
       expect(result).toEqual(input);
       expect(randomBytes).toHaveBeenCalledTimes(1);
     });

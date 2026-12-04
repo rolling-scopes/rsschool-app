@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Button, Card, Flex, Space, Typography } from 'antd';
 import CommonCard from './CommonCard';
 import MentorStatsModal from './MentorStatsModal';
-import { MentorStats, Student } from '@common/models/profile';
+import { MentorStats } from '@common/models/profile';
 import { FileTextOutlined, TeamOutlined } from '@ant-design/icons';
 import { MentorEndorsement } from '@client/modules/Profile/components/MentorEndorsement';
 import { ExpandButtonWidget, ScoreWidget } from '@client/components/Profile/ui';
@@ -31,10 +31,7 @@ export function MentorStatsCard(props: Props) {
   };
 
   const stats = props.data;
-  const count = useMemo(
-    () => props.data.reduce<Student[]>((acc, cur) => acc.concat(cur.students ?? []), []).length,
-    [],
-  );
+  const count = useMemo(() => props.data.flatMap(cur => cur.students ?? []).length, [props.data]);
 
   return (
     <>

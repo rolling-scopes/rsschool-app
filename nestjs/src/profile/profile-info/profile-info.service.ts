@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, In } from 'typeorm';
 import uniqBy from 'lodash/uniqBy';
-import omit from 'lodash/omit';
+
 import { User } from '@entities/user';
 import { Student } from '@entities/student';
 import { Mentor } from '@entities/mentor';
@@ -640,7 +640,7 @@ export class ProfileInfoService {
         }));
         const orderedTasks = tasksWithDates
           .sort((a: { endDate: number }, b: { endDate: number }) => a.endDate - b.endDate)
-          .map((task: object) => omit(task, 'endDate'));
+          .map(({ endDate: _endDate, ...task }: { endDate: number }) => task);
         return {
           courseId,
           courseName,

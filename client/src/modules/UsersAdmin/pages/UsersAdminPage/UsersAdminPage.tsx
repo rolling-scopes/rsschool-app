@@ -51,11 +51,8 @@ export function UsersAdminPage() {
                             <UserField label="Contacts EPAM Email" value={user.contactsEpamEmail} />
                             <UserField label="Contacts Telegram" value={user.contactsTelegram} />
                             <UserField label="Contacts Discord" value={user.contactsDiscord} />
-                            <UserField label="Mentor" value={user.mentors?.map(({ courseName }: any) => courseName)} />
-                            <UserField
-                              label="Student"
-                              value={user.students?.map(({ courseName }: any) => courseName)}
-                            />
+                            <UserField label="Mentor" value={user.mentors?.map(({ courseName }) => courseName)} />
+                            <UserField label="Student" value={user.students?.map(({ courseName }) => courseName)} />
                           </>
                         }
                       />
@@ -73,7 +70,9 @@ export function UsersAdminPage() {
 
 function UserField({ label, value }: { label?: string; value: string | string[] | null | undefined }) {
   const valueStr = Array.isArray(value) ? value.join(', ') : value;
-  if (!valueStr) return null;
+  if (!valueStr) {
+    return null;
+  }
   return (
     <div>
       {label ? <span>{label}: </span> : null}

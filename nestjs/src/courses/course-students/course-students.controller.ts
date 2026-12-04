@@ -106,7 +106,7 @@ export class CourseStudentsController {
 
   @Put(':githubId')
   @ApiOperation({ operationId: 'updateStudent' })
-  @ApiOkResponse()
+  @ApiOkResponse({ schema: { type: 'object', nullable: true } })
   @ApiForbiddenResponse()
   @ApiBadRequestResponse()
   @UseGuards(RoleGuard)

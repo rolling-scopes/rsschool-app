@@ -53,7 +53,7 @@ const { sessionValue, courseValue } = vi.hoisted(() => ({
   sessionValue: {
     isAdmin: false,
     githubId: 'tester',
-    courses: { 42: { roles: [], studentId: 7 } } as Record<number, { roles: string[]; studentId?: number }>,
+    courses: { 42: { roles: [], studentId: 7 } },
   },
   courseValue: { course: { id: 42, alias: 'rs2024', name: 'RS Course' } },
 }));

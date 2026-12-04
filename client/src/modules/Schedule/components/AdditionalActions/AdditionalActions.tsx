@@ -41,7 +41,7 @@ const AdditionalActions = ({
       link.href = iCalLink;
       link.target = '_blank';
       link.setAttribute('download', `schedule-${courseAlias}.ics`);
-      document.body.appendChild(link);
+      document.body.append(link);
       link.click();
       link.remove();
     }

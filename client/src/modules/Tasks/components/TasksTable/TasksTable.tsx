@@ -68,7 +68,7 @@ function getColumns(
       dataIndex: 'descriptionUrl',
       render: (value: string) =>
         value ? (
-          <a title={value} href={value} target="_blank">
+          <a title={value} href={value} target="_blank" rel="noreferrer">
             Link
           </a>
         ) : null,

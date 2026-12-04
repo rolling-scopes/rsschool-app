@@ -31,12 +31,19 @@ const mentorRepository = { save: vi.fn(), findOne: vi.fn() };
 const setupRepos = ({
   user = { ...mockUser },
   course = { ...mockCourse },
-  existingRegistry = null as unknown,
+  existingRegistry = null,
+}: {
+  user?: typeof mockUser | null;
+  course?: typeof mockCourse | null;
+  existingRegistry?: Partial<Registry> | null;
 } = {}) => {
   userRepository.findOne.mockResolvedValue(user);
   courseRepository.findOneBy.mockResolvedValue(course);
   registryRepository.findOne.mockResolvedValue(existingRegistry);
-  registryRepository.save.mockImplementation(async (payload: object) => ({ id: 99, ...payload }));
+  registryRepository.save.mockImplementation(async (payload: Partial<import('@entities/registry').Registry>) => ({
+    id: 99,
+    ...payload,
+  }));
   studentRepository.save.mockResolvedValue({});
   mentorRepository.save.mockResolvedValue({});
 };
@@ -83,7 +90,7 @@ describe('RegistryService.createRegistration', () => {
   });
 
   it('returns existing registry without creating a new one', async () => {
-    const existingRegistry = { id: 77, userId: 11, courseId: 5, status: 'pending' };
+    const existingRegistry = { id: 77, userId: 11, courseId: 5, status: 'pending' } satisfies Partial<Registry>;
     setupRepos({ existingRegistry });
 
     const result = await service.createRegistration(authUser, { courseId: 5, type: 'student' });

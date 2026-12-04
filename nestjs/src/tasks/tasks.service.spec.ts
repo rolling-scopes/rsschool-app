@@ -6,7 +6,7 @@ import { Task } from '@entities/task';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto, UpdateTaskDto } from './dto';
 
-const mockTask = { id: 1, name: 'Task 1' } as Partial<Task> as Task;
+const mockTask = Object.assign(new Task(), { id: 1, name: 'Task 1' });
 const mockFindResponse = [mockTask, mockTask];
 const mockSaveResponse = { id: 1 } as Task;
 

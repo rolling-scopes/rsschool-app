@@ -19,8 +19,8 @@ export class MentorReviewsController {
     @Query() query: MentorReviewsQueryDto,
     @Param('courseId', ParseIntPipe) courseId: number,
   ) {
-    const page = parseInt(query.current);
-    const limit = parseInt(query.pageSize);
+    const page = Number.parseInt(query.current);
+    const limit = Number.parseInt(query.pageSize);
     const { student, checker, tasks, sortField, sortOrder } = query;
     const mentorReviews = await this.mentorReviewsService.getMentorReviews(
       courseId,

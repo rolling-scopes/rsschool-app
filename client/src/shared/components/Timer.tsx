@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 
-export function Timer({ onElapsed, seconds }: { onElapsed: () => void; seconds: number }) {
-  const [leftSeconds, setLeftSeconds] = useState(seconds);
+type TimerProps = { onElapsed: () => void; seconds: number };
 
-  useEffect(() => {
-    setLeftSeconds(seconds);
-  }, [seconds]);
+export function Timer(props: TimerProps) {
+  return <Countdown key={props.seconds} {...props} />;
+}
+
+function Countdown({ onElapsed, seconds }: TimerProps) {
+  const [leftSeconds, setLeftSeconds] = useState(seconds);
 
   useEffect(() => {
     let timeout: NodeJS.Timer | undefined;
@@ -22,7 +24,7 @@ export function Timer({ onElapsed, seconds }: { onElapsed: () => void; seconds: 
         clearTimeout(timeout as NodeJS.Timeout);
       }
     };
-  }, [leftSeconds]);
+  }, [leftSeconds, onElapsed]);
 
   return <>{leftSeconds} seconds</>;
 }

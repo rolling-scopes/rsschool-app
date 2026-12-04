@@ -150,7 +150,7 @@ describe('InterviewModal', () => {
           name: 'CoreJS Interview A',
           score: 42,
           comment: '',
-          answers: [{ questionId: 'q3', questionText: 'Rate knowledge', answer: 'partial' as unknown as boolean }],
+          answers: [{ questionId: 'q3', questionText: 'Rate knowledge', answer: 'partial' }],
           interviewer: { name: 'Alice', githubId: 'alice' },
           interviewDate: '2021-06-01',
         },

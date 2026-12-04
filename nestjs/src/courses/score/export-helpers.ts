@@ -1,4 +1,3 @@
-import { StageInterview } from '@entities/stageInterview';
 import { StageInterviewFeedbackJson } from '@common/models';
 
 export { StageInterviewFeedbackJson };
@@ -23,17 +22,25 @@ export function getInterviewRatings({ skills, programmingTask, resume }: StageIn
   return { rating, htmlCss, common, dataStructures };
 }
 
-export const exportStageInterviewRating = (stageInterviews: StageInterview[]) => {
+type InterviewRating = {
+  isCompleted: boolean;
+  score: number | null;
+  stageInterviewFeedbacks: { updatedDate: string | number; json: string }[];
+};
+
+export const exportStageInterviewRating = (stageInterviews: InterviewRating[]) => {
   const [lastInterview] = stageInterviews
-    .filter(interview => interview.isCompleted)
-    .map(({ stageInterviewFeedbacks, score }) =>
-      stageInterviewFeedbacks.map(feedback => ({
+    .flatMap(interview => {
+      if (!interview.isCompleted) {
+        return [];
+      }
+      const { stageInterviewFeedbacks, score } = interview;
+      return stageInterviewFeedbacks.map(feedback => ({
         date: feedback.updatedDate,
         // interviews in new template should have score precalculated
         rating: score ?? getInterviewRatings(JSON.parse(feedback.json) as StageInterviewFeedbackJson).rating,
-      })),
-    )
-    .reduce((acc, cur) => acc.concat(cur), [])
+      }));
+    })
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return lastInterview && lastInterview.rating !== undefined ? lastInterview.rating : null;

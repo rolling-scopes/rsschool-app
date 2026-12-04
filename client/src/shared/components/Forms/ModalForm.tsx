@@ -2,21 +2,23 @@ import { ButtonProps, Form, Modal, Spin } from 'antd';
 import { FormInstance } from 'antd/es/form/Form';
 import React from 'react';
 
-type Props<T> = React.PropsWithChildren<{
+type Props<T, Values extends object, Initial extends object> = React.PropsWithChildren<{
   data: T;
   title?: string;
-  submit: (arg: any) => void;
-  cancel: (arg: any) => void;
-  onChange?: (values: any) => void;
-  getInitialValues?: (arg: any) => any;
+  submit: (values: Values) => void;
+  cancel: (event: React.MouseEvent<HTMLElement>) => void;
+  onChange?: (values: Values) => void;
+  getInitialValues?: (data: T) => Initial;
   loading?: boolean;
   okText?: string;
-  form?: FormInstance;
+  form?: FormInstance<Values>;
   okButtonProps?: ButtonProps;
 }>;
 
-export function ModalForm<T extends object>(props: Props<T>) {
-  const antForm = Form.useForm()[0];
+export function ModalForm<T extends object, Values extends object = T, Initial extends object = Partial<Values>>(
+  props: Props<T, Values, Initial>,
+) {
+  const antForm = Form.useForm<Values>()[0];
   const form = props.form || antForm;
 
   if (props.data == null) {

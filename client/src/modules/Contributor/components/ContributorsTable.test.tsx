@@ -6,7 +6,7 @@ import { ContributorsTable } from './ContributorsTable';
 const data = [
   { id: 1, description: 'First', user: { githubId: 'gh-one' } },
   { id: 2, description: 'Second', user: { githubId: 'gh-two' } },
-] as unknown as ContributorDto[];
+] as ContributorDto[];
 
 function getContributorRow(githubId: string) {
   // eslint-disable-next-line testing-library/no-node-access -- Avoid computing accessible names for every table row.

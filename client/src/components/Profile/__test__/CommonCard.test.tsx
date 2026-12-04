@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import CommonCard from '../CommonCard';
 
 vi.mock('@ant-design/icons/EditOutlined', () => ({ default: () => null }));
-vi.mock('antd', () => {
-  const Empty = ({ description }: { description?: ReactNode }) => <div>{description ?? 'No data'}</div>;
-  Empty.PRESENTED_IMAGE_SIMPLE = 'simple';
+function Empty({ description }: { description?: ReactNode }) {
+  return <div>{description ?? 'No data'}</div>;
+}
 
+vi.mock('antd', () => {
   return {
     Card: ({ title, children }: { title: ReactNode; children: ReactNode }) => (
       <article>
@@ -14,7 +15,7 @@ vi.mock('antd', () => {
         {children}
       </article>
     ),
-    Empty,
+    Empty: Object.assign(Empty, { PRESENTED_IMAGE_SIMPLE: 'simple' }),
     Typography: { Title: ({ children }: React.PropsWithChildren) => <h2>{children}</h2> },
   };
 });

@@ -130,7 +130,9 @@ function Page() {
       const githubId = details?.githubId;
       if (details != null && githubId != null) {
         const student = await courseService.updateStudent(githubId, { mentorGithuId });
-        setDetails({ ...details, mentor: student.mentor });
+        if (student) {
+          setDetails({ ...details, mentor: student.mentor });
+        }
       }
     },
     { manual: true, onError: handleRequestError },
@@ -347,7 +349,7 @@ function calculateStats(students: StudentDetails[]) {
   };
 }
 
-export default function () {
+export default function CourseAdminStudentsRoute() {
   return (
     <SessionProvider allowedRoles={[CourseRole.Manager, CourseRole.Supervisor, CourseRole.Dementor]}>
       <Page />

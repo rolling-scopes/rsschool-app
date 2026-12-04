@@ -36,7 +36,9 @@ export const CrossCheckPairsTable = ({
   onChange,
   viewComment,
 }: CrossCheckTableProps) => {
-  if (!loaded) return null;
+  if (!loaded) {
+    return null;
+  }
 
   // where 800 is approximate sum of basic columns (GitHub, Name, etc.)
   const tableWidth = 800;

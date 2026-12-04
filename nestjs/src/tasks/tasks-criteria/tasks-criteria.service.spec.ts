@@ -15,12 +15,12 @@ const mockCriteria: CriteriaDto[] = [
   { type: CrossCheckCriteriaType.Subtask, text: 'Subtask', key: 'k2', index: 1, max: 5 },
 ];
 
-const mockTask = { id: taskId } as Partial<Task> as Task;
+const mockTask = Object.assign(new Task(), { id: taskId });
 
 const mockTaskCriteriaEntity = {
   taskId,
   criteria: mockCriteria,
-} as Partial<TaskCriteria> as TaskCriteria;
+} as TaskCriteria;
 
 describe('TasksCriteriaService', () => {
   let service: TasksCriteriaService;
@@ -116,7 +116,7 @@ describe('TasksCriteriaService', () => {
       const newCriteria: CriteriaDto[] = [
         { type: CrossCheckCriteriaType.Penalty, text: 'Penalty', key: 'k3', index: 0, max: -2 },
       ];
-      const updatedEntity = { taskId, criteria: newCriteria } as Partial<TaskCriteria> as TaskCriteria;
+      const updatedEntity = { taskId, criteria: newCriteria } as TaskCriteria;
       // First getCriteria: existing. Second getCriteria: updated.
       taskCriteriaRepository.findOne.mockResolvedValueOnce(mockTaskCriteriaEntity).mockResolvedValueOnce(updatedEntity);
 
