@@ -39,10 +39,6 @@ describe('RoleGuard', () => {
     reflector = module.get(Reflector);
   });
 
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
-  });
-
   it('allows access when no metadata is set (reflector returns undefined)', () => {
     reflector.getAllAndOverride.mockReturnValue(undefined);
 

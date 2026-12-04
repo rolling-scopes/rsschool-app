@@ -36,10 +36,6 @@ describe('TeamLeadOrCourseManagerGuard', () => {
     teamService = module.get(TeamService);
   });
 
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
-  });
-
   describe('courseId validation', () => {
     it('throws UnauthorizedException when courseId is missing (NaN -> falsy)', async () => {
       const context = createContext({ isAdmin: true, courses: {} }, { id: '3' });

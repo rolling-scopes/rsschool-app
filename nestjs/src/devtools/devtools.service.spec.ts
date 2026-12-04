@@ -36,10 +36,6 @@ describe('DevtoolsService', () => {
     configService = module.get(ConfigService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getUsers', () => {
     it('queries users with their student/mentor course relations', async () => {
       userRepository.find.mockResolvedValue([]);

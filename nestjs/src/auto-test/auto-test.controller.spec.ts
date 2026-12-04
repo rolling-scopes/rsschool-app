@@ -60,10 +60,6 @@ describe('AutoTestController', () => {
     service = module.get(AutoTestService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getBasicAutoTests', () => {
     it('maps service results to BasicAutoTestTaskDto instances', async () => {
       service.getAll.mockResolvedValue([mockBasicTask]);

@@ -27,10 +27,6 @@ describe('ValidationFilter', () => {
     warnSpy.mockRestore();
   });
 
-  it('should be defined', () => {
-    expect(filter).toBeDefined();
-  });
-
   describe('catch', () => {
     it('should reply with a 400 status code and the validation errors in the body', () => {
       const errors = ['name must be a string', 'age must be a number'];

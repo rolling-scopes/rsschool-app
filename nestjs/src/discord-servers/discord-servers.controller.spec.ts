@@ -41,10 +41,6 @@ describe('DiscordServersController', () => {
     service = module.get(DiscordServersService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('create', () => {
     it('delegates to the service and wraps the result in a DiscordServerDto', async () => {
       const dto: CreateDiscordServerDto = {

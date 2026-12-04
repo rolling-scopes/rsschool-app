@@ -78,10 +78,6 @@ describe('OpportunitiesController', () => {
     service = module.get(OpportunitiesService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getResume', () => {
     it('throws ForbiddenException when accessing another user resume', async () => {
       await expect(controller.getResume(makeReq('owner'), 'someone-else')).rejects.toThrow(ForbiddenException);

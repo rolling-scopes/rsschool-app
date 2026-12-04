@@ -19,13 +19,6 @@ function truncate(str: string, maxLength?: number) {
 }
 
 describe('handlebars template helpers', () => {
-  it('registers all expected helpers', () => {
-    expect(typeof getHelper('truncate')).toBe('function');
-    expect(typeof getHelper('capitalize')).toBe('function');
-    expect(typeof getHelper('ifEquals')).toBe('function');
-    expect(typeof getHelper('formatDateTime')).toBe('function');
-  });
-
   describe('truncate', () => {
     // The helper reads `options.maxLength` directly (see latent-bug note below),
     // so tests pass the value at the top level of the options object.

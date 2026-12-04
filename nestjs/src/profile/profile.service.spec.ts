@@ -88,10 +88,6 @@ describe('ProfileService', () => {
     service = module.get(ProfileService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getCourses', () => {
     it('loads courses for every course id on the auth user ordered by start date desc', async () => {
       const courses = [{ id: 1 }, { id: 2 }];

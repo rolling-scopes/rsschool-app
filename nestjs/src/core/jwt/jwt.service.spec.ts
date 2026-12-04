@@ -32,10 +32,6 @@ describe('JwtService', () => {
     service = module.get<JwtService>(JwtService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('createToken', () => {
     it('signs only the JwtToken fields and round-trips via verify', () => {
       const token = service.createToken(mockAuthUser);

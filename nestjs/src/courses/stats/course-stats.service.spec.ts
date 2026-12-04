@@ -101,10 +101,6 @@ describe('CourseStatsService', () => {
     taskService = module.get(CourseTasksService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getStudents', () => {
     it('queries max score then aggregates and coerces every count to a number', async () => {
       const maxScoreQb = createQueryBuilderMock({ getRawOne: { maxScore: '50' } });

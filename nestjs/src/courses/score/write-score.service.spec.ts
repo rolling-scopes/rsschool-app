@@ -43,10 +43,6 @@ describe('WriteScoreService', () => {
     taskResultRepository = module.get(getRepositoryToken(TaskResult));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('saveScoreWithStatus', () => {
     describe('when no existing task result (create path)', () => {
       beforeEach(() => {

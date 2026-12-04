@@ -95,10 +95,6 @@ describe('RegistryController', () => {
     controller = module.get<RegistryController>(RegistryController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('registerMentor', () => {
     it('registers the mentor and sends a submission notification', async () => {
       const req = { user: { id: 11, githubId: 'mentor-john' } } as CurrentRequest;

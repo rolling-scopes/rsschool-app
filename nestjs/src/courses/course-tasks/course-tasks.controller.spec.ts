@@ -65,10 +65,6 @@ describe('CourseTasksController', () => {
     service = module.get(CourseTasksService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getAll', () => {
     it('delegates with isStudent=true when the user is a student of the course', async () => {
       service.getAll.mockResolvedValue([mockCourseTask]);

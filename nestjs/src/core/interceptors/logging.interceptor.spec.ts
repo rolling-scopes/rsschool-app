@@ -46,10 +46,6 @@ describe('LoggingInterceptor', () => {
     logSpy.mockRestore();
   });
 
-  it('should be defined', () => {
-    expect(interceptor).toBeDefined();
-  });
-
   it('registers a finish listener and passes the handler result through', async () => {
     const res = buildRawRes();
 

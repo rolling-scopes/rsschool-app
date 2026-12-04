@@ -92,10 +92,6 @@ describe('ProfileController', () => {
     controller = module.get<ProfileController>(ProfileController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getCourses', () => {
     it('returns all courses for an admin regardless of username', async () => {
       const req = { user: mockAdminUser } as CurrentRequest;

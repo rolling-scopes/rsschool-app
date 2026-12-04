@@ -28,9 +28,6 @@ const mockSession = {
 } as IUserSession;
 
 describe('getPermissions', () => {
-  it('Should be an instance of Function', () => {
-    expect(getPermissions).toBeInstanceOf(Function);
-  });
   describe('Should return permissions object with all keys equal "false"', () => {
     it('if "isProfileOwner" is "false" and no "role" and "permissions" have passed', () => {
       expect(
@@ -316,10 +313,6 @@ describe('getPermissions', () => {
 });
 
 describe('defineRole', () => {
-  it('Should be an instance of Function', () => {
-    expect(defineRole).toBeInstanceOf(Function);
-  });
-
   describe('Should return user role', () => {
     it('"student", if user is a student', () => {
       expect(
@@ -514,10 +507,6 @@ describe('defineRole', () => {
 });
 
 describe('getProfilePermissionsSettings', () => {
-  it('Should be an instance of Function', () => {
-    expect(defineRole).toBeInstanceOf(Function);
-  });
-
   it('Should not mutate param "permissions"', () => {
     const permissions = {
       isProfileVisible: { all: true },
@@ -555,10 +544,6 @@ describe('getProfilePermissionsSettings', () => {
 });
 
 describe('getFullName', () => {
-  it('Should be an instance of Function', () => {
-    expect(getFullName).toBeInstanceOf(Function);
-  });
-
   it('joins first and last name with a space', () => {
     expect(getFullName('John', 'Doe', 'githubId')).toBe('John Doe');
   });

@@ -38,10 +38,6 @@ describe('DiscordServersService', () => {
     repository = module.get(getRepositoryToken(DiscordServer));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getAll', () => {
     it('returns all discord servers from the repository', () => {
       const items = [mockDiscordServer];

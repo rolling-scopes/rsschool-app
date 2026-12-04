@@ -52,10 +52,6 @@ describe('AuthController', () => {
     Object.values(mockHttpAdapter).forEach(fn => fn.mockReset());
   });
 
-  it('should be defined', async () => {
-    expect(await createController()).toBeDefined();
-  });
-
   describe('githubLogin', () => {
     it('in dev mode creates the dev user, sets the session cookie and redirects to /', async () => {
       const controller = await createController({ isDev: true });

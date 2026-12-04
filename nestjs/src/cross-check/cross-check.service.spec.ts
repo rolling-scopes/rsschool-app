@@ -109,14 +109,6 @@ describe('CrossCheckService', () => {
     service = module.get<CrossCheckService>(CrossCheckService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
-  it('should have executeCronJobs method', () => {
-    expect(service).toHaveProperty('executeCronJobs');
-  });
-
   describe('executeCronJobs should work correctly', () => {
     beforeEach(async () => {
       mockRunDistribution.mockClear();

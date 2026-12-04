@@ -91,10 +91,6 @@ describe('CourseAccessService', () => {
     service = module.get<CourseAccessService>(CourseAccessService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   // ------------------------------------------------------------------------
   describe('canAccessCourse', () => {
     it('returns true for an admin regardless of course membership (admin bypass)', async () => {

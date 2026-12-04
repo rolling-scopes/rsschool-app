@@ -36,10 +36,6 @@ describe('RegisteredStudentOrPowerUserGuard', () => {
     teamDistributionStudentService = module.get(TeamDistributionStudentService);
   });
 
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
-  });
-
   describe('power-user bypass', () => {
     it('returns true for an admin without a registration lookup (isAdmin short-circuit)', async () => {
       const context = createContext({ isAdmin: true, courses: {} }, { courseId: '5', id: '3' });

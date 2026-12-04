@@ -47,10 +47,6 @@ describe('FeedbackGuard', () => {
     courseTasksService = module.get(CourseTasksService);
   });
 
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
-  });
-
   describe('student vs manager authorization', () => {
     // The authorization check runs synchronously before the async validateTask call,
     // so the guard throws synchronously here rather than returning a rejected promise.

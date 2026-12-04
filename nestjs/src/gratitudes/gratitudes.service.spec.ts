@@ -126,10 +126,6 @@ describe('GratitudesService', () => {
     discordService = module.get(DiscordService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getBadges', () => {
     it('returns every badge for an admin regardless of course roles', () => {
       const badges = service.getBadges(adminUser, 100);

@@ -58,10 +58,6 @@ describe('JwtStrategy', () => {
     authService = module.get(AuthService);
   });
 
-  it('should be defined', () => {
-    expect(strategy).toBeDefined();
-  });
-
   function getExtractor() {
     if (!('_jwtFromRequest' in strategy) || typeof strategy._jwtFromRequest !== 'function') {
       throw new Error('Passport did not install a token extractor');

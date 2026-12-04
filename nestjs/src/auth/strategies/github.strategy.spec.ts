@@ -64,10 +64,6 @@ describe('GithubStrategy', () => {
     authService = module.get(AuthService);
   });
 
-  it('should be defined', () => {
-    expect(strategy).toBeDefined();
-  });
-
   // The `authenticate` override is gone: the login-initiation flow (login
   // state creation + authorize redirect) now lives in the auth controller and
   // is covered by auth.controller.spec.ts / the http smoke suite.

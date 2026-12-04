@@ -5,10 +5,6 @@ import { CourseEventSubscriber } from './course-event.subscriber';
 describe('CourseEventSubscriber', () => {
   const subscriber = new CourseEventSubscriber();
 
-  it('should be defined', () => {
-    expect(subscriber).toBeDefined();
-  });
-
   it('extends BaseSubscriber', () => {
     expect(subscriber).toBeInstanceOf(BaseSubscriber);
   });

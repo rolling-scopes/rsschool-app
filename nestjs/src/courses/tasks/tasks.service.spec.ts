@@ -53,10 +53,6 @@ describe('TasksService', () => {
     courseTasksService = module.get(CourseTasksService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getPendingTasksDeadline', () => {
     it('requests active courses with the students relation', async () => {
       coursesService.getActiveCourses.mockResolvedValue([]);

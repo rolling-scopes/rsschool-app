@@ -14,7 +14,7 @@ const createMockCourseTask = (
   attributes: { public: Partial<SelfEducationAttributes['public']>; answers?: SelfEducationAttributes['answers'] },
   maxScore: number = 100,
 ): CourseTask => {
-  return {
+  return Object.assign(new CourseTask(), {
     id: 1,
     courseId: 1,
     maxScore,
@@ -28,8 +28,8 @@ const createMockCourseTask = (
         },
         answers: attributes.answers ?? [0, 1],
       },
-    }),
-  } as CourseTask;
+    } satisfies Partial<Task>),
+  } satisfies Partial<CourseTask>);
 };
 
 describe('SelfEducationService', () => {
@@ -60,10 +60,6 @@ describe('SelfEducationService', () => {
     service = module.get<SelfEducationService>(SelfEducationService);
     taskVerificationsRepository = module.get(getRepositoryToken(TaskVerification));
     writeScoreService = module.get(WriteScoreService);
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
   });
 
   describe('createSelfEducationVerification', () => {
@@ -614,8 +610,8 @@ describe('SelfEducationService', () => {
       });
     });
 
-    describe('Return Value Structure', () => {
-      it('should return the expected structure', () => {
+    describe('Verification results', () => {
+      it('reports the checked answers and accuracy for a mixed submission', () => {
         mockTask = createMockCourseTask({
           public: { numberOfQuestions: 2, tresholdPercentage: 0 },
           answers: [0, 1],
@@ -626,20 +622,14 @@ describe('SelfEducationService', () => {
         ];
         const result = service.verifySelfEducationAnswers(mockTask, studentAnswers, 0);
 
-        expect(result).toHaveProperty('checkedAnswers');
-        expect(result).toHaveProperty('score');
-        expect(result).toHaveProperty('details');
-
-        expect(Array.isArray(result.checkedAnswers)).toBe(true);
-        expect(result.checkedAnswers.length).toBe(2);
-        expect(result.checkedAnswers[0]).toEqual({ index: 0, value: 0, isCorrect: true });
-        expect(result.checkedAnswers[1]).toEqual({ index: 1, value: 99, isCorrect: false });
-
-        expect(typeof result.score).toBe('number');
-        expect(result.score).toBe(50);
-
-        expect(typeof result.details).toBe('string');
-        expect(result.details).toBe('Accuracy: 50%');
+        expect(result).toEqual({
+          checkedAnswers: [
+            { index: 0, value: 0, isCorrect: true },
+            { index: 1, value: 99, isCorrect: false },
+          ],
+          score: 50,
+          details: 'Accuracy: 50%',
+        });
       });
     });
 

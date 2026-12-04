@@ -49,10 +49,6 @@ describe('DiscordService', () => {
     httpService = module.get(HttpService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('sendGratitudeMessage (non-production environment)', () => {
     // NODE_ENV is undefined during tests, so isProd === false: messages are
     // logged and skipped, the HTTP call must never fire.

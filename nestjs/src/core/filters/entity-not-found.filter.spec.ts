@@ -21,10 +21,6 @@ describe('EntityNotFoundFilter', () => {
     filter = new EntityNotFoundFilter(fromPartial<HttpAdapterHost>({ httpAdapter: { reply } }));
   });
 
-  it('should be defined', () => {
-    expect(filter).toBeDefined();
-  });
-
   describe('catch', () => {
     const exception = new EntityNotFoundError('SomeEntity', {});
 

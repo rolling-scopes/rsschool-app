@@ -152,10 +152,6 @@ describe('AuthService', () => {
     cacheManager = module.get(CACHE_MANAGER);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('createAuthUser', () => {
     beforeEach(() => {
       vi.spyOn(service, 'getAuthDetails').mockResolvedValue(mockAuthDetails);
@@ -459,8 +455,6 @@ describe('AuthService', () => {
 
       const id = await service.createLoginState({ userId: 7, expires: '2030-01-01', data });
 
-      expect(typeof id).toBe('string');
-      expect(id).toHaveLength(10);
       expect(id).toMatch(/^[0-9a-f]{10}$/);
       expect(loginStateRepository.save).toHaveBeenCalledWith({
         id,

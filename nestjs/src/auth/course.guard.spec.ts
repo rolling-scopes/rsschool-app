@@ -23,10 +23,6 @@ describe('CourseGuard', () => {
     guard = module.get<CourseGuard>(CourseGuard);
   });
 
-  it('should be defined', () => {
-    expect(guard).toBeDefined();
-  });
-
   it('allows admins regardless of course membership', () => {
     const context = createContext({ isAdmin: true, courses: {} }, { courseId: '5' });
 

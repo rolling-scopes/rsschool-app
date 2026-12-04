@@ -40,10 +40,6 @@ describe('AlertsService', () => {
     repository = module.get(getRepositoryToken(Alert));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('create', () => {
     it('saves the alert and returns the freshly loaded entity', async () => {
       const dto: CreateAlertDto = { text: 'Hi', type: 'info', courseId: 5, enabled: true };

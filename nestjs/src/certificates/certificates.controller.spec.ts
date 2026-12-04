@@ -40,10 +40,6 @@ describe('CertificatesController', () => {
     studentsService = module.get(StudentsService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getTemplates', () => {
     it('returns the static certificate templates catalog', () => {
       expect(controller.getTemplates()).toBe(CERTIFICATE_TEMPLATES);

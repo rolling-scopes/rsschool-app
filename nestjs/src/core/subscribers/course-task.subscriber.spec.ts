@@ -5,10 +5,6 @@ import { CourseTaskSubscriber } from './course-task.subscriber';
 describe('CourseTaskSubscriber', () => {
   const subscriber = new CourseTaskSubscriber();
 
-  it('should be defined', () => {
-    expect(subscriber).toBeDefined();
-  });
-
   it('extends BaseSubscriber', () => {
     expect(subscriber).toBeInstanceOf(BaseSubscriber);
   });

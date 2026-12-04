@@ -1,48 +1,14 @@
-import { isValidElement } from 'react';
-import { Skeleton } from 'antd';
-import dynamic from 'next/dynamic';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { dynamicWithSkeleton } from './dynamicWithSkeleton';
 
-function Stub() {
-  return <div data-testid="dynamic-stub" />;
+function LoadedContent() {
+  return <p>Loaded content</p>;
 }
 
-vi.mock('next/dynamic', () => ({
-  default: vi.fn((importFn, options) => {
-    // expose what dynamic was called with for assertions
-    return Object.assign(Stub, { __importFn: importFn, __options: options });
-  }),
-}));
+it('renders an active skeleton on the server and defers loading to the client', () => {
+  const loadContent = vi.fn(async () => ({ default: LoadedContent }));
+  const DynamicContent = dynamicWithSkeleton(loadContent);
 
-describe('dynamicWithSkeleton', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('calls next/dynamic with the import function and ssr disabled', () => {
-    const importFn = vi.fn();
-    dynamicWithSkeleton(importFn);
-
-    expect(dynamic).toHaveBeenCalledTimes(1);
-    const [passedImportFn, options] = vi.mocked(dynamic).mock.calls[0];
-    expect(passedImportFn).toBe(importFn);
-    expect(options).toMatchObject({ ssr: false });
-    expect(typeof options?.loading).toBe('function');
-  });
-
-  it('returns the component produced by next/dynamic', () => {
-    const Component = dynamicWithSkeleton(vi.fn());
-    expect(typeof Component).toBe('function');
-  });
-
-  it('uses an active antd Skeleton as the loading fallback', () => {
-    dynamicWithSkeleton(vi.fn());
-    const [, options] = vi.mocked(dynamic).mock.calls[0];
-    const Loading = options?.loading as () => JSX.Element;
-
-    const element = Loading();
-    expect(isValidElement(element)).toBe(true);
-    expect(element.type).toBe(Skeleton);
-    expect((element.props as { active?: boolean }).active).toBe(true);
-  });
+  expect(renderToStaticMarkup(<DynamicContent />)).toContain('ant-skeleton-active');
+  expect(loadContent).not.toHaveBeenCalled();
 });

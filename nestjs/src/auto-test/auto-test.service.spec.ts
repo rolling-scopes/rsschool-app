@@ -29,10 +29,6 @@ describe('AutoTestService', () => {
     repository = module.get(getRepositoryToken(Task));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getAll', () => {
     it('queries self-education tasks with discipline + courses relations ordered by updatedDate DESC', async () => {
       const tasks = [mockTask];

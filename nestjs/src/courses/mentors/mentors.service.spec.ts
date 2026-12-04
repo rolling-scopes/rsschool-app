@@ -94,10 +94,6 @@ describe('MentorsService', () => {
     taskCheckerRepository = module.get(getRepositoryToken(TaskChecker));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('convertMentorToMentorBasic', () => {
     it('maps user + active students (excludes expelled and failed)', () => {
       const result = MentorsService.convertMentorToMentorBasic(mockMentor);

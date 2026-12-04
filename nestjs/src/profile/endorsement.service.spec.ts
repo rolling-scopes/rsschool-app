@@ -63,10 +63,6 @@ describe('EndorsementService', () => {
     service = module.get(EndorsementService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getEndorsmentData', () => {
     it('aggregates user, mentors, courses, feedbacks and the student/interview counts', async () => {
       userRepository.findOne.mockResolvedValue(mockUser);

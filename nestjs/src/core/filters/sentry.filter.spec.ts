@@ -32,10 +32,6 @@ describe('SentryFilter', () => {
     superCatchSpy.mockRestore();
   });
 
-  it('should be defined', () => {
-    expect(filter).toBeDefined();
-  });
-
   it('should be an instance of BaseExceptionFilter', () => {
     expect(filter).toBeInstanceOf(BaseExceptionFilter);
   });

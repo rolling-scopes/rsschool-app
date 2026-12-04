@@ -5,7 +5,6 @@ describe('queryParams', () => {
     const initialQueryParams = { example: 'value' };
 
     it('Should be return initialQueryParams', () => {
-      expect(getQueryParams).toBeInstanceOf(Function);
       expect(getQueryParams({})).toEqual({});
       expect(getQueryParams({}, initialQueryParams)).toEqual(initialQueryParams);
       expect(getQueryParams({ value: undefined }, initialQueryParams)).toEqual(initialQueryParams);
@@ -30,7 +29,6 @@ describe('queryParams', () => {
 
   describe('getQueryString', () => {
     it('Should be return ""', () => {
-      expect(getQueryString).toBeInstanceOf(Function);
       expect(getQueryString()).toBe('');
       expect(getQueryString({ value: undefined })).toBe('');
       expect(getQueryString({ value: null })).toBe('');

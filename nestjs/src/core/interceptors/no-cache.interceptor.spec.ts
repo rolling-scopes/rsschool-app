@@ -19,10 +19,6 @@ describe('NoCacheInterceptor', () => {
 
   const buildInterceptor = () => new NoCacheInterceptor(fromPartial<HttpAdapterHost>({ httpAdapter: { setHeader } }));
 
-  it('should be defined', () => {
-    expect(buildInterceptor()).toBeDefined();
-  });
-
   it('sets Cache-Control: no-cache on GET requests', () => {
     buildInterceptor().intercept(buildContext('GET'), next).subscribe();
 

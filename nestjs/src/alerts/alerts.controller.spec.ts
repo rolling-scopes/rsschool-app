@@ -39,10 +39,6 @@ describe('AlertsController', () => {
     service = module.get(AlertsService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('create', () => {
     it('delegates to the service and wraps the result in an AlertDto', async () => {
       const dto: CreateAlertDto = {

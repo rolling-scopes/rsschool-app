@@ -64,10 +64,6 @@ describe('ScheduleService', () => {
     service = module.get(ScheduleService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getInsertFields', () => {
     it('returns dateTime only for an event without a place', () => {
       const result = service.getInsertFields('course_event', { dateTime: '2024-01-01' } as never);

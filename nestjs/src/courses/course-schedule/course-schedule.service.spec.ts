@@ -128,18 +128,6 @@ describe('CourseScheduleService', () => {
 
     service = module.get<CourseScheduleService>(CourseScheduleService);
   });
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
-  it('should have getCrossCheckItemStatus method', () => {
-    expect(service).toHaveProperty('getCrossCheckItemStatus');
-  });
-
-  it('should have transformCrossCheckTask method', () => {
-    expect(service).toHaveProperty('transformCrossCheckTask');
-  });
-
   describe('transformCrossCheckTask', () => {
     afterAll(() => {
       vi.restoreAllMocks();

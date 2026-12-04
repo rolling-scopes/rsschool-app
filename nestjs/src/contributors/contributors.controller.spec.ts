@@ -38,10 +38,6 @@ describe('ContributorsController', () => {
     service = module.get(ContributorsService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('create', () => {
     it('delegates to the service and wraps the result in a ContributorDto', async () => {
       const dto: CreateContributorDto = { description: 'Core maintainer', userId: 11 };

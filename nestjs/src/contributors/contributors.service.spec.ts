@@ -37,10 +37,6 @@ describe('ContributorsService', () => {
     repository = module.get(getRepositoryToken(Contributor));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getAll', () => {
     it('loads all contributors with the user relation', async () => {
       const items = [mockContributor];

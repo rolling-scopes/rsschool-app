@@ -58,7 +58,6 @@ describe('TeamService', () => {
   let service: TeamService;
   let repository: Mocked<Repository<Team>>;
   let teamDistributionStudentService: Mocked<TeamDistributionStudentService>;
-  let dataSource: Mocked<DataSource>;
   let queryRunner: ReturnType<typeof buildQueryRunner>;
   let qb: ReturnType<typeof buildQueryBuilder>;
 
@@ -101,7 +100,6 @@ describe('TeamService', () => {
     service = module.get<TeamService>(TeamService);
     repository = module.get(getRepositoryToken(Team));
     teamDistributionStudentService = module.get(TeamDistributionStudentService);
-    dataSource = module.get(DataSource);
   });
 
   afterEach(() => {
@@ -556,10 +554,5 @@ describe('TeamService', () => {
 
       expect(result).toEqual([]);
     });
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-    expect(dataSource.createQueryRunner).toBeDefined();
   });
 });

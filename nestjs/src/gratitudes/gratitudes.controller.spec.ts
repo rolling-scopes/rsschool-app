@@ -43,10 +43,6 @@ describe('GratitudesController', () => {
     controller = module.get<GratitudesController>(GratitudesController);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('create', () => {
     it('delegates to service.create with the current user and dto and returns nothing', async () => {
       const dto = { userIds: [3], courseId: 5, badgeId: 'Thank_you', comment: 'thanks' } as never;

@@ -24,10 +24,6 @@ describe('BasicStrategy', () => {
     strategy = module.get<BasicStrategy>(BasicStrategy);
   });
 
-  it('should be defined', () => {
-    expect(strategy).toBeDefined();
-  });
-
   describe('validate', () => {
     it('returns an admin AuthUser for valid root credentials', async () => {
       const result = await strategy.validate(undefined, ROOT_USERNAME, ROOT_PASSWORD);

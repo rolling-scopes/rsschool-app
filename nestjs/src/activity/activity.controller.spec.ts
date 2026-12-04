@@ -57,10 +57,6 @@ describe('ActivityController', () => {
     userService = module.get(UsersService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('getActivity', () => {
     it('returns the activity flags of the current user', async () => {
       userService.getUserByUserId.mockResolvedValue(mockUser);

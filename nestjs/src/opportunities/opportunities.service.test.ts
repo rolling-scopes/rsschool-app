@@ -60,10 +60,6 @@ describe('OpportunitiesService', () => {
     vi.useRealTimers();
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getResumeByUuid', () => {
     it('loads resume by uuid then assembles full resume with visible courses filter', async () => {
       const resume = { userId: 3, visibleCourses: [10, 20] } as Resume;

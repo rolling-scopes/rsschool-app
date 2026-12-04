@@ -37,10 +37,6 @@ describe('TasksController', () => {
     notificationService = module.get(UserNotificationsService);
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
   describe('notifyTasksDeadlines', () => {
     it('delegates to the tasks service using the deadlineInHours from the dto', async () => {
       tasksService.getPendingTasksDeadline.mockResolvedValue(new Map());

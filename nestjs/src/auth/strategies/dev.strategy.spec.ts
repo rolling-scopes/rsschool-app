@@ -32,10 +32,6 @@ describe('DevStrategy', () => {
     strategy = module.get<DevStrategy>(DevStrategy);
   });
 
-  it('should be defined', () => {
-    expect(strategy).toBeDefined();
-  });
-
   describe('validate', () => {
     // Token minting and the cookie/redirect moved to the auth controller; the
     // strategy only authenticates the configured dev user.

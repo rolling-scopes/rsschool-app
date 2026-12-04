@@ -82,10 +82,6 @@ describe('CertificationsService', () => {
     service = module.get(CertificationsService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-
   describe('getByPublicId', () => {
     it('finds a certificate by publicId with the student relation', async () => {
       const cert = { id: 1, publicId: 'abc' };
@@ -265,7 +261,6 @@ describe('CertificationsService', () => {
         studentName: 'John Doe',
         templateId: 'bootcamp_13_weeks',
       });
-      expect(typeof result?.timestamp).toBe('number');
     });
 
     it('falls back to primarySkillName when discipline is missing', async () => {
