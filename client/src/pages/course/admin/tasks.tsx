@@ -89,14 +89,14 @@ function Page() {
     setLoading(false);
   };
 
-  const [currentTimestamp] = useState(Date.now);
+  const [actionsOpenedAt, setActionsOpenedAt] = useState<number | null>(null);
   const getDropdownMenu = (record: CourseTaskDto) => {
     const hasInterviewDistibute = record.type === 'interview';
     const hasTaskDistibute = record.checker === 'assigned';
     const hasCrossCheck = record.checker === 'crossCheck';
 
     const submitDeadlineTimestamp = new Date(record.studentEndDate).getTime();
-    const isSubmitDeadlinePassed = currentTimestamp > submitDeadlineTimestamp;
+    const isSubmitDeadlinePassed = actionsOpenedAt !== null && actionsOpenedAt > submitDeadlineTimestamp;
 
     const items = [
       {
@@ -147,7 +147,15 @@ function Page() {
     ].filter(Boolean) as ItemType[];
 
     return (
-      <Dropdown trigger={['click']} menu={{ items }}>
+      <Dropdown
+        trigger={['click']}
+        menu={{ items }}
+        onOpenChange={open => {
+          if (open && hasCrossCheck) {
+            setActionsOpenedAt(Date.now());
+          }
+        }}
+      >
         <Button size="small">
           More <MoreOutlined />
         </Button>

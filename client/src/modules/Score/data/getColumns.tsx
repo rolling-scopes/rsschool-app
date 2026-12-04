@@ -102,7 +102,7 @@ export function getColumns(props: Props): ColumnType<ScoreStudentDto>[] {
       title: 'Mentor',
       dataIndex: ['mentor', 'githubId'],
       width: 150,
-      key: 'mentor',
+      key: 'mentor.githubId',
       sorter: true,
       defaultFilteredValue: mentor ? (isArray(mentor) ? mentor : [mentor]) : undefined,
       render: (value: string) => (

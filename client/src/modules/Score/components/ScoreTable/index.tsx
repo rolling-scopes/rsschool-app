@@ -16,7 +16,7 @@ import { SettingsDrawer } from '@client/modules/Score/components/SettingsDrawer'
 import { CourseService } from '@client/services/course';
 import { CoursePageProps } from '@client/services/models';
 import { IPaginationInfo } from '@client/shared/utils/pagination';
-import { ScoreOrder, ScoreTableFilters } from '@client/modules/Score/hooks/types';
+import { ScoreOrder, ScoreTableFilters, ScoreTableSort } from '@client/modules/Score/hooks/types';
 import useWindowDimensions from '@client/shared/hooks/useWindowDimensions';
 import { Summary } from './Summary';
 
@@ -73,7 +73,7 @@ export function ScoreTable(props: Props) {
     if (!getPagedData) {
       return;
     }
-    const data = await getPagedData(pagination as IPaginationInfo, filters as ScoreTableFilters, order as ScoreOrder);
+    const data = await getPagedData(pagination as IPaginationInfo, filters, order as ScoreTableSort);
     setStudents({ ...students, content: data.content, pagination: data.pagination });
   };
 

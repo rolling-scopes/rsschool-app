@@ -67,10 +67,10 @@ const ThemeProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     document.body.classList.remove(AppTheme.Light, AppTheme.Dark);
     document.body.classList.add(appTheme);
-    if (auto && localStorage.getItem('app-theme') !== null) {
+    if (localStorage.getItem('app-theme') === 'auto') {
       localStorage.removeItem('app-theme');
     }
-  }, [appTheme, auto]);
+  }, [appTheme]);
 
   const lightTheme = {
     // Link color variants

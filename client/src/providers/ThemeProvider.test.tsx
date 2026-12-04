@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { renderHook, render, screen, act, fireEvent } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { ThemeContext, ThemeProvider, AppTheme } from './ThemeProvider';
 
 function setMatchMedia(matches: boolean) {
@@ -125,6 +126,28 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('theme')).toHaveTextContent('light');
 
     fireEvent.click(screen.getByText('toggle-auto'));
+    expect(screen.getByTestId('auto')).toHaveTextContent('false');
+  });
+
+  it.each([
+    { preference: AppTheme.Dark, systemDark: false },
+    { preference: AppTheme.Light, systemDark: true },
+  ])('preserves a saved $preference theme through hydration', ({ preference, systemDark }) => {
+    localStorage.setItem('app-theme', preference);
+    setMatchMedia(systemDark);
+    const view = (
+      <ThemeProvider>
+        <Consumer />
+      </ThemeProvider>
+    );
+    const container = document.createElement('div');
+    document.body.append(container);
+    container.innerHTML = renderToString(view);
+
+    render(view, { container, hydrate: true });
+
+    expect(localStorage.getItem('app-theme')).toBe(preference);
+    expect(screen.getByTestId('theme')).toHaveTextContent(preference);
     expect(screen.getByTestId('auto')).toHaveTextContent('false');
   });
 

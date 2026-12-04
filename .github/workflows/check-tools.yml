@@ -29,5 +29,7 @@ jobs:
           cache-dependency-path: ${{ matrix.directory }}/package-lock.json
       - run: npm ci
       - if: matrix.directory == 'tools/sloths'
-        run: npm exec -- oxlint .
+        run: |
+          npm exec -- oxlint .
+          npm run lint:vue
       - run: npm run ${{ matrix.script }}

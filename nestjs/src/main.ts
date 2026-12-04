@@ -27,6 +27,8 @@ async function bootstrap() {
 
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- Nest compiles this entry point to CommonJS.
 void bootstrap().catch(error => {
+  Logger.flush();
   Logger.error(error, 'Bootstrap');
-  process.exitCode = 1;
+  // Nest starts scheduled jobs before it binds the HTTP port.
+  process.exit(1);
 });

@@ -37,7 +37,7 @@ describe('useScorePaging', () => {
       response = await result.current[0](
         pagination,
         { githubId: ['alice'], name: undefined, cityName: undefined, 'mentor.githubId': undefined },
-        { columnKey: 'totalScore', order: 'descend' } as never,
+        { columnKey: 'totalScore', order: 'descend' },
       );
     });
 
@@ -55,13 +55,13 @@ describe('useScorePaging', () => {
     const { result } = renderHook(() => useScorePaging(router, courseService, false));
 
     await act(async () => {
-      await result.current[0](pagination, {}, { column: undefined, order: undefined } as never);
+      await result.current[0](pagination, {}, {});
     });
 
     expect(courseService.getCourseScore).toHaveBeenCalledWith(
       pagination,
       expect.objectContaining({ activeOnly: false }),
-      { field: 'rank', order: undefined },
+      { field: 'rank', order: 'ascend' },
     );
   });
 
@@ -74,7 +74,7 @@ describe('useScorePaging', () => {
       await result.current[0](
         pagination,
         { githubId: ['bob'], cityName: ['Minsk'], name: undefined, 'mentor.githubId': undefined },
-        { column: undefined, order: undefined } as never,
+        {},
       );
     });
 
@@ -85,6 +85,29 @@ describe('useScorePaging', () => {
       }),
       undefined,
       { shallow: true },
+    );
+  });
+
+  it('preserves the mentor filter in the URL and API request while sorting by mentor', async () => {
+    const router = makeRouter();
+    const courseService = makeCourseService(scorePage);
+    const { result } = renderHook(() => useScorePaging(router, courseService, true));
+
+    await result.current[0](
+      pagination,
+      { 'mentor.githubId': ['mentor1'] },
+      { columnKey: 'mentor.githubId', order: 'descend' },
+    );
+
+    expect(router.push).toHaveBeenCalledWith(
+      { pathname: '/score', query: { 'mentor.githubId': 'mentor1' } },
+      undefined,
+      { shallow: true },
+    );
+    expect(courseService.getCourseScore).toHaveBeenCalledWith(
+      pagination,
+      { 'mentor.githubId': ['mentor1'], activeOnly: true },
+      { field: 'mentor', order: 'descend' },
     );
   });
 });

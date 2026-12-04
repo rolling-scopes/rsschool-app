@@ -21,6 +21,7 @@ import {
   StudentSummaryDto,
   CertificateApi,
   CoursesInterviewsApi,
+  InterviewRegistration,
   MentorDetailsDtoStudentsPreferenceEnum,
   TaskDtoTypeEnum,
 } from '@client/api';
@@ -538,9 +539,10 @@ export class CourseService {
     return result.data;
   }
 
-  async getInterviewStudent(_githubId: string, interviewId: string) {
+  async getInterviewStudent(_githubId: string, interviewId: string): Promise<InterviewRegistration | null> {
     const result = await coursesInterviewsApi.getInterviewRegistration(this.courseId, interviewId);
-    return result.data;
+    // The registration endpoint sends an empty response for unregistered students.
+    return result.data || null;
   }
 
   async cancelInterviewPair(interviewId: string | number, pairId: string) {
