@@ -1,14 +1,18 @@
 import vue from 'eslint-plugin-vue';
-import parser from 'vue-eslint-parser';
 
 export default [
+  ...vue.configs['flat/essential'],
   {
     files: ['src/**/*.vue'],
     languageOptions: {
-      parser,
       parserOptions: { parser: false },
     },
-    plugins: { vue },
-    rules: { 'vue/require-v-for-key': 'error' },
+    // The script-only component name is unavailable to the template parser.
+    rules: { 'vue/multi-word-component-names': 'off' },
+  },
+  {
+    files: ['src/components/modal/ModalWindow.vue'],
+    // Callers control the visibility of the modal.
+    rules: { 'vue/require-toggle-inside-transition': 'off' },
   },
 ];

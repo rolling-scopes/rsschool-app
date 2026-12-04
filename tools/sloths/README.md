@@ -33,5 +33,5 @@ local TypeScript 6 compiler for the JavaScript API.
 npm run lint
 ```
 
-Oxlint checks scripts. The Vue template lint step checks that elements with
-`v-for` have keys.
+Oxlint checks scripts. Vue's essential lint rules check templates for missing
+`v-for` keys, invalid directives and other common errors.

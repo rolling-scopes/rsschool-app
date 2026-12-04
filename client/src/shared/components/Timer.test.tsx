@@ -50,6 +50,24 @@ describe('Timer', () => {
     expect(onElapsed).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps ticking through callback changes and reports completion only once', () => {
+    const original = vi.fn();
+    const latest = vi.fn();
+    const next = vi.fn();
+    const { rerender } = render(<Timer seconds={1} onElapsed={original} />);
+
+    act(() => vi.advanceTimersByTime(500));
+    rerender(<Timer seconds={1} onElapsed={latest} />);
+    act(() => vi.advanceTimersByTime(500));
+
+    expect(screen.getByText('0 seconds')).toBeInTheDocument();
+    expect(original).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledOnce();
+
+    rerender(<Timer seconds={1} onElapsed={next} />);
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it('resets the countdown when the seconds prop changes', () => {
     const { rerender } = render(<Timer seconds={2} onElapsed={vi.fn()} />);
 

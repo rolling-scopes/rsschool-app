@@ -529,14 +529,13 @@ export class CourseService {
     await courseMentorsApi.createMentor(this.courseId, githubId, data);
   }
 
-  async updateStudent(githubId: string, data: { mentorGithuId: string | null }) {
-    const result = await studentsApi.updateStudent(this.courseId, githubId, data);
-    return result.data as StudentBasic | null;
+  async updateStudent(githubId: string, data: { mentorGithuId: string | null }): Promise<StudentBasic | null> {
+    const { data: student } = await studentsApi.updateStudent(this.courseId, githubId, data);
+    return student ? (student as StudentBasic) : null;
   }
 
-  async unassignStudentFromMentor(githubId: string, data: { mentorGithuId: null; unassigningComment: string }) {
-    const result = await studentsApi.updateStudent(this.courseId, githubId, data);
-    return result.data;
+  unassignStudentFromMentor(githubId: string, data: { mentorGithuId: null; unassigningComment: string }) {
+    return this.updateStudent(githubId, data);
   }
 
   async getInterviewStudent(_githubId: string, interviewId: string): Promise<InterviewRegistration | null> {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type TimerProps = { onElapsed: () => void; seconds: number };
 
@@ -8,23 +8,25 @@ export function Timer(props: TimerProps) {
 
 function Countdown({ onElapsed, seconds }: TimerProps) {
   const [leftSeconds, setLeftSeconds] = useState(seconds);
+  const callback = useRef(onElapsed);
+  const finished = useRef(false);
 
   useEffect(() => {
-    let timeout: NodeJS.Timer | undefined;
+    callback.current = onElapsed;
+  }, [onElapsed]);
 
-    if (leftSeconds > 0) {
-      timeout = setTimeout(() => {
-        setLeftSeconds(leftSeconds => leftSeconds - 1);
-      }, 1000);
-    } else {
-      onElapsed();
-    }
-    return () => {
-      if (timeout) {
-        clearTimeout(timeout as NodeJS.Timeout);
+  useEffect(() => {
+    if (leftSeconds <= 0) {
+      if (!finished.current) {
+        finished.current = true;
+        callback.current();
       }
-    };
-  }, [leftSeconds, onElapsed]);
+      return;
+    }
+
+    const timeout = setTimeout(() => setLeftSeconds(previous => previous - 1), 1000);
+    return () => clearTimeout(timeout);
+  }, [leftSeconds]);
 
   return <>{leftSeconds} seconds</>;
 }

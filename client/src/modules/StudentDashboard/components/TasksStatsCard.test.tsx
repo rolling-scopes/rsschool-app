@@ -111,4 +111,22 @@ describe('<TasksStatsCard />', () => {
     expect(await screen.findByTestId('tasks-chart')).toBeInTheDocument();
     expect(screen.queryByText('Course Y statistics')).not.toBeInTheDocument();
   });
+
+  it('reopens a dismissed stats modal when navigation restores its URL', async () => {
+    const user = setupUser();
+    const router = { route: '/course/student/dashboard', replace };
+    const query = { statType: CourseScheduleItemDtoStatusEnum.Done };
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ ...router, query });
+    const card = <TasksStatsCard tasksByStatus={makeTasksByStatus()} courseName="Course Y" />;
+    const { rerender } = render(card);
+
+    await user.click(await screen.findByRole('button', { name: /close/i }));
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ ...router, query: {} });
+    rerender(<TasksStatsCard tasksByStatus={makeTasksByStatus()} courseName="Course Y" />);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    vi.mocked(useRouter, { partial: true }).mockReturnValue({ ...router, query });
+    rerender(<TasksStatsCard tasksByStatus={makeTasksByStatus()} courseName="Course Y" />);
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/done tasks/i);
+  });
 });

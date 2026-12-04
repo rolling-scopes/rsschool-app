@@ -21,7 +21,11 @@ export function TasksStatsCard(props: Props) {
   const { courseName, tasksByStatus } = props;
 
   const router = useRouter();
-  const queryStatType = router.query.statType ? (router.query.statType as string) : null;
+  const queryStatType = typeof router.query.statType === 'string' ? router.query.statType : null;
+
+  if (dismissed !== null && dismissed !== queryStatType) {
+    setDismissed(null);
+  }
 
   const selectedStatus = Object.values(CourseScheduleItemDtoStatusEnum).find(
     status => status === queryStatType && status !== dismissed,

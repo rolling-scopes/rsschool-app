@@ -6,12 +6,13 @@ import remarkGfm from 'remark-gfm';
 export const markdownLabel = '{markdown}\n';
 
 type Props = {
-  text?: string;
+  text?: string | null;
 };
 
-const PreparedComment: FC<Props> = ({ text = '' }) => {
-  const isMD = text.startsWith(markdownLabel);
-  const state = isMD ? text.slice(markdownLabel.length) : text;
+const PreparedComment: FC<Props> = ({ text }) => {
+  const comment = text ?? '';
+  const isMD = comment.startsWith(markdownLabel);
+  const state = isMD ? comment.slice(markdownLabel.length) : comment;
 
   /**
    * In order to not affect the comments created in previosly versions of RS App, this component use a special mark for the markdown syntax.
