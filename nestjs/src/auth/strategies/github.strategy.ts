@@ -19,9 +19,7 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
       clientID: config.useMockatoo ? 'mockatoo' : config.auth.github.clientId,
       clientSecret: config.useMockatoo ? 'mockatoo-secret' : config.auth.github.clientSecret,
       callbackURL: config.auth.github.callbackUrl,
-      authorizationURL: config.useMockatoo
-        ? `${MOCKATOO_GITHUB_ORIGIN}/github/login/oauth/authorize`
-        : undefined,
+      authorizationURL: config.useMockatoo ? `${MOCKATOO_GITHUB_ORIGIN}/github/login/oauth/authorize` : undefined,
       tokenURL: config.useMockatoo ? `${MOCKATOO_GITHUB_ORIGIN}/github/login/oauth/access_token` : undefined,
       userProfileURL: config.useMockatoo ? `${MOCKATOO_GITHUB_ORIGIN}/github/api/v3/user` : undefined,
       scope: config.auth.github.scope,

@@ -77,7 +77,7 @@ export class AuthController {
 
   @Get('github/callback')
   @ApiOperation({ operationId: 'githubCallback' })
-  @UseGuards(AuthGuard(useMockatoo ? 'github' : 'dev'))
+  @UseGuards(AuthGuard(useMockatoo || !isDev ? 'github' : 'dev'))
   public async githubCallback(@Req() req: CurrentRequest, @Res() res: unknown) {
     const { httpAdapter } = this.httpAdapterHost;
     try {
