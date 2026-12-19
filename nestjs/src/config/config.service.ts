@@ -51,6 +51,7 @@ export class ConfigService {
   public readonly awsClient: AwsClient;
   public readonly host: string;
   public readonly isDev = process.env.NODE_ENV !== 'production';
+  public readonly useMockatoo = this.isDev && process.env.RSSCHOOL_AUTH_MOCKATOO === 'true';
   public readonly secure: Secure;
   public readonly openai: { apiKey: string };
   public readonly env: 'prod' | 'staging' | 'local';
