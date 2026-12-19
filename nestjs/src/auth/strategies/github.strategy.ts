@@ -5,6 +5,8 @@ import { Strategy, Profile } from 'passport-github2';
 import { AuthService, LoginStateParams } from '../auth.service';
 import { AuthUser, CurrentRequest } from '..';
 
+const MOCKATOO_GITHUB_ORIGIN = 'https://app.mockatoo.globalunderdog.com';
+
 @Injectable()
 export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   private readonly logger = new Logger(GithubStrategy.name);
@@ -14,9 +16,14 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
     private readonly authService: AuthService,
   ) {
     super({
-      clientID: config.auth.github.clientId,
-      clientSecret: config.auth.github.clientSecret,
+      clientID: config.useMockatoo ? 'mockatoo' : config.auth.github.clientId,
+      clientSecret: config.useMockatoo ? 'mockatoo-secret' : config.auth.github.clientSecret,
       callbackURL: config.auth.github.callbackUrl,
+      authorizationURL: config.useMockatoo
+        ? `${MOCKATOO_GITHUB_ORIGIN}/github/login/oauth/authorize`
+        : undefined,
+      tokenURL: config.useMockatoo ? `${MOCKATOO_GITHUB_ORIGIN}/github/login/oauth/access_token` : undefined,
+      userProfileURL: config.useMockatoo ? `${MOCKATOO_GITHUB_ORIGIN}/github/api/v3/user` : undefined,
       scope: config.auth.github.scope,
       passReqToCallback: true,
     });

@@ -28,6 +28,7 @@ import { GithubStrategy } from './strategies/github.strategy';
 // Guard names are baked into the route decorators at module load; everything
 // else derives the environment from ConfigService at request time.
 const isDev = process.env.NODE_ENV !== 'production';
+const useMockatoo = isDev && process.env.RSSCHOOL_AUTH_MOCKATOO === 'true';
 
 @Controller('auth')
 @ApiTags('auth')
@@ -50,7 +51,7 @@ export class AuthController {
   public async githubLogin(@Req() req: CurrentRequest, @Res() res: unknown) {
     const { httpAdapter } = this.httpAdapterHost;
 
-    if (this.config.isDev) {
+    if (this.config.isDev && !this.config.useMockatoo) {
       // Local dev shortcut: mint the configured dev user's jwt right away
       // instead of doing the GitHub OAuth round trip.
       const profile = { provider: '', id: '', username: this.config.auth.dev.username } as Profile;
@@ -76,7 +77,7 @@ export class AuthController {
 
   @Get('github/callback')
   @ApiOperation({ operationId: 'githubCallback' })
-  @UseGuards(AuthGuard(isDev ? 'dev' : 'github'))
+  @UseGuards(AuthGuard(useMockatoo ? 'github' : 'dev'))
   public async githubCallback(@Req() req: CurrentRequest, @Res() res: unknown) {
     const { httpAdapter } = this.httpAdapterHost;
     try {
